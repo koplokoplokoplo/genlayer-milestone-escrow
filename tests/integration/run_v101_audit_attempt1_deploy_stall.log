@@ -1,0 +1,1284 @@
+INFO: File `gltest.config.yaml` found in the current directory, using it
+INFO: Clearing artifacts directory: artifacts
+INFO: Using the following configuration:
+INFO:   RPC URL: https://studio.genlayer.com/api
+INFO:   Selected Network: studionet
+INFO:   Available networks: ['localnet', 'studionet']
+INFO:   Selected chain type: studionet
+INFO:   Available chains: localnet, studio_devnet, studionet, testnet_bradbury, testnet_clarke
+INFO:   Contracts directory: contracts
+INFO:   Artifacts directory: artifacts
+INFO:   Environment: .env
+INFO:   Default wait interval: 3000 ms
+INFO:   Default wait retries: 50
+INFO:   Leader only mode: False
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/hatch/workspace/genlayer-prediction-market-resolver/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/hatch/workspace/genlayer-milestone-escrow
+plugins: genlayer-test-0.30.2, anyio-4.16.0
+collecting ... collected 1 item
+
+tests/integration/test_v101_audit.py::test_v101_audit_fixes_on_studionet 
+Payer (deployer): 0x657039f15481deaa855D8B2e252CdaCD34b5c768
+Payee: 0xe8c3ea64f77932B8f5be1276605ae5E9a505e27A
+FAILED
+
+=================================== FAILURES ===================================
+______________________ test_v101_audit_fixes_on_studionet ______________________
+
+self = ContractFactory(contract_name='MilestoneEscrow', contract_code='# v1.0.1\n# { "Depends": "py-genlayer:1jb45aa8ynh2a9c9...ow() -> int:\n    from datetime import datetime, timezone\n\n    return int(datetime.now(timezone.utc).timestamp())\n')
+args = []
+account = <eth_account.signers.local.LocalAccount object at 0x710559966d50>
+consensus_max_rotations = None
+fees = {'distribution': {'leaderTimeunitsAllocation': '100', 'validatorTimeunitsAllocation': '200', 'appealRounds': '0', 'exe...olicy': {'enabled': True, 'genPerTimeUnit': '1', 'storageUnitPrice': '250000000', 'receiptGasPrice': '250000000', ...}}
+fee_value = None, wait_until = None, wait_interval = None, wait_retries = None
+wait_transaction_status = <ProtocolTransactionStatus.ACCEPTED: 'Accepted'>
+wait_triggered_transactions = False
+wait_triggered_transactions_status = <ProtocolTransactionStatus.ACCEPTED: 'Accepted'>
+transaction_context = None
+
+    def deploy_contract_tx(
+        self,
+        args: Optional[List[CalldataEncodable]] = None,
+        account: Optional[LocalAccount] = None,
+        consensus_max_rotations: Optional[int] = None,
+        fees: Optional[Dict[str, Any]] = None,
+        fee_value: Optional[int] = None,
+        wait_until: Optional[Literal["decided", "finalized"]] = None,
+        wait_interval: Optional[int] = None,
+        wait_retries: Optional[int] = None,
+        wait_transaction_status: ProtocolTransactionStatus = ProtocolTransactionStatus.ACCEPTED,
+        wait_triggered_transactions: bool = False,
+        wait_triggered_transactions_status: ProtocolTransactionStatus = ProtocolTransactionStatus.ACCEPTED,
+        transaction_context: Optional[TransactionContext] = None,
+    ) -> GenLayerTransaction:
+        """
+        Deploy the contract and return the transaction receipt.
+        """
+        general_config = get_general_config()
+        actual_wait_interval = (
+            wait_interval
+            if wait_interval is not None
+            else general_config.get_default_wait_interval()
+        )
+        actual_wait_retries = (
+            wait_retries
+            if wait_retries is not None
+            else general_config.get_default_wait_retries()
+        )
+        leader_only = (
+            general_config.get_leader_only()
+            if general_config.check_studio_based_rpc()
+            else False
+        )
+    
+        client = get_gl_client()
+        try:
+            sim_config = None
+            if transaction_context:
+                try:
+                    sim_config = SimConfig(**transaction_context)
+                except TypeError as e:
+                    raise ValueError(
+                        f"Invalid transaction_context keys: {sorted(transaction_context.keys())}"
+                    ) from e
+            tx_hash = client.deploy_contract(
+                code=self.contract_code,
+                args=args,
+                account=account,
+                consensus_max_rotations=consensus_max_rotations,
+                leader_only=leader_only,
+                **_fee_kwargs(client.deploy_contract, fees, fee_value),
+                sim_config=sim_config,
+            )
+>           tx_receipt = wait_for_transaction_receipt(
+                client,
+                transaction_hash=tx_hash,
+                wait_until=wait_until
+                or wait_until_from_status(wait_transaction_status),
+                interval=actual_wait_interval,
+                retries=actual_wait_retries,
+            )
+
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/gltest/contracts/contract_factory.py:223: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/gltest/contracts/wait.py:59: in wait_for_transaction_receipt
+    return call(**kwargs)
+           ^^^^^^^^^^^^^^
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/genlayer_py/client/genlayer_client.py:366: in wait_for_transaction_receipt
+    return wait_for_transaction_receipt(
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/genlayer_py/transactions/actions.py:229: in wait_for_transaction_receipt
+    return wait_for_decision(
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/genlayer_py/transactions/actions.py:189: in wait_for_decision
+    return _wait_for_transaction(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <genlayer_py.client.genlayer_client.GenLayerClient object at 0x7105599666c0>
+transaction_hash = '0x66f157431c141abdd20e98b41d99de32c0fa80dcffc4bc8e715493605e83c01c'
+wait_until = 'decided', interval = 3000, retries = 50, full_transaction = True
+
+    def _wait_for_transaction(
+        self: GenLayerClient,
+        transaction_hash: _Hash32,
+        wait_until: Literal["decided", "finalized"],
+        interval: int = transaction_config.wait_interval,
+        retries: int = transaction_config.retries,
+        full_transaction: bool = False,
+    ) -> GenLayerTransaction:
+        attempts = 0
+        transaction = None
+        last_state = None
+        while attempts < retries:
+            transaction = self.get_transaction(transaction_hash=transaction_hash)
+            if transaction is None:
+                raise GenLayerError(f"Transaction {transaction_hash} not found")
+            lifecycle = transaction.get("lifecycle")
+            if not isinstance(lifecycle, dict) or not isinstance(
+                lifecycle.get("state"), str
+            ):
+                raise GenLayerError(
+                    f"Transaction {transaction_hash} has no valid lifecycle"
+                )
+            last_state = lifecycle["state"]
+            reached_target = (
+                last_state in ("decided", "finalized", "canceled")
+                if wait_until == "decided"
+                else last_state == "finalized"
+            )
+    
+            if wait_until == "finalized" and last_state == "canceled":
+                raise GenLayerError(
+                    f"Transaction {transaction_hash} was canceled before finalization"
+                )
+    
+            if reached_target:
+                if not full_transaction:
+                    return _simplify_transaction_receipt(transaction)
+                return transaction
+            time.sleep(interval / 1000)
+            attempts += 1
+>       raise GenLayerError(
+            f"Transaction {transaction_hash} did not reach '{wait_until}' after {retries} attempts "
+            f"(polling every {interval}ms for a total of {retries * interval / 1000:.1f}s). "
+            f"Last observed lifecycle state: '{last_state or '<unknown>'}'. "
+            f"This may indicate the transaction is still processing, or the network is experiencing delays. "
+            f"Consider increasing 'retries' or 'interval' parameters.\n"
+            f"Transaction object simplified: {json.dumps(_simplify_transaction_receipt(transaction), indent=2, default=str)}"
+        )
+E       genlayer_py.exceptions.GenLayerError: Transaction 0x66f157431c141abdd20e98b41d99de32c0fa80dcffc4bc8e715493605e83c01c did not reach 'decided' after 50 attempts (polling every 3000ms for a total of 150.0s). Last observed lifecycle state: 'processing'. This may indicate the transaction is still processing, or the network is experiencing delays. Consider increasing 'retries' or 'interval' parameters.
+E       Transaction object simplified: {
+E         "hash": "0x66f157431c141abdd20e98b41d99de32c0fa80dcffc4bc8e715493605e83c01c",
+E         "from_address": "0x657039f15481deaa855D8B2e252CdaCD34b5c768",
+E         "to_address": "0x7BF287D2b8D6ca7DF57003e3328d31831FA58F84",
+E         "data": {
+E           "calldata": {
+E             "readable": "{}"
+E           },
+E           "fee_value": "100000000000010352",
+E           "salt_nonce": 0,
+E           "user_value": 0,
+E           "valid_until": 1798572314,
+E           "fee_accounting": {
+E             "sender": "0x657039f15481deaa855D8B2e252CdaCD34b5c768",
+E             "source": "submission",
+E             "status": "active",
+E             "top_ups": [
+E               {
+E                 "amount": "100000000000010352",
+E                 "sender": "0x657039f15481deaa855D8B2e252CdaCD34b5c768",
+E                 "messageFees": 0,
+E                 "primaryAmount": "100000000000010352",
+E                 "feesDistribution": {
+E                   "rotations": [
+E                     3
+E                   ],
+E                   "appealRounds": 0,
+E                   "totalMessageFees": 0,
+E                   "executionConsumed": 0,
+E                   "receiptFeeMaxGasPrice": 300000000,
+E                   "storageFeeMaxGasPrice": 300000000,
+E                   "maxPriceGenPerTimeUnit": 2,
+E                   "executionBudgetPerRound": "25000000000000000",
+E                   "leaderTimeunitsAllocation": 100,
+E                   "validatorTimeunitsAllocation": 200
+E                 }
+E               }
+E             ],
+E             "version": 2,
+E             "user_value": 0,
+E             "contributions": [
+E               {
+E                 "amount": "100000000000010352",
+E                 "message": 0,
+E                 "overlay": 1552,
+E                 "primary": "100000000000008800",
+E                 "depositor": "0x657039f15481deaa855D8B2e252CdaCD34b5c768"
+E               }
+E             ],
+E             "locked_prices": {
+E               "genPerTimeUnit": 1,
+E               "receiptGasPrice": 250000000,
+E               "storageUnitPrice": 250000000
+E             },
+E             "paid_fee_value": "100000000000010352",
+E             "total_refunded": 0,
+E             "policy_snapshot": {
+E               "intrinsic_gas": 21000,
+E               "extra_exec_gas": 210000,
+E               "gen_per_time_unit": 1,
+E               "receipt_gas_price": 250000000,
+E               "storage_unit_price": 250000000,
+E               "bootloader_overhead": 60000,
+E               "max_messages_per_tx": 0,
+E               "gas_per_changed_slot": 1000,
+E               "max_commit_timeunits": 600,
+E               "max_eq_outputs_bytes": 0,
+E               "min_commit_timeunits": 30,
+E               "calldata_gas_per_byte": 16,
+E               "max_propose_timeunits": 600,
+E               "min_propose_timeunits": 30,
+E               "receipt_wrapper_bytes": 1024,
+E               "time_unit_overlay_bps": 1500,
+E               "max_allocated_messages": 20,
+E               "min_external_gas_limit": 0,
+E               "fixed_message_reveal_gas": 100000,
+E               "fixed_propose_receipt_gas": 210000,
+E               "max_allocation_tree_depth": 5,
+E               "default_external_gas_limit": 500000,
+E               "max_submitted_messages_bytes": 0,
+E               "enforce_v06_submission_config": 1
+E             },
+E             "fees_distribution": {
+E               "rotations": [
+E                 3
+E               ],
+E               "appealRounds": 0,
+E               "totalMessageFees": 0,
+E               "executionConsumed": 0,
+E               "receiptFeeMaxGasPrice": 300000000,
+E               "storageFeeMaxGasPrice": 300000000,
+E               "maxPriceGenPerTimeUnit": 2,
+E               "executionBudgetPerRound": "25000000000000000",
+E               "leaderTimeunitsAllocation": 100,
+E               "validatorTimeunitsAllocation": 200
+E             },
+E             "primary_fee_spent": 0,
+E             "appeal_bonds_total": 0,
+E             "message_fee_budget": 0,
+E             "primary_fee_budget": "100000000000010352",
+E             "required_fee_value": "100000000000010352",
+E             "funding_overlay_bps": 1500,
+E             "appeal_funding_total": 0,
+E             "message_fee_consumed": 0,
+E             "message_fee_refunded": 0,
+E             "primary_fee_refunded": 0,
+E             "primary_fee_required": "100000000000010352",
+E             "selection_pool_count": 20,
+E             "execution_budget_total": "100000000000000000",
+E             "execution_fee_consumed": 0,
+E             "untracked_contributions": 0,
+E             "activation_prices_locked": true,
+E             "selection_pool_addresses": [
+E               "0x5e880d85a70de78ddef86236d57c42e73f560615",
+E               "0xbe58b43df1d991e054f743cc5571dd7029f3b888",
+E               "0x6dc61b906f74f44612c5545b0b79486133b3556d",
+E               "0xe74a9088ad4d6dbf3c8cabcc0b91072d2a8c8afa",
+E               "0xee46b9dc4c860149b1d140840284e5374854e746",
+E               "0x23a15a452f19d1b616276fedc5b8b51d69082959",
+E               "0x813890bc5bedeb4f5437570962379f04738f18cb",
+E               "0x6fe9de3d0adc76d6416a13cd8107aae49a3cf98f",
+E               "0x88e148da14d45c5a5dd2db25e776ebcbce0df539",
+E               "0x725ab89db6a9dd886ba71bc5e63a01070c325be3",
+E               "0xe358f855c96d8e7243836cf986eb037175b9467e",
+E               "0x21e4f7ba6ec0fbf70c019fbc0f9a797c3ed1f969",
+E               "0x240d2d7c8df220110c26cfffc532479319cca0dc",
+E               "0x19a02f95418a6c76091cda37c4fc542ca82805c9",
+E               "0x1b490819e040562a5fb40cd64b1c70d4419c38d1",
+E               "0x5744305308d62592b7de585e1999c4ea51e03c29",
+E               "0x534af64ffb6796bc69abf4c26c50788f1ffafe56",
+E               "0x62718fbdf0509a398aa525c152d60c1f7a9d33d3",
+E               "0x22eda431b7fbc1216bae3b077a78c973a8719c58",
+E               "0x4eead269a60bb89c98a23c1bcd0bd101cafd90e0"
+E             ],
+E             "time_unit_overlay_budget": 1552,
+E             "appeal_bonds_payout_total": 0,
+E             "message_allocation_policy": "open",
+E             "genvm_message_fee_consumed": 0,
+E             "appeal_bond_sender_refunded": 0,
+E             "external_message_fee_settled": 0,
+E             "external_message_fee_reserved": 0,
+E             "appeal_charge_surplus_refunded": 0,
+E             "external_message_fee_remainder": 0,
+E             "message_allocations_restricted": false,
+E             "external_message_fee_reimbursed": 0
+E           },
+E           "contract_address": "0x7BF287D2b8D6ca7DF57003e3328d31831FA58F84",
+E           "fees_distribution": {
+E             "rotations": [
+E               3
+E             ],
+E             "appealRounds": 0,
+E             "totalMessageFees": 0,
+E             "executionConsumed": 0,
+E             "receiptFeeMaxGasPrice": 300000000,
+E             "storageFeeMaxGasPrice": 300000000,
+E             "maxPriceGenPerTimeUnit": 2,
+E             "executionBudgetPerRound": "25000000000000000",
+E             "leaderTimeunitsAllocation": 100,
+E             "validatorTimeunitsAllocation": 200
+E           },
+E           "message_allocations_count": 0
+E         },
+E         "value": 0,
+E         "type": 1,
+E         "txExecutionResult": 1,
+E         "txExecutionResultName": "FINISHED_WITH_RETURN",
+E         "fees": {
+E           "deposit": "100000000000010352",
+E           "userValue": "0",
+E           "distribution": {
+E             "leaderTimeunitsAllocation": "100",
+E             "validatorTimeunitsAllocation": "200",
+E             "appealRounds": "0",
+E             "executionBudgetPerRound": "25000000000000000",
+E             "totalMessageFees": "0",
+E             "rotations": [
+E               "3"
+E             ],
+E             "maxPriceGenPerTimeUnit": "2",
+E             "storageFeeMaxGasPrice": "300000000",
+E             "receiptFeeMaxGasPrice": "300000000"
+E           },
+E           "locked": {
+E             "genPerTimeUnit": "1",
+E             "storageUnitPrice": "250000000",
+E             "receiptGasPrice": "250000000"
+E           },
+E           "consumed": {
+E             "executionConsumed": "0",
+E             "storageFeeUsed": "0",
+E             "messageFeesConsumed": "0",
+E             "messageFeesBudgetTotal": "0",
+E             "leaderTimeunitsUsed": "1",
+E             "validatorTimeunitsUsed": "0",
+E             "perRound": [
+E               {
+E                 "round": 0,
+E                 "consensusRound": "",
+E                 "leaderTimeunits": "1",
+E                 "validatorTimeunits": "0",
+E                 "maxValidatorTimeunits": "0"
+E               }
+E             ]
+E           }
+E         },
+E         "result": 5,
+E         "consensus_data": {
+E           "votes": {},
+E           "leader_receipt": [
+E             {
+E               "execution_result": "SUCCESS",
+E               "genvm_result": {
+E                 "stderr": "",
+E                 "stdout": "",
+E                 "raw_error": null,
+E                 "error_code": null,
+E                 "error_description": null,
+E                 "data_fees_consumed": {
+E                   "message_fee": 0,
+E                   "nondet_outputs": 0,
+E                   "execution_data_gas": 0,
+E                   "submitted_messages": 0,
+E                   "submitted_messages_count": 0
+E                 },
+E                 "data_fees_remaining": {
+E                   "message_fee": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+E                   "nondet_outputs": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+E                   "execution_data_gas": "25000000000000000",
+E                   "submitted_messages": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+E                   "submitted_messages_count": 20
+E                 },
+E                 "fee_policy_snapshot": {
+E                   "intrinsic_gas": 21000,
+E                   "extra_exec_gas": 210000,
+E                   "gen_per_time_unit": 1,
+E                   "receipt_gas_price": 250000000,
+E                   "storage_unit_price": 250000000,
+E                   "bootloader_overhead": 60000,
+E                   "max_messages_per_tx": 0,
+E                   "gas_per_changed_slot": 1000,
+E                   "max_commit_timeunits": 600,
+E                   "max_eq_outputs_bytes": 0,
+E                   "min_commit_timeunits": 30,
+E                   "calldata_gas_per_byte": 16,
+E                   "max_propose_timeunits": 600,
+E                   "min_propose_timeunits": 30,
+E                   "receipt_wrapper_bytes": 1024,
+E                   "time_unit_overlay_bps": 1500,
+E                   "max_allocated_messages": 20,
+E                   "min_external_gas_limit": 0,
+E                   "fixed_message_reveal_gas": 100000,
+E                   "fixed_propose_receipt_gas": 210000,
+E                   "max_allocation_tree_depth": 5,
+E                   "default_external_gas_limit": 500000,
+E                   "max_submitted_messages_bytes": 0,
+E                   "enforce_v06_submission_config": 1
+E                 },
+E                 "data_fee_bucket_totals": {
+E                   "message_fee": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+E                   "nondet_outputs": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+E                   "execution_data_gas": "25000000000000000",
+E                   "submitted_messages": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+E                   "submitted_messages_count": 20
+E                 }
+E               },
+E               "mode": "leader",
+E               "vote": null,
+E               "node_config": {
+E                 "stake": 100,
+E                 "address": "0x22Eda431B7fBC1216baE3b077a78c973a8719c58",
+E                 "primary_model": {
+E                   "model": "anthropic/claude-sonnet-5.5",
+E                   "config": {
+E                     "models": [
+E                       "anthropic/claude-sonnet-5.5",
+E                       "openai/gpt-6.1-sol",
+E                       "google/gemini-3.5-flash-lite"
+E                     ]
+E                   },
+E                   "plugin": "openai-compatible",
+E                   "provider": "openrouter",
+E                   "plugin_config": {
+E                     "api_url": "https://openrouter.ai/api",
+E                     "api_key_env_var": "OPENROUTERAPIKEY"
+E                   },
+E                   "fallback_validator": "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539"
+E                 },
+E                 "secondary_model": {
+E                   "model": "policy:prd-gpt-oss-120b",
+E                   "config": {
+E                     "policy_ir": [
+E                       "policy",
+E                       [
+E                         "and",
+E                         [
+E                           "meets_req"
+E                         ],
+E                         [
+E                           "not",
+E                           [
+E                             "is",
+E                             "disabled"
+E                           ]
+E                         ],
+E                         [
+E                           "cmp",
+E                           "success_rate",
+E                           "ge",
+E                           0.2
+E                         ],
+E                         [
+E                           "or",
+E                           [
+E                             "family_eq",
+E                             "gpt-oss-120b"
+E                           ],
+E                           [
+E                             "family_eq",
+E                             "deepseek-v4.1-flash-1017"
+E                           ],
+E                           [
+E                             "family_eq",
+E                             "gpt-6.1-sol"
+E                           ]
+E                         ]
+E                       ],
+E                       [
+E                         "add",
+E                         [
+E                           "scale",
+E                           100,
+E                           [
+E                             "gate",
+E                             [
+E                               "family_eq",
+E                               "gpt-oss-120b"
+E                             ],
+E                             [
+E                               "lit",
+E                               1
+E                             ]
+E                           ]
+E                         ],
+E                         [
+E                           "scale",
+E                           10,
+E                           [
+E                             "gate",
+E                             [
+E                               "family_eq",
+E                               "deepseek-v4.1-flash-1017"
+E                             ],
+E                             [
+E                               "lit",
+E                               1
+E                             ]
+E                           ]
+E                         ],
+E                         [
+E                           "scale",
+E                           1,
+E                           [
+E                             "gate",
+E                             [
+E                               "family_eq",
+E                               "gpt-6.1-sol"
+E                             ],
+E                             [
+E                               "lit",
+E                               1
+E                             ]
+E                           ]
+E                         ],
+E                         [
+E                           "scale",
+E                           0.25,
+E                           [
+E                             "neg",
+E                             [
+E                               "normalize",
+E                               [
+E                                 "field",
+E                                 "price_in"
+E                               ]
+E                             ]
+E                           ]
+E                         ],
+E                         [
+E                           "scale",
+E                           0.45,
+E                           [
+E                             "neg",
+E                             [
+E                               "normalize",
+E                               [
+E                                 "field",
+E                                 "price_out"
+E                               ]
+E                             ]
+E                           ]
+E                         ],
+E                         [
+E                           "scale",
+E                           0.2,
+E                           [
+E                             "field",
+E                             "success_rate"
+E                           ]
+E                         ],
+E                         [
+E                           "scale",
+E                           0.1,
+E                           [
+E                             "neg",
+E                             [
+E                               "normalize",
+E                               [
+E                                 "field",
+E                                 "latency_ms"
+E                               ]
+E                             ]
+E                           ]
+E                         ]
+E                       ],
+E                       [
+E                         "argmax"
+E                       ],
+E                       [
+E                         "id"
+E                       ],
+E                       [
+E                         "always",
+E                         {
+E                           "action": "next_candidate"
+E                         }
+E                       ]
+E                     ],
+E                     "timeout_ms": 22000,
+E                     "first_token_timeout_ms": 7000
+E                   },
+E                   "plugin": "openai-compatible",
+E                   "address": "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539",
+E                   "provider": "llm-router",
+E                   "plugin_config": {
+E                     "api_url": "https://router.ygr.ai",
+E                     "api_key_env_var": "LLM_ROUTER_API_KEY"
+E                   }
+E                 }
+E               },
+E               "calldata": {
+E                 "readable": "{}"
+E               },
+E               "eq_outputs": {},
+E               "result": {
+E                 "status": "return",
+E                 "payload": {
+E                   "readable": "null"
+E                 }
+E               }
+E             }
+E           ]
+E         },
+E         "gaslimit": 0,
+E         "nonce": 0,
+E         "created_at": "2026-12-29T18:25:17.706789+00:00",
+E         "leader_only": false,
+E         "execution_mode": "NORMAL",
+E         "origin_address": "0x657039f15481deaa855D8B2e252CdaCD34b5c768",
+E         "triggered_on": null,
+E         "appeal_validators_timeout": false,
+E         "sim_config": null,
+E         "value_credited": false,
+E         "sender": "0x657039f15481deaa855D8B2e252CdaCD34b5c768",
+E         "recipient": "0x7BF287D2b8D6ca7DF57003e3328d31831FA58F84",
+E         "tx_id": "0x66f157431c141abdd20e98b41d99de32c0fa80dcffc4bc8e715493605e83c01c",
+E         "activator": "",
+E         "last_leader": "0x22Eda431B7fBC1216baE3b077a78c973a8719c58",
+E         "result_name": "NO_MAJORITY",
+E         "num_of_rounds": "0",
+E         "last_round": {
+E           "round": "0",
+E           "leader_index": "0",
+E           "votes_committed": "0",
+E           "votes_revealed": "0",
+E           "appeal_bond": "0",
+E           "rotations_left": "3",
+E           "result": 5
+E         },
+E         "lifecycle": {
+E           "state": "processing",
+E           "phase": "committing"
+E         }
+E       }
+
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/genlayer_py/transactions/actions.py:170: GenLayerError
+
+The above exception was the direct cause of the following exception:
+
+    @pytest.mark.integration
+    def test_v101_audit_fixes_on_studionet():
+        factory = get_contract_factory("MilestoneEscrow")
+        payer = get_default_account()
+        payee = get_accounts()[1]
+        print(f"\nPayer (deployer): {payer.address}")
+        print(f"Payee: {payee.address}")
+    
+        # ---- Deploy v1.0.1 fresh.
+>       deploy_receipt = factory.deploy_contract_tx(
+            args=[],
+            account=payer,
+            fees=FEES,
+        )
+
+tests/integration/test_v101_audit.py:206: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = ContractFactory(contract_name='MilestoneEscrow', contract_code='# v1.0.1\n# { "Depends": "py-genlayer:1jb45aa8ynh2a9c9...ow() -> int:\n    from datetime import datetime, timezone\n\n    return int(datetime.now(timezone.utc).timestamp())\n')
+args = []
+account = <eth_account.signers.local.LocalAccount object at 0x710559966d50>
+consensus_max_rotations = None
+fees = {'distribution': {'leaderTimeunitsAllocation': '100', 'validatorTimeunitsAllocation': '200', 'appealRounds': '0', 'exe...olicy': {'enabled': True, 'genPerTimeUnit': '1', 'storageUnitPrice': '250000000', 'receiptGasPrice': '250000000', ...}}
+fee_value = None, wait_until = None, wait_interval = None, wait_retries = None
+wait_transaction_status = <ProtocolTransactionStatus.ACCEPTED: 'Accepted'>
+wait_triggered_transactions = False
+wait_triggered_transactions_status = <ProtocolTransactionStatus.ACCEPTED: 'Accepted'>
+transaction_context = None
+
+    def deploy_contract_tx(
+        self,
+        args: Optional[List[CalldataEncodable]] = None,
+        account: Optional[LocalAccount] = None,
+        consensus_max_rotations: Optional[int] = None,
+        fees: Optional[Dict[str, Any]] = None,
+        fee_value: Optional[int] = None,
+        wait_until: Optional[Literal["decided", "finalized"]] = None,
+        wait_interval: Optional[int] = None,
+        wait_retries: Optional[int] = None,
+        wait_transaction_status: ProtocolTransactionStatus = ProtocolTransactionStatus.ACCEPTED,
+        wait_triggered_transactions: bool = False,
+        wait_triggered_transactions_status: ProtocolTransactionStatus = ProtocolTransactionStatus.ACCEPTED,
+        transaction_context: Optional[TransactionContext] = None,
+    ) -> GenLayerTransaction:
+        """
+        Deploy the contract and return the transaction receipt.
+        """
+        general_config = get_general_config()
+        actual_wait_interval = (
+            wait_interval
+            if wait_interval is not None
+            else general_config.get_default_wait_interval()
+        )
+        actual_wait_retries = (
+            wait_retries
+            if wait_retries is not None
+            else general_config.get_default_wait_retries()
+        )
+        leader_only = (
+            general_config.get_leader_only()
+            if general_config.check_studio_based_rpc()
+            else False
+        )
+    
+        client = get_gl_client()
+        try:
+            sim_config = None
+            if transaction_context:
+                try:
+                    sim_config = SimConfig(**transaction_context)
+                except TypeError as e:
+                    raise ValueError(
+                        f"Invalid transaction_context keys: {sorted(transaction_context.keys())}"
+                    ) from e
+            tx_hash = client.deploy_contract(
+                code=self.contract_code,
+                args=args,
+                account=account,
+                consensus_max_rotations=consensus_max_rotations,
+                leader_only=leader_only,
+                **_fee_kwargs(client.deploy_contract, fees, fee_value),
+                sim_config=sim_config,
+            )
+            tx_receipt = wait_for_transaction_receipt(
+                client,
+                transaction_hash=tx_hash,
+                wait_until=wait_until
+                or wait_until_from_status(wait_transaction_status),
+                interval=actual_wait_interval,
+                retries=actual_wait_retries,
+            )
+            maybe_record_fee_observation(kind="deploy", receipt=tx_receipt)
+            if wait_triggered_transactions:
+                triggered_transactions = tx_receipt.get("triggered_transactions", [])
+                for triggered_transaction in triggered_transactions:
+                    wait_for_transaction_receipt(
+                        client,
+                        transaction_hash=triggered_transaction,
+                        wait_until=wait_until_from_status(
+                            wait_triggered_transactions_status
+                        ),
+                        interval=actual_wait_interval,
+                        retries=actual_wait_retries,
+                    )
+            return tx_receipt
+        except Exception as e:
+>           raise DeploymentError(
+                f"Failed to deploy contract {self.contract_name}: {str(e)}"
+            ) from e
+E           gltest.exceptions.DeploymentError: Failed to deploy contract MilestoneEscrow: Transaction 0x66f157431c141abdd20e98b41d99de32c0fa80dcffc4bc8e715493605e83c01c did not reach 'decided' after 50 attempts (polling every 3000ms for a total of 150.0s). Last observed lifecycle state: 'processing'. This may indicate the transaction is still processing, or the network is experiencing delays. Consider increasing 'retries' or 'interval' parameters.
+E           Transaction object simplified: {
+E             "hash": "0x66f157431c141abdd20e98b41d99de32c0fa80dcffc4bc8e715493605e83c01c",
+E             "from_address": "0x657039f15481deaa855D8B2e252CdaCD34b5c768",
+E             "to_address": "0x7BF287D2b8D6ca7DF57003e3328d31831FA58F84",
+E             "data": {
+E               "calldata": {
+E                 "readable": "{}"
+E               },
+E               "fee_value": "100000000000010352",
+E               "salt_nonce": 0,
+E               "user_value": 0,
+E               "valid_until": 1798572314,
+E               "fee_accounting": {
+E                 "sender": "0x657039f15481deaa855D8B2e252CdaCD34b5c768",
+E                 "source": "submission",
+E                 "status": "active",
+E                 "top_ups": [
+E                   {
+E                     "amount": "100000000000010352",
+E                     "sender": "0x657039f15481deaa855D8B2e252CdaCD34b5c768",
+E                     "messageFees": 0,
+E                     "primaryAmount": "100000000000010352",
+E                     "feesDistribution": {
+E                       "rotations": [
+E                         3
+E                       ],
+E                       "appealRounds": 0,
+E                       "totalMessageFees": 0,
+E                       "executionConsumed": 0,
+E                       "receiptFeeMaxGasPrice": 300000000,
+E                       "storageFeeMaxGasPrice": 300000000,
+E                       "maxPriceGenPerTimeUnit": 2,
+E                       "executionBudgetPerRound": "25000000000000000",
+E                       "leaderTimeunitsAllocation": 100,
+E                       "validatorTimeunitsAllocation": 200
+E                     }
+E                   }
+E                 ],
+E                 "version": 2,
+E                 "user_value": 0,
+E                 "contributions": [
+E                   {
+E                     "amount": "100000000000010352",
+E                     "message": 0,
+E                     "overlay": 1552,
+E                     "primary": "100000000000008800",
+E                     "depositor": "0x657039f15481deaa855D8B2e252CdaCD34b5c768"
+E                   }
+E                 ],
+E                 "locked_prices": {
+E                   "genPerTimeUnit": 1,
+E                   "receiptGasPrice": 250000000,
+E                   "storageUnitPrice": 250000000
+E                 },
+E                 "paid_fee_value": "100000000000010352",
+E                 "total_refunded": 0,
+E                 "policy_snapshot": {
+E                   "intrinsic_gas": 21000,
+E                   "extra_exec_gas": 210000,
+E                   "gen_per_time_unit": 1,
+E                   "receipt_gas_price": 250000000,
+E                   "storage_unit_price": 250000000,
+E                   "bootloader_overhead": 60000,
+E                   "max_messages_per_tx": 0,
+E                   "gas_per_changed_slot": 1000,
+E                   "max_commit_timeunits": 600,
+E                   "max_eq_outputs_bytes": 0,
+E                   "min_commit_timeunits": 30,
+E                   "calldata_gas_per_byte": 16,
+E                   "max_propose_timeunits": 600,
+E                   "min_propose_timeunits": 30,
+E                   "receipt_wrapper_bytes": 1024,
+E                   "time_unit_overlay_bps": 1500,
+E                   "max_allocated_messages": 20,
+E                   "min_external_gas_limit": 0,
+E                   "fixed_message_reveal_gas": 100000,
+E                   "fixed_propose_receipt_gas": 210000,
+E                   "max_allocation_tree_depth": 5,
+E                   "default_external_gas_limit": 500000,
+E                   "max_submitted_messages_bytes": 0,
+E                   "enforce_v06_submission_config": 1
+E                 },
+E                 "fees_distribution": {
+E                   "rotations": [
+E                     3
+E                   ],
+E                   "appealRounds": 0,
+E                   "totalMessageFees": 0,
+E                   "executionConsumed": 0,
+E                   "receiptFeeMaxGasPrice": 300000000,
+E                   "storageFeeMaxGasPrice": 300000000,
+E                   "maxPriceGenPerTimeUnit": 2,
+E                   "executionBudgetPerRound": "25000000000000000",
+E                   "leaderTimeunitsAllocation": 100,
+E                   "validatorTimeunitsAllocation": 200
+E                 },
+E                 "primary_fee_spent": 0,
+E                 "appeal_bonds_total": 0,
+E                 "message_fee_budget": 0,
+E                 "primary_fee_budget": "100000000000010352",
+E                 "required_fee_value": "100000000000010352",
+E                 "funding_overlay_bps": 1500,
+E                 "appeal_funding_total": 0,
+E                 "message_fee_consumed": 0,
+E                 "message_fee_refunded": 0,
+E                 "primary_fee_refunded": 0,
+E                 "primary_fee_required": "100000000000010352",
+E                 "selection_pool_count": 20,
+E                 "execution_budget_total": "100000000000000000",
+E                 "execution_fee_consumed": 0,
+E                 "untracked_contributions": 0,
+E                 "activation_prices_locked": true,
+E                 "selection_pool_addresses": [
+E                   "0x5e880d85a70de78ddef86236d57c42e73f560615",
+E                   "0xbe58b43df1d991e054f743cc5571dd7029f3b888",
+E                   "0x6dc61b906f74f44612c5545b0b79486133b3556d",
+E                   "0xe74a9088ad4d6dbf3c8cabcc0b91072d2a8c8afa",
+E                   "0xee46b9dc4c860149b1d140840284e5374854e746",
+E                   "0x23a15a452f19d1b616276fedc5b8b51d69082959",
+E                   "0x813890bc5bedeb4f5437570962379f04738f18cb",
+E                   "0x6fe9de3d0adc76d6416a13cd8107aae49a3cf98f",
+E                   "0x88e148da14d45c5a5dd2db25e776ebcbce0df539",
+E                   "0x725ab89db6a9dd886ba71bc5e63a01070c325be3",
+E                   "0xe358f855c96d8e7243836cf986eb037175b9467e",
+E                   "0x21e4f7ba6ec0fbf70c019fbc0f9a797c3ed1f969",
+E                   "0x240d2d7c8df220110c26cfffc532479319cca0dc",
+E                   "0x19a02f95418a6c76091cda37c4fc542ca82805c9",
+E                   "0x1b490819e040562a5fb40cd64b1c70d4419c38d1",
+E                   "0x5744305308d62592b7de585e1999c4ea51e03c29",
+E                   "0x534af64ffb6796bc69abf4c26c50788f1ffafe56",
+E                   "0x62718fbdf0509a398aa525c152d60c1f7a9d33d3",
+E                   "0x22eda431b7fbc1216bae3b077a78c973a8719c58",
+E                   "0x4eead269a60bb89c98a23c1bcd0bd101cafd90e0"
+E                 ],
+E                 "time_unit_overlay_budget": 1552,
+E                 "appeal_bonds_payout_total": 0,
+E                 "message_allocation_policy": "open",
+E                 "genvm_message_fee_consumed": 0,
+E                 "appeal_bond_sender_refunded": 0,
+E                 "external_message_fee_settled": 0,
+E                 "external_message_fee_reserved": 0,
+E                 "appeal_charge_surplus_refunded": 0,
+E                 "external_message_fee_remainder": 0,
+E                 "message_allocations_restricted": false,
+E                 "external_message_fee_reimbursed": 0
+E               },
+E               "contract_address": "0x7BF287D2b8D6ca7DF57003e3328d31831FA58F84",
+E               "fees_distribution": {
+E                 "rotations": [
+E                   3
+E                 ],
+E                 "appealRounds": 0,
+E                 "totalMessageFees": 0,
+E                 "executionConsumed": 0,
+E                 "receiptFeeMaxGasPrice": 300000000,
+E                 "storageFeeMaxGasPrice": 300000000,
+E                 "maxPriceGenPerTimeUnit": 2,
+E                 "executionBudgetPerRound": "25000000000000000",
+E                 "leaderTimeunitsAllocation": 100,
+E                 "validatorTimeunitsAllocation": 200
+E               },
+E               "message_allocations_count": 0
+E             },
+E             "value": 0,
+E             "type": 1,
+E             "txExecutionResult": 1,
+E             "txExecutionResultName": "FINISHED_WITH_RETURN",
+E             "fees": {
+E               "deposit": "100000000000010352",
+E               "userValue": "0",
+E               "distribution": {
+E                 "leaderTimeunitsAllocation": "100",
+E                 "validatorTimeunitsAllocation": "200",
+E                 "appealRounds": "0",
+E                 "executionBudgetPerRound": "25000000000000000",
+E                 "totalMessageFees": "0",
+E                 "rotations": [
+E                   "3"
+E                 ],
+E                 "maxPriceGenPerTimeUnit": "2",
+E                 "storageFeeMaxGasPrice": "300000000",
+E                 "receiptFeeMaxGasPrice": "300000000"
+E               },
+E               "locked": {
+E                 "genPerTimeUnit": "1",
+E                 "storageUnitPrice": "250000000",
+E                 "receiptGasPrice": "250000000"
+E               },
+E               "consumed": {
+E                 "executionConsumed": "0",
+E                 "storageFeeUsed": "0",
+E                 "messageFeesConsumed": "0",
+E                 "messageFeesBudgetTotal": "0",
+E                 "leaderTimeunitsUsed": "1",
+E                 "validatorTimeunitsUsed": "0",
+E                 "perRound": [
+E                   {
+E                     "round": 0,
+E                     "consensusRound": "",
+E                     "leaderTimeunits": "1",
+E                     "validatorTimeunits": "0",
+E                     "maxValidatorTimeunits": "0"
+E                   }
+E                 ]
+E               }
+E             },
+E             "result": 5,
+E             "consensus_data": {
+E               "votes": {},
+E               "leader_receipt": [
+E                 {
+E                   "execution_result": "SUCCESS",
+E                   "genvm_result": {
+E                     "stderr": "",
+E                     "stdout": "",
+E                     "raw_error": null,
+E                     "error_code": null,
+E                     "error_description": null,
+E                     "data_fees_consumed": {
+E                       "message_fee": 0,
+E                       "nondet_outputs": 0,
+E                       "execution_data_gas": 0,
+E                       "submitted_messages": 0,
+E                       "submitted_messages_count": 0
+E                     },
+E                     "data_fees_remaining": {
+E                       "message_fee": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+E                       "nondet_outputs": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+E                       "execution_data_gas": "25000000000000000",
+E                       "submitted_messages": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+E                       "submitted_messages_count": 20
+E                     },
+E                     "fee_policy_snapshot": {
+E                       "intrinsic_gas": 21000,
+E                       "extra_exec_gas": 210000,
+E                       "gen_per_time_unit": 1,
+E                       "receipt_gas_price": 250000000,
+E                       "storage_unit_price": 250000000,
+E                       "bootloader_overhead": 60000,
+E                       "max_messages_per_tx": 0,
+E                       "gas_per_changed_slot": 1000,
+E                       "max_commit_timeunits": 600,
+E                       "max_eq_outputs_bytes": 0,
+E                       "min_commit_timeunits": 30,
+E                       "calldata_gas_per_byte": 16,
+E                       "max_propose_timeunits": 600,
+E                       "min_propose_timeunits": 30,
+E                       "receipt_wrapper_bytes": 1024,
+E                       "time_unit_overlay_bps": 1500,
+E                       "max_allocated_messages": 20,
+E                       "min_external_gas_limit": 0,
+E                       "fixed_message_reveal_gas": 100000,
+E                       "fixed_propose_receipt_gas": 210000,
+E                       "max_allocation_tree_depth": 5,
+E                       "default_external_gas_limit": 500000,
+E                       "max_submitted_messages_bytes": 0,
+E                       "enforce_v06_submission_config": 1
+E                     },
+E                     "data_fee_bucket_totals": {
+E                       "message_fee": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+E                       "nondet_outputs": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+E                       "execution_data_gas": "25000000000000000",
+E                       "submitted_messages": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+E                       "submitted_messages_count": 20
+E                     }
+E                   },
+E                   "mode": "leader",
+E                   "vote": null,
+E                   "node_config": {
+E                     "stake": 100,
+E                     "address": "0x22Eda431B7fBC1216baE3b077a78c973a8719c58",
+E                     "primary_model": {
+E                       "model": "anthropic/claude-sonnet-5.5",
+E                       "config": {
+E                         "models": [
+E                           "anthropic/claude-sonnet-5.5",
+E                           "openai/gpt-6.1-sol",
+E                           "google/gemini-3.5-flash-lite"
+E                         ]
+E                       },
+E                       "plugin": "openai-compatible",
+E                       "provider": "openrouter",
+E                       "plugin_config": {
+E                         "api_url": "https://openrouter.ai/api",
+E                         "api_key_env_var": "OPENROUTERAPIKEY"
+E                       },
+E                       "fallback_validator": "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539"
+E                     },
+E                     "secondary_model": {
+E                       "model": "policy:prd-gpt-oss-120b",
+E                       "config": {
+E                         "policy_ir": [
+E                           "policy",
+E                           [
+E                             "and",
+E                             [
+E                               "meets_req"
+E                             ],
+E                             [
+E                               "not",
+E                               [
+E                                 "is",
+E                                 "disabled"
+E                               ]
+E                             ],
+E                             [
+E                               "cmp",
+E                               "success_rate",
+E                               "ge",
+E                               0.2
+E                             ],
+E                             [
+E                               "or",
+E                               [
+E                                 "family_eq",
+E                                 "gpt-oss-120b"
+E                               ],
+E                               [
+E                                 "family_eq",
+E                                 "deepseek-v4.1-flash-1017"
+E                               ],
+E                               [
+E                                 "family_eq",
+E                                 "gpt-6.1-sol"
+E                               ]
+E                             ]
+E                           ],
+E                           [
+E                             "add",
+E                             [
+E                               "scale",
+E                               100,
+E                               [
+E                                 "gate",
+E                                 [
+E                                   "family_eq",
+E                                   "gpt-oss-120b"
+E                                 ],
+E                                 [
+E                                   "lit",
+E                                   1
+E                                 ]
+E                               ]
+E                             ],
+E                             [
+E                               "scale",
+E                               10,
+E                               [
+E                                 "gate",
+E                                 [
+E                                   "family_eq",
+E                                   "deepseek-v4.1-flash-1017"
+E                                 ],
+E                                 [
+E                                   "lit",
+E                                   1
+E                                 ]
+E                               ]
+E                             ],
+E                             [
+E                               "scale",
+E                               1,
+E                               [
+E                                 "gate",
+E                                 [
+E                                   "family_eq",
+E                                   "gpt-6.1-sol"
+E                                 ],
+E                                 [
+E                                   "lit",
+E                                   1
+E                                 ]
+E                               ]
+E                             ],
+E                             [
+E                               "scale",
+E                               0.25,
+E                               [
+E                                 "neg",
+E                                 [
+E                                   "normalize",
+E                                   [
+E                                     "field",
+E                                     "price_in"
+E                                   ]
+E                                 ]
+E                               ]
+E                             ],
+E                             [
+E                               "scale",
+E                               0.45,
+E                               [
+E                                 "neg",
+E                                 [
+E                                   "normalize",
+E                                   [
+E                                     "field",
+E                                     "price_out"
+E                                   ]
+E                                 ]
+E                               ]
+E                             ],
+E                             [
+E                               "scale",
+E                               0.2,
+E                               [
+E                                 "field",
+E                                 "success_rate"
+E                               ]
+E                             ],
+E                             [
+E                               "scale",
+E                               0.1,
+E                               [
+E                                 "neg",
+E                                 [
+E                                   "normalize",
+E                                   [
+E                                     "field",
+E                                     "latency_ms"
+E                                   ]
+E                                 ]
+E                               ]
+E                             ]
+E                           ],
+E                           [
+E                             "argmax"
+E                           ],
+E                           [
+E                             "id"
+E                           ],
+E                           [
+E                             "always",
+E                             {
+E                               "action": "next_candidate"
+E                             }
+E                           ]
+E                         ],
+E                         "timeout_ms": 22000,
+E                         "first_token_timeout_ms": 7000
+E                       },
+E                       "plugin": "openai-compatible",
+E                       "address": "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539",
+E                       "provider": "llm-router",
+E                       "plugin_config": {
+E                         "api_url": "https://router.ygr.ai",
+E                         "api_key_env_var": "LLM_ROUTER_API_KEY"
+E                       }
+E                     }
+E                   },
+E                   "calldata": {
+E                     "readable": "{}"
+E                   },
+E                   "eq_outputs": {},
+E                   "result": {
+E                     "status": "return",
+E                     "payload": {
+E                       "readable": "null"
+E                     }
+E                   }
+E                 }
+E               ]
+E             },
+E             "gaslimit": 0,
+E             "nonce": 0,
+E             "created_at": "2026-12-29T18:25:17.706789+00:00",
+E             "leader_only": false,
+E             "execution_mode": "NORMAL",
+E             "origin_address": "0x657039f15481deaa855D8B2e252CdaCD34b5c768",
+E             "triggered_on": null,
+E             "appeal_validators_timeout": false,
+E             "sim_config": null,
+E             "value_credited": false,
+E             "sender": "0x657039f15481deaa855D8B2e252CdaCD34b5c768",
+E             "recipient": "0x7BF287D2b8D6ca7DF57003e3328d31831FA58F84",
+E             "tx_id": "0x66f157431c141abdd20e98b41d99de32c0fa80dcffc4bc8e715493605e83c01c",
+E             "activator": "",
+E             "last_leader": "0x22Eda431B7fBC1216baE3b077a78c973a8719c58",
+E             "result_name": "NO_MAJORITY",
+E             "num_of_rounds": "0",
+E             "last_round": {
+E               "round": "0",
+E               "leader_index": "0",
+E               "votes_committed": "0",
+E               "votes_revealed": "0",
+E               "appeal_bond": "0",
+E               "rotations_left": "3",
+E               "result": 5
+E             },
+E             "lifecycle": {
+E               "state": "processing",
+E               "phase": "committing"
+E             }
+E           }
+
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/gltest/contracts/contract_factory.py:246: DeploymentError
+=============================== warnings summary ===============================
+tests/integration/test_v101_audit.py:197
+  /home/hatch/workspace/genlayer-milestone-escrow/tests/integration/test_v101_audit.py:197: PytestUnknownMarkWarning: Unknown pytest.mark.integration - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.integration
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/integration/test_v101_audit.py::test_v101_audit_fixes_on_studionet
+=================== 1 failed, 1 warning in 245.11s (0:04:05) ===================
+EXIT=1

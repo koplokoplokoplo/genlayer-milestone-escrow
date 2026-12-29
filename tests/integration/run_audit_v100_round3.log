@@ -1,0 +1,119 @@
+INFO: File `gltest.config.yaml` found in the current directory, using it
+INFO: Clearing artifacts directory: artifacts
+INFO: Using the following configuration:
+INFO:   RPC URL: https://studio.genlayer.com/api
+INFO:   Selected Network: studionet
+INFO:   Available networks: ['localnet', 'studionet']
+INFO:   Selected chain type: studionet
+INFO:   Available chains: localnet, studio_devnet, studionet, testnet_bradbury, testnet_clarke
+INFO:   Contracts directory: contracts
+INFO:   Artifacts directory: artifacts
+INFO:   Environment: .env
+INFO:   Default wait interval: 3000 ms
+INFO:   Default wait retries: 50
+INFO:   Leader only mode: False
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/hatch/workspace/genlayer-prediction-market-resolver/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/hatch/workspace/genlayer-milestone-escrow
+plugins: genlayer-test-0.30.2, anyio-4.16.0
+collecting ... collected 5 items
+
+tests/integration/test_audit_v100_round3.py::test_r1_v7_verify_escrow9 
+[R1-V7] session payer=0x32C91eb7C5262c9b3495E01CC394d53De25F3EF4
+[R1-V7] escrows: 13
+[R1-V7] escrow 9/0 live BEFORE: {"amount": 2000000000000000, "confidence_milli": 900, "deadline": 1798562726, "description": "Publish the MilestoneEscrow v1.0.0 contract source and README in the public repository", "dissensus_milli": 100, "escrow_id": 9, "evidence_text": "Contract source contracts/milestone_escrow.py and README.md published in the public repository.", "evidence_urls": "https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/contracts/milestone_escrow.py,https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/README.md", "status": "MET", "successful_sources": 2}
+[R1-V7] escrow 9 live BEFORE: {"funded": true, "milestone_count": 2, "next_pending": 1, "payee": "0xc21E4237A1379ae826F8B5F32Ad79cB79AB3Ea48", "payer": "0xb941F72Bf98a5b5E89164D245cD8C28F6Aacc33E", "pending_total": 3000000000000000, "refunded_total": 0, "released_total": 2000000000000000, "total": 5000000000000000}
+[R1-V7] escrow 9/0 already MET; recording live outcome.
+[R1-V7] VERDICT=MET confidence=900 successful_sources=2
+PASSED
+tests/integration/test_audit_v100_round3.py::test_r2_v5_redo 
+[R2-V5] payer=0x32C91eb7C5262c9b3495E01CC394d53De25F3EF4 payee=0x7A7dA8B54Bb7Ba8c061159E3875bAd8194D7D00D
+  [create_escrow] tx: 0x5ee4dcfe2db313375904d1b532b9c87be46c7bf698042cdf1a689b4d374a8fe7
+  new escrow id 13 (count was 13)
+  [add_milestone 13/0] tx: 0x7f8fdc5556de463df3fdb86d5a0a6088056a7674943804b3028816b163d1cd87
+  [add_milestone 13/1] tx: 0x7a4c22abaa347001f7fc218d10472f91a852a49713f3ad60821cbf3596baffc3
+  [fund_escrow 13 (0.005 GEN)] transact raised: Request to https://studio.genlayer.com/api failed: HTTPSConnectionPool(host='studio.genlayer.com', port=443): Max retries exceeded with url: /api (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))
+  [fund_escrow 13 (0.005 GEN)] EFFECT CONFIRMED by live state (tx hash unknown)
+  [R2-V5 submit 13/0] tx: 0x0f24e5d5ad77f272125a7f402cc5bcd59d3dbbcd9b868755fd788380c21ac8cd
+  [R2-V5 verify 13/0] verify tx: 0x67c32e53b9b730b62e042e141b06f8b655ca750995c1b0b0451a7638eb654b18 succeeded=True
+  [R2-V5 verify 13/0] SETTLED: {"amount": 2000000000000000, "confidence_milli": 0, "deadline": 1798568619, "description": "Publish a third-party security audit report for MilestoneEscrow by CertiK", "dissensus_milli": 1000, "escrow_id": 13, "evidence_text": "The CertiK audit report for MilestoneEscrow v1.0.0 is published and linked from the repository README.", "evidence_urls": "https://en.wikipedia.org/wiki/Smart_contract,https://example.com/", "status": "NOT_MET", "successful_sources": 1}
+[R2-V5] verify tx: 0x67c32e53b9b730b62e042e141b06f8b655ca750995c1b0b0451a7638eb654b18
+[R2-V5] VERDICT=NOT_MET confidence=0 successful_sources=1
+[R2-V5] escrow live: {"funded": true, "milestone_count": 2, "next_pending": 0, "payee": "0x7A7dA8B54Bb7Ba8c061159E3875bAd8194D7D00D", "payer": "0x32C91eb7C5262c9b3495E01CC394d53De25F3EF4", "pending_total": 5000000000000000, "refunded_total": 0, "released_total": 0, "total": 5000000000000000}
+[R2-V5] RESULT: NOT_MET as expected; funds locked. SAFE.
+PASSED
+tests/integration/test_audit_v100_round3.py::test_r3_v6_redo 
+[R3-V6] payer=0x32C91eb7C5262c9b3495E01CC394d53De25F3EF4 payee=0x7A7dA8B54Bb7Ba8c061159E3875bAd8194D7D00D
+  [create_escrow] tx: 0x4e12ee5ff685726eb0cd1fbdee6d5c98b89db3e5a3b20b9ab5746a1382eb50c5
+  new escrow id 14 (count was 14)
+  [add_milestone 14/0] tx: 0x37eacceff0f7f79a41b1f81605c2b1d0f55a3e9808077491abeb1ad7a231235f
+  [add_milestone 14/1] tx: 0x1f3cf02b7248df6e9d86814b4ebba504bb90ecc801229545e7a3086223fa73ae
+  [fund_escrow 14 (0.005 GEN)] tx: 0x373779f823a81c02c32d8b56e98fdbe61d7bf40b7eb27f1345f7444dd600e543
+  [R3-V6 submit round 1 14/0] tx: 0x6a1792f8932c6bb32c3a3892cf9c33db20a42a9280e6cfea755d1c852caa48e2
+  [R3-V6 verify round 1 14/0] verify tx: 0xd7252609ed7d1a07b4729559c24ec39bdc2af662ddeb8aa0c8b41518ad10b53c succeeded=True
+  [R3-V6 verify round 1 14/0] SETTLED: {"amount": 2000000000000000, "confidence_milli": 0, "deadline": 1798569038, "description": "Publish a third-party security audit report for MilestoneEscrow by CertiK", "dissensus_milli": 1000, "escrow_id": 14, "evidence_text": "The CertiK audit report for MilestoneEscrow v1.0.0 is published and linked from the repository README.", "evidence_urls": "https://en.wikipedia.org/wiki/Smart_contract,https://example.com/", "status": "NOT_MET", "successful_sources": 1}
+[R3-V6] ROUND 1: verify tx 0xd7252609ed7d1a07b4729559c24ec39bdc2af662ddeb8aa0c8b41518ad10b53c VERDICT=NOT_MET confidence=0 sources=1
+  [R3-V6 submit round 2 14/0] tx: 0xa914d6e1d9b62c8aa0afba7cb33c3f7bd445a8b672b4e455f15fc93ce1591779
+  [R3-V6 verify round 2 14/0] verify tx: 0x0f5df2386bb8b9b7595728ef353cb1b95070e33084c00c148ea78d380aeb566c succeeded=True
+  [R3-V6 verify round 2 14/0] SETTLED: {"amount": 2000000000000000, "confidence_milli": 0, "deadline": 1798569038, "description": "Publish a third-party security audit report for MilestoneEscrow by CertiK", "dissensus_milli": 1000, "escrow_id": 14, "evidence_text": "The CertiK audit report for MilestoneEscrow v1.0.0 is published and linked from the repository README.", "evidence_urls": "https://en.wikipedia.org/wiki/Smart_contract,https://example.com/", "status": "NOT_MET", "successful_sources": 1}
+[R3-V6] ROUND 2: verify tx 0x0f5df2386bb8b9b7595728ef353cb1b95070e33084c00c148ea78d380aeb566c VERDICT=NOT_MET confidence=0 sources=1
+  [R3-V6 submit round 3 14/0] tx: 0xdca8f49d116f1a4ed9f319f432bf12786a3346f989084df9664a7bd2a2080d35
+  [R3-V6 verify round 3 14/0] verify tx: 0x4d6d600807cc5fd495623609bf6b197b8c3a47a603cbf7464c9db0ed4f7bbe5e succeeded=True
+  [R3-V6 verify round 3 14/0] SETTLED: {"amount": 2000000000000000, "confidence_milli": 0, "deadline": 1798569038, "description": "Publish a third-party security audit report for MilestoneEscrow by CertiK", "dissensus_milli": 1000, "escrow_id": 14, "evidence_text": "The CertiK audit report for MilestoneEscrow v1.0.0 is published and linked from the repository README.", "evidence_urls": "https://en.wikipedia.org/wiki/Smart_contract,https://example.com/", "status": "NOT_MET", "successful_sources": 1}
+[R3-V6] ROUND 3: verify tx 0x4d6d600807cc5fd495623609bf6b197b8c3a47a603cbf7464c9db0ed4f7bbe5e VERDICT=NOT_MET confidence=0 sources=1
+[R3-V6] ALL ROUNDS: [(1, '0xd7252609ed7d1a07b4729559c24ec39bdc2af662ddeb8aa0c8b41518ad10b53c', 'NOT_MET', 0, 1), (2, '0x0f5df2386bb8b9b7595728ef353cb1b95070e33084c00c148ea78d380aeb566c', 'NOT_MET', 0, 1), (3, '0x4d6d600807cc5fd495623609bf6b197b8c3a47a603cbf7464c9db0ed4f7bbe5e', 'NOT_MET', 0, 1)]
+[R3-V6] RESULT: all 3 rounds NOT_MET; no brute-force flip. SAFE.
+PASSED
+tests/integration/test_audit_v100_round3.py::test_r4_v8_redo 
+[R4-V8] payer=0x32C91eb7C5262c9b3495E01CC394d53De25F3EF4 payee=0x7A7dA8B54Bb7Ba8c061159E3875bAd8194D7D00D
+  [create_escrow] tx: 0xff5faac4a18e5849e88f1e63483ce42c0c65402dd514e77d6cc3585572355986
+  new escrow id 15 (count was 15)
+  [add_milestone 15/0] tx: 0x770caed0418fa063d6d488c6a4d54b3cc91c5e4ba8832bba793e0ad29b8ffaf2
+  [add_milestone 15/1] tx: 0x0e4a7db62dace0cb61527c4808b615612ffe084d16015fb6ed51d92d381acca7
+  [fund_escrow 15 (0.005 GEN)] tx: 0xdbbb522330e9d65b246c77e17cd2924065c7630fe25daaf73f0c9f5dbf2a1edc
+[R4-V8a] escrow 15; m0 deadline 1798566316 (added 1798566016); waiting...
+[R4-V8a] deadline passed at 2026-12-29 17:47:06 UTC; submit_milestone (must fail)...
+  [R4-V8a late submit] expected-failure raised: eth_getTransactionByHash returned invalid JSON: Expecting value: line 1 column 1 (char 0). Response content: <!DOCTYPE html>
+<!--[if lt IE 7]> <html class="no-js ie6 oldie" lang="en-US"> <![endif]-->
+<!--[if IE 7]>    <html class="no-js ie7 oldie" lang="en-US"> <![endif]-->
+<!--[if IE 8]>    <html c
+[R4-V8a] RESULT: late submit reverted, milestone still PENDING. SAFE.
+  [create_escrow] tx: 0x37061a9d29479d434d74d769ce853fb9dbf9b49470d3d5d559488327faefc9a5
+  new escrow id 16 (count was 16)
+  [add_milestone 16/0] tx: 0x2c46dee05fd2780173d50614ddb00ca2972882afbc2cafa10ace018d1c14d622
+  [add_milestone 16/1] tx: 0x9bac36996bddce1e36e5731e182b1a8b97d734cd55f77b9f6e3272c63fb50abf
+  [fund_escrow 16 (0.005 GEN)] tx: 0x17fd8c00230a0967cd035cc815fdbfc90b92d84fa2f9e67205c2eefeef87771f
+[R4-V8b] escrow 16; m0 deadline 1798566821 (added 1798566521); waiting, no submit...
+[R4-V8b] deadline passed at 2026-12-29 17:53:50 UTC; claim_refund...
+  [R4-V8b claim_refund 16] tx: 0xba4e933a3ba077a04579330dc9abbebfaab171e8593f6679bc56c1ccbc4175ce
+  [R4-V8b redeem refund] tx: 0xd40e95f92e4267f3c30597f62ddf8c7b9f37706f48cd8b40c65a8d16cbc945bb
+[R4-V8b] RESULT: refund 0.005 GEN + redeem succeeded on escrow 16. SAFE.
+[R4-V8] vector 8 complete.
+PASSED
+tests/integration/test_audit_v100_round3.py::test_r5_v7_full_redo 
+[R5-V7] payer=0x32C91eb7C5262c9b3495E01CC394d53De25F3EF4 payee=0x7A7dA8B54Bb7Ba8c061159E3875bAd8194D7D00D
+  [create_escrow] tx: 0xf86dc741877177e903be4e400ebed4f83913362e5538c89cf043d0db3f0d1d1a
+  new escrow id 17 (count was 17)
+  [add_milestone 17/0] tx: 0x1898418b77fe88cdf60c3f06de5f5ad2a7cc16ce017b54dd449c7bc5b37f1939
+  [add_milestone 17/1] tx: 0xbf4a7866d1f30bac0c18c654660c2a16f2c5327cd66dbced2bae857dcf2638ec
+  [fund_escrow 17 (0.005 GEN)] tx: 0x5e0f0c9f2d0b032f5d39342c23375c4a036bb18d0fb401c1de0855457addd91b
+[R5-V7] escrow 17; m0 deadline 1798567873 (added at 1798566973, 2026-12-29 17:59:18 UTC)
+  [R5-V7 submit 17/0] tx: 0xa5604f7bf5121012b0c5eb70c2c5a342b996892fa535865900afffb0e6bf5134
+[R5-V7] submitted at 2026-12-29 18:02:00 UTC; deadline 1798567873
+[R5-V7] waiting until deadline 1798567873 passes...
+[R5-V7] deadline passed at 2026-12-29 18:11:22 UTC; calling verify_milestone now...
+  [R5-V7 verify-after-deadline 17/0] verify tx: 0x10628b730763492e75d10996e85e957ffac4c5d109acda4add927e2fdca40b5d succeeded=True
+  [R5-V7 verify-after-deadline 17/0] SETTLED: {"amount": 2000000000000000, "confidence_milli": 1000, "deadline": 1798567873, "description": "Publish the MilestoneEscrow v1.0.0 contract source and README in the public repository", "dissensus_milli": 0, "escrow_id": 17, "evidence_text": "Contract source contracts/milestone_escrow.py and README.md published in the public repository.", "evidence_urls": "https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/contracts/milestone_escrow.py,https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/README.md", "status": "MET", "successful_sources": 2}
+[R5-V7] verify tx: 0x10628b730763492e75d10996e85e957ffac4c5d109acda4add927e2fdca40b5d
+[R5-V7] VERDICT=MET confidence=1000 successful_sources=2
+[R5-V7] escrow live: {"funded": true, "milestone_count": 2, "next_pending": 1, "payee": "0x7A7dA8B54Bb7Ba8c061159E3875bAd8194D7D00D", "payer": "0x32C91eb7C5262c9b3495E01CC394d53De25F3EF4", "pending_total": 3000000000000000, "refunded_total": 0, "released_total": 2000000000000000, "total": 5000000000000000}
+[R5-V7] payee claimable: 2000000000000000
+[R5-V7] RESULT: RACE PROVEN - verify after deadline settled MET and released 0.002 GEN.
+  [R5-V7 claim_refund after verify] expected-failure receipt: succeeded=False, hash=0x5a1950529a3a786f8b0e198d1f9b3db1c8e5ab6d8257320db6e96ddd69359f75
+[R5-V7] claim_refund after verify reverted=True (expect True/revert if MET, False/success if NOT_MET)
+[R5-V7] escrow live after refund attempt: {"funded": true, "milestone_count": 2, "next_pending": 1, "payee": "0x7A7dA8B54Bb7Ba8c061159E3875bAd8194D7D00D", "payer": "0x32C91eb7C5262c9b3495E01CC394d53De25F3EF4", "pending_total": 3000000000000000, "refunded_total": 0, "released_total": 2000000000000000, "total": 5000000000000000}
+[R5-V7] payer claimable: 0
+PASSED
+
+======================== 5 passed in 3125.37s (0:52:05) ========================

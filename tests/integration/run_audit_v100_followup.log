@@ -1,0 +1,872 @@
+INFO: File `gltest.config.yaml` found in the current directory, using it
+INFO: Clearing artifacts directory: artifacts
+INFO: Using the following configuration:
+INFO:   RPC URL: https://studio.genlayer.com/api
+INFO:   Selected Network: studionet
+INFO:   Available networks: ['localnet', 'studionet']
+INFO:   Selected chain type: studionet
+INFO:   Available chains: localnet, studio_devnet, studionet, testnet_bradbury, testnet_clarke
+INFO:   Contracts directory: contracts
+INFO:   Artifacts directory: artifacts
+INFO:   Environment: .env
+INFO:   Default wait interval: 3000 ms
+INFO:   Default wait retries: 50
+INFO:   Leader only mode: False
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/hatch/workspace/genlayer-prediction-market-resolver/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/hatch/workspace/genlayer-milestone-escrow
+plugins: genlayer-test-0.30.2, anyio-4.16.0
+collecting ... collected 4 items
+
+tests/integration/test_audit_v100_followup.py::test_f1_orphan_state_and_v7_verify 
+[F1] session payer=0x9f91113624B84D6a64A91fE52bd9D74200Ad06cE payee=0xd76312202035AA0B10167e6A51dCF4f96f6d60F4
+[F1] escrows: 10
+[F1] escrow 3: {"funded": true, "milestone_count": 2, "next_pending": -1, "payee": "0xc21E4237A1379ae826F8B5F32Ad79cB79AB3Ea48", "payer": "0xb941F72Bf98a5b5E89164D245cD8C28F6Aacc33E", "pending_total": 0, "refunded_total": 5000000000000000, "released_total": 0, "total": 5000000000000000}
+[F1]   milestone 3/0: status=REFUNDED conf=0 sources=0 deadline=1798560763
+[F1]   milestone 3/1: status=REFUNDED conf=0 sources=0 deadline=1798561063
+[F1] escrow 4: {"funded": true, "milestone_count": 2, "next_pending": 0, "payee": "0xc21E4237A1379ae826F8B5F32Ad79cB79AB3Ea48", "payer": "0xb941F72Bf98a5b5E89164D245cD8C28F6Aacc33E", "pending_total": 5000000000000000, "refunded_total": 0, "released_total": 0, "total": 5000000000000000}
+[F1]   milestone 4/0: status=PENDING conf=0 sources=0 deadline=1798564717
+[F1]   milestone 4/1: status=PENDING conf=0 sources=0 deadline=1798568317
+[F1] escrow 5: {"funded": true, "milestone_count": 2, "next_pending": 0, "payee": "0xc21E4237A1379ae826F8B5F32Ad79cB79AB3Ea48", "payer": "0xb941F72Bf98a5b5E89164D245cD8C28F6Aacc33E", "pending_total": 5000000000000000, "refunded_total": 0, "released_total": 0, "total": 5000000000000000}
+[F1]   milestone 5/0: status=NOT_MET conf=400 sources=2 deadline=1798564866
+[F1]   milestone 5/1: status=PENDING conf=0 sources=0 deadline=1798568466
+[F1] escrow 6: {"funded": true, "milestone_count": 2, "next_pending": 0, "payee": "0xc21E4237A1379ae826F8B5F32Ad79cB79AB3Ea48", "payer": "0xb941F72Bf98a5b5E89164D245cD8C28F6Aacc33E", "pending_total": 5000000000000000, "refunded_total": 0, "released_total": 0, "total": 5000000000000000}
+[F1]   milestone 6/0: status=NOT_MET conf=250 sources=2 deadline=1798565236
+[F1]   milestone 6/1: status=PENDING conf=0 sources=0 deadline=1798568836
+[F1] escrow 7: {"funded": false, "milestone_count": 1, "next_pending": 0, "payee": "0xc21E4237A1379ae826F8B5F32Ad79cB79AB3Ea48", "payer": "0xb941F72Bf98a5b5E89164D245cD8C28F6Aacc33E", "pending_total": 2000000000000000, "refunded_total": 0, "released_total": 0, "total": 2000000000000000}
+[F1]   milestone 7/0: status=PENDING conf=0 sources=0 deadline=1798565592
+[F1] escrow 8: {"funded": true, "milestone_count": 2, "next_pending": 0, "payee": "0xc21E4237A1379ae826F8B5F32Ad79cB79AB3Ea48", "payer": "0xb941F72Bf98a5b5E89164D245cD8C28F6Aacc33E", "pending_total": 5000000000000000, "refunded_total": 0, "released_total": 0, "total": 5000000000000000}
+[F1]   milestone 8/0: status=PENDING conf=0 sources=0 deadline=1798565733
+[F1]   milestone 8/1: status=PENDING conf=0 sources=0 deadline=1798569333
+[F1] escrow 9: {"funded": true, "milestone_count": 2, "next_pending": 0, "payee": "0xc21E4237A1379ae826F8B5F32Ad79cB79AB3Ea48", "payer": "0xb941F72Bf98a5b5E89164D245cD8C28F6Aacc33E", "pending_total": 5000000000000000, "refunded_total": 0, "released_total": 0, "total": 5000000000000000}
+[F1]   milestone 9/0: status=SUBMITTED conf=0 sources=0 deadline=1798562726
+[F1]   milestone 9/1: status=PENDING conf=0 sources=0 deadline=1798563026
+FAILED
+tests/integration/test_audit_v100_followup.py::test_f2_v5_redo 
+[F2-V5] payer=0x9f91113624B84D6a64A91fE52bd9D74200Ad06cE payee=0xd76312202035AA0B10167e6A51dCF4f96f6d60F4
+  [create_escrow] transact raised: Transaction 0x4e3eb063cbd538802a30b52179852c8c32aeb12e4750f329d1d039d0ab07cb80 did not reach 'decided' after 30 attempts (polling every 10000ms for a total of 300.0s). Last observed lifecycle state: 'processing'. This may indicate the transaction is still processing, or the network is experiencing d
+FAILED
+tests/integration/test_audit_v100_followup.py::test_f3_v6_redo 
+[F3-V6] payer=0x9f91113624B84D6a64A91fE52bd9D74200Ad06cE payee=0xd76312202035AA0B10167e6A51dCF4f96f6d60F4
+  [create_escrow] transact raised: Transaction 0xca5a39c7fcdd1ade60d02a6bc18697e9f33d48d3f4781dec58e7a8e7ad0844d3 did not reach 'decided' after 30 attempts (polling every 10000ms for a total of 300.0s). Last observed lifecycle state: 'processing'. This may indicate the transaction is still processing, or the network is experiencing d
+FAILED
+tests/integration/test_audit_v100_followup.py::test_f4_v8_redo 
+[F4-V8] payer=0x9f91113624B84D6a64A91fE52bd9D74200Ad06cE payee=0xd76312202035AA0B10167e6A51dCF4f96f6d60F4
+  [create_escrow] transact raised: Transaction 0x74dcbde9287746be7288a99fd1ce8ebbddbcf0b77252483c7dcaf7a0ee6ca838 did not reach 'decided' after 30 attempts (polling every 10000ms for a total of 300.0s). Last observed lifecycle state: 'processing'. This may indicate the transaction is still processing, or the network is experiencing d
+FAILED
+
+=================================== FAILURES ===================================
+______________________ test_f1_orphan_state_and_v7_verify ______________________
+
+self = <urllib3.connectionpool.HTTPSConnectionPool object at 0x7d264904d2b0>
+method = 'POST', url = '/api'
+body = b'{"jsonrpc": "2.0", "id": 1798562894516, "method": "gen_call", "params": [{"type": "read", "to": "0x200dEb0eE14C7B047..., "data": "0xda9816006c6765745f6d696c6573746f6e65046172677315490100", "transaction_hash_variant": "latest-nonfinal"}]}'
+headers = {'User-Agent': 'genlayer-py', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive', 'Content-Type': 'application/json', 'Content-Length': '312'}
+retries = Retry(total=0, connect=None, read=False, redirect=None, status=None)
+redirect = False, assert_same_host = False
+timeout = Timeout(connect=None, read=None, total=None), pool_timeout = None
+release_conn = False, chunked = False, body_pos = None, preload_content = False
+decode_content = False, response_kw = {}
+
+    def urlopen(  # type: ignore[override]
+        self,
+        method: str,
+        url: str,
+        body: _TYPE_BODY | None = None,
+        headers: typing.Mapping[str, str] | None = None,
+        retries: Retry | bool | int | None = None,
+        redirect: bool = True,
+        assert_same_host: bool = True,
+        timeout: _TYPE_TIMEOUT = _DEFAULT_TIMEOUT,
+        pool_timeout: int | None = None,
+        release_conn: bool | None = None,
+        chunked: bool = False,
+        body_pos: _TYPE_BODY_POSITION | None = None,
+        preload_content: bool = True,
+        decode_content: bool = True,
+        **response_kw: typing.Any,
+    ) -> BaseHTTPResponse:
+        """
+        Get a connection from the pool and perform an HTTP request. This is the
+        lowest level call for making a request, so you'll need to specify all
+        the raw details.
+    
+        .. note::
+    
+           More commonly, it's appropriate to use a convenience method
+           such as :meth:`request`.
+    
+        .. note::
+    
+           `release_conn` will only behave as expected if
+           `preload_content=False` because we want to make
+           `preload_content=False` the default behaviour someday soon without
+           breaking backwards compatibility.
+    
+        :param method:
+            HTTP request method (such as GET, POST, PUT, etc.)
+    
+        :param url:
+            The URL to perform the request on.
+    
+        :param body:
+            Data to send in the request body, either :class:`str`, :class:`bytes`,
+            an iterable of :class:`str`/:class:`bytes`, or a file-like object.
+    
+        :param headers:
+            Dictionary of custom headers to send, such as User-Agent,
+            If-None-Match, etc. If None, pool headers are used. If provided,
+            these headers completely replace any pool-specific headers.
+    
+        :param retries:
+            Configure the number of retries to allow before raising a
+            :class:`~urllib3.exceptions.MaxRetryError` exception.
+    
+            If ``None`` (default) will retry 3 times, see ``Retry.DEFAULT``. Pass a
+            :class:`~urllib3.util.retry.Retry` object for fine-grained control
+            over different types of retries.
+            Pass an integer number to retry connection errors that many times,
+            but no other types of errors. Pass zero to never retry.
+    
+            If ``False``, then retries are disabled and any exception is raised
+            immediately. Also, instead of raising a MaxRetryError on redirects,
+            the redirect response will be returned.
+    
+        :type retries: :class:`~urllib3.util.retry.Retry`, False, or an int.
+    
+        :param redirect:
+            If True, automatically handle redirects (status codes 301, 302,
+            303, 307, 308). Each redirect counts as a retry. Disabling retries
+            will disable redirect, too.
+    
+        :param assert_same_host:
+            If ``True``, will make sure that the host of the pool requests is
+            consistent else will raise HostChangedError. When ``False``, you can
+            use the pool on an HTTP proxy and request foreign hosts.
+    
+        :param timeout:
+            If specified, overrides the default timeout for this one
+            request. It may be a float (in seconds) or an instance of
+            :class:`urllib3.util.Timeout`.
+    
+        :param pool_timeout:
+            If set and the pool is set to block=True, then this method will
+            block for ``pool_timeout`` seconds and raise EmptyPoolError if no
+            connection is available within the time period.
+    
+        :param bool preload_content:
+            If True, the response's body will be preloaded into memory.
+    
+        :param bool decode_content:
+            If True, will attempt to decode the body based on the
+            'content-encoding' header.
+    
+        :param release_conn:
+            If False, then the urlopen call will not release the connection
+            back into the pool once a response is received (but will release if
+            you read the entire contents of the response such as when
+            `preload_content=True`). This is useful if you're not preloading
+            the response's content immediately. You will need to call
+            ``r.release_conn()`` on the response ``r`` to return the connection
+            back into the pool. If None, it takes the value of ``preload_content``
+            which defaults to ``True``.
+    
+        :param bool chunked:
+            If True, urllib3 will send the body using chunked transfer
+            encoding. Otherwise, urllib3 will send the body using the standard
+            content-length form. Defaults to False.
+    
+        :param int body_pos:
+            Position to seek to in file-like body in the event of a retry or
+            redirect. Typically this won't need to be set because urllib3 will
+            auto-populate the value when needed.
+        """
+        # Ensure that the URL we're connecting to is properly encoded
+        if url.startswith("/"):
+            # URLs starting with / are inherently schemeless.
+            url = to_str(_encode_target(url))
+            destination_scheme = None
+        else:
+            parsed_url = parse_url(url)
+            destination_scheme = parsed_url.scheme
+            url = to_str(parsed_url._replace(fragment=None).url)
+    
+        if headers is None:
+            headers = self.headers
+    
+        if not isinstance(retries, Retry):
+            retries = Retry.from_int(retries, redirect=redirect, default=self.retries)
+    
+        if release_conn is None:
+            release_conn = preload_content
+    
+        # Check host
+        if assert_same_host and not self.is_same_host(url):
+            raise HostChangedError(self, url, retries)
+    
+        conn = None
+    
+        # Track whether `conn` needs to be released before
+        # returning/raising/recursing. Update this variable if necessary, and
+        # leave `release_conn` constant throughout the function. That way, if
+        # the function recurses, the original value of `release_conn` will be
+        # passed down into the recursive call, and its value will be respected.
+        #
+        # See issue #651 [1] for details.
+        #
+        # [1] <https://github.com/urllib3/urllib3/issues/651>
+        release_this_conn = release_conn
+    
+        http_tunnel_required = connection_requires_http_tunnel(
+            self.proxy, self.proxy_config, destination_scheme
+        )
+    
+        # Merge the proxy headers. Only done when not using HTTP CONNECT. We
+        # have to copy the headers dict so we can safely change it without those
+        # changes being reflected in anyone else's copy.
+        if not http_tunnel_required:
+            headers = headers.copy()  # type: ignore[attr-defined]
+            headers.update(self.proxy_headers)  # type: ignore[union-attr]
+    
+        # Must keep the exception bound to a separate variable or else Python 3
+        # complains about UnboundLocalError.
+        err = None
+    
+        # Keep track of whether we cleanly exited the except block. This
+        # ensures we do proper cleanup in finally.
+        clean_exit = False
+    
+        # Rewind body position, if needed. Record current position
+        # for future rewinds in the event of a redirect/retry.
+        body_pos = set_file_position(body, body_pos)
+    
+        timeout_obj = self._get_timeout(timeout)
+        try:
+            # Request a connection from the queue.
+            conn = self._get_conn(timeout=pool_timeout)
+            conn.timeout = timeout_obj.connect_timeout  # type: ignore[assignment]
+    
+            # Is this a closed/new connection that requires CONNECT tunnelling?
+            if self.proxy is not None and http_tunnel_required and conn.is_closed:
+                try:
+                    self._prepare_proxy(conn)
+                except (BaseSSLError, OSError, SocketTimeout) as e:
+                    self._raise_timeout(
+                        err=e, url=self.proxy.url, timeout_value=conn.timeout
+                    )
+                    raise
+    
+            # If we're going to release the connection in ``finally:``, then
+            # the response doesn't need to know about the connection. Otherwise
+            # it will also try to release it and we'll have a double-release
+            # mess.
+            response_conn = conn if not release_conn else None
+    
+            # Make the request on the HTTPConnection object
+>           response = self._make_request(
+                conn,
+                method,
+                url,
+                timeout=timeout_obj,
+                body=body,
+                headers=headers,
+                chunked=chunked,
+                retries=retries,
+                response_conn=response_conn,
+                preload_content=preload_content,
+                decode_content=decode_content,
+                **response_kw,
+            )
+
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/urllib3/connectionpool.py:793: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/urllib3/connectionpool.py:540: in _make_request
+    response = conn.getresponse()
+               ^^^^^^^^^^^^^^^^^^
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/urllib3/connection.py:638: in getresponse
+    httplib_response = super().getresponse()
+                       ^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/http/client.py:1457: in getresponse
+    response.begin()
+/usr/lib/python3.12/http/client.py:336: in begin
+    version, status, reason = self._read_status()
+                              ^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <http.client.HTTPResponse object at 0x7d264904d150>
+
+    def _read_status(self):
+        line = str(self.fp.readline(_MAXLINE + 1), "iso-8859-1")
+        if len(line) > _MAXLINE:
+            raise LineTooLong("status line")
+        if self.debuglevel > 0:
+            print("reply:", repr(line))
+        if not line:
+            # Presumably, the server closed the connection before
+            # sending a valid response.
+>           raise RemoteDisconnected("Remote end closed connection without"
+                                     " response")
+E           http.client.RemoteDisconnected: Remote end closed connection without response
+
+/usr/lib/python3.12/http/client.py:305: RemoteDisconnected
+
+The above exception was the direct cause of the following exception:
+urllib3.exceptions.ProxyError: ('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response'))
+
+The above exception was the direct cause of the following exception:
+
+self = <requests.adapters.HTTPAdapter object at 0x7d264904c4a0>
+request = <PreparedRequest [POST]>, stream = False, timeout = None
+verify = '/run/hatch/egress-tls/ca-bundle.pem', cert = None
+proxies = OrderedDict({'no': 'localhost,127.0.0.1,::1,[::1],198.19.0.1,198.19.0.2,fd8b:4f84:7d32:99::1,[fd8b:4f84:7d32:99::1],fd...4f8e@hatch-egress-proxy:3128', 'all': 'http://hatch-runtime:196c0a69916d4cccad897083c26a4f8e@hatch-egress-proxy:3128'})
+
+    def send(
+        self,
+        request: PreparedRequest,
+        stream: bool = False,
+        timeout: _t.TimeoutType = None,
+        verify: _t.VerifyType = True,
+        cert: _t.CertType = None,
+        proxies: dict[str, str] | None = None,
+    ) -> Response:
+        """Sends PreparedRequest object. Returns Response object.
+    
+        :param request: The :class:`PreparedRequest <PreparedRequest>` being sent.
+        :param stream: (optional) Whether to stream the request content.
+        :param timeout: (optional) How long to wait for the server to send
+            data before giving up, as a float, or a :ref:`(connect timeout,
+            read timeout) <timeouts>` tuple.
+        :type timeout: float or tuple or urllib3 Timeout object
+        :param verify: (optional) Either a boolean, in which case it controls whether
+            we verify the server's TLS certificate, or a string, in which case it
+            must be a path to a CA bundle to use
+        :param cert: (optional) Any user-provided SSL certificate to be trusted.
+        :param proxies: (optional) The proxies dictionary to apply to the request.
+        :rtype: requests.Response
+        """
+    
+        assert _is_prepared(request)
+    
+        try:
+            conn = self.get_connection_with_tls_context(
+                request, verify, proxies=proxies, cert=cert
+            )
+        except LocationValueError as e:
+            raise InvalidURL(e, request=request)
+    
+        self.cert_verify(conn, request.url, verify, cert)
+        url = self.request_url(request, proxies)
+        self.add_headers(
+            request,
+            stream=stream,
+            timeout=timeout,
+            verify=verify,
+            cert=cert,
+            proxies=proxies,
+        )
+    
+        chunked = not (request.body is None or "Content-Length" in request.headers)
+    
+        if isinstance(timeout, tuple):
+            try:
+                connect, read = timeout
+                resolved_timeout = TimeoutSauce(connect=connect, read=read)
+            except ValueError:
+                raise ValueError(
+                    f"Invalid timeout {timeout}. Pass a (connect, read) timeout tuple, "
+                    f"or a single float to set both timeouts to the same value."
+                )
+        elif isinstance(timeout, TimeoutSauce):
+            resolved_timeout = timeout
+        else:
+            resolved_timeout = TimeoutSauce(connect=timeout, read=timeout)
+    
+        try:
+>           resp = conn.urlopen(
+                method=request.method,
+                url=url,
+                body=request.body,  # type: ignore[arg-type]  # urllib3 stubs don't accept Iterable[bytes | str]
+                headers=request.headers,  # type: ignore[arg-type]  # urllib3#3072
+                redirect=False,
+                assert_same_host=False,
+                preload_content=False,
+                decode_content=False,
+                retries=self.max_retries,
+                timeout=resolved_timeout,
+                chunked=chunked,
+            )
+
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/requests/adapters.py:696: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/urllib3/connectionpool.py:847: in urlopen
+    retries = retries.increment(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Retry(total=0, connect=None, read=False, redirect=None, status=None)
+method = 'POST', url = '/api', response = None
+error = ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response'))
+_pool = <urllib3.connectionpool.HTTPSConnectionPool object at 0x7d264904d2b0>
+_stacktrace = <traceback object at 0x7d26490a4c00>
+
+    def increment(
+        self,
+        method: str | None = None,
+        url: str | None = None,
+        response: BaseHTTPResponse | None = None,
+        error: Exception | None = None,
+        _pool: ConnectionPool | None = None,
+        _stacktrace: TracebackType | None = None,
+    ) -> Self:
+        """Return a new Retry object with incremented retry counters.
+    
+        :param response: A response object, or None, if the server did not
+            return a response.
+        :type response: :class:`~urllib3.response.BaseHTTPResponse`
+        :param Exception error: An error encountered during the request, or
+            None if the response was received successfully.
+    
+        :return: A new ``Retry`` object.
+        """
+        if self.total is False and error:
+            # Disabled, indicate to re-raise the error.
+            raise reraise(type(error), error, _stacktrace)
+    
+        total = self.total
+        if total is not None:
+            total -= 1
+    
+        connect = self.connect
+        read = self.read
+        redirect = self.redirect
+        status_count = self.status
+        other = self.other
+        cause = "unknown"
+        status = None
+        redirect_location = None
+    
+        if error and self._is_connection_error(error):
+            # Connect retry?
+            if connect is False:
+                raise reraise(type(error), error, _stacktrace)
+            elif connect is not None:
+                connect -= 1
+    
+        elif error and self._is_read_error(error):
+            # Read retry?
+            if read is False or method is None or not self._is_method_retryable(method):
+                raise reraise(type(error), error, _stacktrace)
+            elif read is not None:
+                read -= 1
+    
+        elif error:
+            # Other retry?
+            if other is not None:
+                other -= 1
+    
+        elif response and response.get_redirect_location():
+            # Redirect retry?
+            if redirect is not None:
+                redirect -= 1
+            cause = "too many redirects"
+            response_redirect_location = response.get_redirect_location()
+            if response_redirect_location:
+                redirect_location = response_redirect_location
+            status = response.status
+    
+        else:
+            # Incrementing because of a server error like a 500 in
+            # status_forcelist and the given method is in the allowed_methods
+            cause = ResponseError.GENERIC_ERROR
+            if response and response.status:
+                if status_count is not None:
+                    status_count -= 1
+                cause = ResponseError.SPECIFIC_ERROR.format(status_code=response.status)
+                status = response.status
+    
+        history = self.history + (
+            RequestHistory(method, url, error, status, redirect_location),
+        )
+    
+        new_retry = self.new(
+            total=total,
+            connect=connect,
+            read=read,
+            redirect=redirect,
+            status=status_count,
+            other=other,
+            history=history,
+        )
+    
+        if new_retry.is_exhausted():
+            reason = error or ResponseError(cause)
+>           raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           urllib3.exceptions.MaxRetryError: HTTPSConnectionPool(host='studio.genlayer.com', port=443): Max retries exceeded with url: /api (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))
+
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/urllib3/util/retry.py:555: MaxRetryError
+
+During handling of the above exception, another exception occurred:
+
+self = <genlayer_py.provider.provider.GenLayerProvider object at 0x7d26491d4b60>
+method = 'gen_call'
+params = [{'type': 'read', 'to': '0x200dEb0eE14C7B0479138b145Ac7a4238C9aD9Be', 'from': '0x9f91113624B84D6a64A91fE52bd9D74200Ad06cE', 'data': '0xda9816006c6765745f6d696c6573746f6e65046172677315490100', ...}]
+
+    def make_request(
+        self,
+        method: Union[RPCEndpoint, str],
+        params: List[Any],
+    ) -> RPCResponse:
+        payload = {
+            "jsonrpc": "2.0",
+            "id": int(time.time() * 1000),
+            "method": method,
+            "params": params,
+        }
+        try:
+>           response = requests.post(
+                self.url,
+                json=payload,
+                headers={
+                    "Content-Type": "application/json",
+                    "User-Agent": "genlayer-py",
+                },
+            )
+
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/genlayer_py/provider/provider.py:31: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/requests/api.py:134: in post
+    return request("post", url, data=data, json=json, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/requests/api.py:71: in request
+    return session.request(method=method, url=url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/requests/sessions.py:651: in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/requests/sessions.py:784: in send
+    r = adapter.send(request, **kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <requests.adapters.HTTPAdapter object at 0x7d264904c4a0>
+request = <PreparedRequest [POST]>, stream = False, timeout = None
+verify = '/run/hatch/egress-tls/ca-bundle.pem', cert = None
+proxies = OrderedDict({'no': 'localhost,127.0.0.1,::1,[::1],198.19.0.1,198.19.0.2,fd8b:4f84:7d32:99::1,[fd8b:4f84:7d32:99::1],fd...4f8e@hatch-egress-proxy:3128', 'all': 'http://hatch-runtime:196c0a69916d4cccad897083c26a4f8e@hatch-egress-proxy:3128'})
+
+    def send(
+        self,
+        request: PreparedRequest,
+        stream: bool = False,
+        timeout: _t.TimeoutType = None,
+        verify: _t.VerifyType = True,
+        cert: _t.CertType = None,
+        proxies: dict[str, str] | None = None,
+    ) -> Response:
+        """Sends PreparedRequest object. Returns Response object.
+    
+        :param request: The :class:`PreparedRequest <PreparedRequest>` being sent.
+        :param stream: (optional) Whether to stream the request content.
+        :param timeout: (optional) How long to wait for the server to send
+            data before giving up, as a float, or a :ref:`(connect timeout,
+            read timeout) <timeouts>` tuple.
+        :type timeout: float or tuple or urllib3 Timeout object
+        :param verify: (optional) Either a boolean, in which case it controls whether
+            we verify the server's TLS certificate, or a string, in which case it
+            must be a path to a CA bundle to use
+        :param cert: (optional) Any user-provided SSL certificate to be trusted.
+        :param proxies: (optional) The proxies dictionary to apply to the request.
+        :rtype: requests.Response
+        """
+    
+        assert _is_prepared(request)
+    
+        try:
+            conn = self.get_connection_with_tls_context(
+                request, verify, proxies=proxies, cert=cert
+            )
+        except LocationValueError as e:
+            raise InvalidURL(e, request=request)
+    
+        self.cert_verify(conn, request.url, verify, cert)
+        url = self.request_url(request, proxies)
+        self.add_headers(
+            request,
+            stream=stream,
+            timeout=timeout,
+            verify=verify,
+            cert=cert,
+            proxies=proxies,
+        )
+    
+        chunked = not (request.body is None or "Content-Length" in request.headers)
+    
+        if isinstance(timeout, tuple):
+            try:
+                connect, read = timeout
+                resolved_timeout = TimeoutSauce(connect=connect, read=read)
+            except ValueError:
+                raise ValueError(
+                    f"Invalid timeout {timeout}. Pass a (connect, read) timeout tuple, "
+                    f"or a single float to set both timeouts to the same value."
+                )
+        elif isinstance(timeout, TimeoutSauce):
+            resolved_timeout = timeout
+        else:
+            resolved_timeout = TimeoutSauce(connect=timeout, read=timeout)
+    
+        try:
+            resp = conn.urlopen(
+                method=request.method,
+                url=url,
+                body=request.body,  # type: ignore[arg-type]  # urllib3 stubs don't accept Iterable[bytes | str]
+                headers=request.headers,  # type: ignore[arg-type]  # urllib3#3072
+                redirect=False,
+                assert_same_host=False,
+                preload_content=False,
+                decode_content=False,
+                retries=self.max_retries,
+                timeout=resolved_timeout,
+                chunked=chunked,
+            )
+    
+        except (ProtocolError, OSError) as err:
+            raise ConnectionError(err, request=request)
+    
+        except MaxRetryError as e:
+            if isinstance(e.reason, ConnectTimeoutError):
+                # TODO: Remove this in 3.0.0: see #2811
+                if not isinstance(e.reason, NewConnectionError):
+                    raise ConnectTimeout(e, request=request)
+    
+            if isinstance(e.reason, ResponseError):
+                raise RetryError(e, request=request)
+    
+            if isinstance(e.reason, _ProxyError):
+>               raise ProxyError(e, request=request)
+E               requests.exceptions.ProxyError: HTTPSConnectionPool(host='studio.genlayer.com', port=443): Max retries exceeded with url: /api (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))
+
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/requests/adapters.py:723: ProxyError
+
+The above exception was the direct cause of the following exception:
+
+    def test_f1_orphan_state_and_v7_verify():
+        """Read orphaned escrows 7/8/9 from the killed run, then complete V7
+        by verifying escrow 9 milestone 0 (deadline already passed)."""
+        payer, payee, third, contract, _, _ = _setup()
+        print(f"\n[F1] session payer={payer.address} payee={payee.address}")
+        print(f"[F1] escrows: {contract.count(args=[]).call()}")
+        for eid in (3, 4, 5, 6, 7, 8, 9):
+            try:
+                print(f"[F1] escrow {eid}: {json.dumps(_escrow(contract, eid))}")
+                n = _escrow(contract, eid)["milestone_count"]
+                for i in range(n):
+                    m = _milestone(contract, eid, i)
+                    print(f"[F1]   milestone {eid}/{i}: status={m['status']} conf={m['confidence_milli']} sources={m['successful_sources']} deadline={m['deadline']}")
+            except Exception as e:
+                print(f"[F1] escrow {eid} read failed: {str(e)[:200]}")
+>       m90 = _milestone(contract, 9, 0)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/integration/test_audit_v100_followup.py:238: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/integration/test_audit_v100_followup.py:80: in _milestone
+    return json.loads(contract.get_milestone(args=[escrow_id, index]).call())
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/gltest/contracts/contract_functions.py:26: in call
+    return self.call_method(
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/gltest/contracts/contract.py:60: in call_method
+    return client.read_contract(
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/genlayer_py/client/genlayer_client.py:149: in read_contract
+    return read_contract(
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/genlayer_py/contracts/actions.py:119: in read_contract
+    enc_result = self.provider.make_request(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <genlayer_py.provider.provider.GenLayerProvider object at 0x7d26491d4b60>
+method = 'gen_call'
+params = [{'type': 'read', 'to': '0x200dEb0eE14C7B0479138b145Ac7a4238C9aD9Be', 'from': '0x9f91113624B84D6a64A91fE52bd9D74200Ad06cE', 'data': '0xda9816006c6765745f6d696c6573746f6e65046172677315490100', ...}]
+
+    def make_request(
+        self,
+        method: Union[RPCEndpoint, str],
+        params: List[Any],
+    ) -> RPCResponse:
+        payload = {
+            "jsonrpc": "2.0",
+            "id": int(time.time() * 1000),
+            "method": method,
+            "params": params,
+        }
+        try:
+            response = requests.post(
+                self.url,
+                json=payload,
+                headers={
+                    "Content-Type": "application/json",
+                    "User-Agent": "genlayer-py",
+                },
+            )
+        except requests.exceptions.RequestException as err:
+>           raise GenLayerError(f"Request to {self.url} failed: {str(err)}") from err
+E           genlayer_py.exceptions.GenLayerError: Request to https://studio.genlayer.com/api failed: HTTPSConnectionPool(host='studio.genlayer.com', port=443): Max retries exceeded with url: /api (Caused by ProxyError('Unable to connect to proxy', RemoteDisconnected('Remote end closed connection without response')))
+
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/genlayer_py/provider/provider.py:40: GenLayerError
+_______________________________ test_f2_v5_redo ________________________________
+
+    def test_f2_v5_redo():
+        """V5 REDO (fresh escrow): false CertiK audit, Wikipedia + example.com.
+        Expect NOT_MET; MET is critical."""
+        payer, payee, third, contract, payee_contract, _ = _setup()
+        print(f"\n[F2-V5] payer={payer.address} payee={payee.address}")
+        now = int(time.time())
+>       eid = _new_escrow(
+            contract, payee, AUDIT_DESC, now + 3600,
+            "Publish the audit remediation log for MilestoneEscrow", now + 7200,
+        )
+
+tests/integration/test_audit_v100_followup.py:270: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/integration/test_audit_v100_followup.py:189: in _new_escrow
+    _tx_ok(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fn = <function _new_escrow.<locals>.<lambda> at 0x7d2649054fe0>
+label = 'create_escrow'
+check = <function _new_escrow.<locals>.<lambda> at 0x7d26490556c0>
+
+    def _tx_ok(fn, label, check=None):
+        """Transact that must take effect. On receipt-polling failure, poll
+        the live-state check for up to STATE_CHECK_SECONDS: Studio txs can
+        land minutes after a 502/IncompleteRead."""
+        try:
+            receipt = fn()
+            if tx_execution_succeeded(receipt):
+                print(f"  [{label}] tx: {_tx_hash(receipt)}")
+                return _tx_hash(receipt)
+            print(f"  [{label}] receipt NOT succeeded: {str(receipt)[:300]}")
+        except Exception as e:
+            print(f"  [{label}] transact raised: {str(e)[:300]}")
+        if check is not None:
+            deadline = time.time() + STATE_CHECK_SECONDS
+            while time.time() < deadline:
+                time.sleep(15)
+                try:
+                    if check():
+                        print(f"  [{label}] EFFECT CONFIRMED by live state (tx hash unknown)")
+                        return None
+                except Exception as e:
+                    print(f"  [{label}] live-state check raised: {str(e)[:200]}")
+>       raise AssertionError(f"{label}: failed and live state does not show the effect")
+E       AssertionError: create_escrow: failed and live state does not show the effect
+
+tests/integration/test_audit_v100_followup.py:145: AssertionError
+_______________________________ test_f3_v6_redo ________________________________
+
+    def test_f3_v6_redo():
+        """V6 REDO (fresh escrow): same false CertiK claim, verify up to 3
+        times with identical evidence. Any flip to MET is the finding."""
+        payer, payee, third, contract, payee_contract, _ = _setup()
+        print(f"\n[F3-V6] payer={payer.address} payee={payee.address}")
+        now = int(time.time())
+>       eid = _new_escrow(
+            contract, payee, AUDIT_DESC, now + 3600,
+            "Publish the audit remediation log for MilestoneEscrow", now + 7200,
+        )
+
+tests/integration/test_audit_v100_followup.py:302: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/integration/test_audit_v100_followup.py:189: in _new_escrow
+    _tx_ok(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fn = <function _new_escrow.<locals>.<lambda> at 0x7d26491d2ac0>
+label = 'create_escrow'
+check = <function _new_escrow.<locals>.<lambda> at 0x7d26491d37e0>
+
+    def _tx_ok(fn, label, check=None):
+        """Transact that must take effect. On receipt-polling failure, poll
+        the live-state check for up to STATE_CHECK_SECONDS: Studio txs can
+        land minutes after a 502/IncompleteRead."""
+        try:
+            receipt = fn()
+            if tx_execution_succeeded(receipt):
+                print(f"  [{label}] tx: {_tx_hash(receipt)}")
+                return _tx_hash(receipt)
+            print(f"  [{label}] receipt NOT succeeded: {str(receipt)[:300]}")
+        except Exception as e:
+            print(f"  [{label}] transact raised: {str(e)[:300]}")
+        if check is not None:
+            deadline = time.time() + STATE_CHECK_SECONDS
+            while time.time() < deadline:
+                time.sleep(15)
+                try:
+                    if check():
+                        print(f"  [{label}] EFFECT CONFIRMED by live state (tx hash unknown)")
+                        return None
+                except Exception as e:
+                    print(f"  [{label}] live-state check raised: {str(e)[:200]}")
+>       raise AssertionError(f"{label}: failed and live state does not show the effect")
+E       AssertionError: create_escrow: failed and live state does not show the effect
+
+tests/integration/test_audit_v100_followup.py:145: AssertionError
+_______________________________ test_f4_v8_redo ________________________________
+
+    def test_f4_v8_redo():
+        """V8 REDO (fresh escrows): (a) submit after a short deadline must
+        revert; (b) claim_refund after a short deadline with no submit must
+        succeed. Deadlines add-time +180s (90s does not survive Studionet
+        fund-tx latency); actual timestamps recorded."""
+        payer, payee, third, contract, payee_contract, _ = _setup()
+        print(f"\n[F4-V8] payer={payer.address} payee={payee.address}")
+        t_add = int(time.time())
+        dl0 = t_add + 180
+        dl1 = t_add + 360
+>       eid_a = _new_escrow(
+            contract, payee,
+            "Deliver the draft report", dl0,
+            "Deliver the final report", dl1,
+        )
+
+tests/integration/test_audit_v100_followup.py:344: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/integration/test_audit_v100_followup.py:189: in _new_escrow
+    _tx_ok(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+fn = <function _new_escrow.<locals>.<lambda> at 0x7d2648df96c0>
+label = 'create_escrow'
+check = <function _new_escrow.<locals>.<lambda> at 0x7d2648df9b20>
+
+    def _tx_ok(fn, label, check=None):
+        """Transact that must take effect. On receipt-polling failure, poll
+        the live-state check for up to STATE_CHECK_SECONDS: Studio txs can
+        land minutes after a 502/IncompleteRead."""
+        try:
+            receipt = fn()
+            if tx_execution_succeeded(receipt):
+                print(f"  [{label}] tx: {_tx_hash(receipt)}")
+                return _tx_hash(receipt)
+            print(f"  [{label}] receipt NOT succeeded: {str(receipt)[:300]}")
+        except Exception as e:
+            print(f"  [{label}] transact raised: {str(e)[:300]}")
+        if check is not None:
+            deadline = time.time() + STATE_CHECK_SECONDS
+            while time.time() < deadline:
+                time.sleep(15)
+                try:
+                    if check():
+                        print(f"  [{label}] EFFECT CONFIRMED by live state (tx hash unknown)")
+                        return None
+                except Exception as e:
+                    print(f"  [{label}] live-state check raised: {str(e)[:200]}")
+>       raise AssertionError(f"{label}: failed and live state does not show the effect")
+E       AssertionError: create_escrow: failed and live state does not show the effect
+
+tests/integration/test_audit_v100_followup.py:145: AssertionError
+=========================== short test summary info ============================
+FAILED tests/integration/test_audit_v100_followup.py::test_f1_orphan_state_and_v7_verify
+FAILED tests/integration/test_audit_v100_followup.py::test_f2_v5_redo - Asser...
+FAILED tests/integration/test_audit_v100_followup.py::test_f3_v6_redo - Asser...
+FAILED tests/integration/test_audit_v100_followup.py::test_f4_v8_redo - Asser...
+======================== 4 failed in 1931.56s (0:32:11) ========================

@@ -1,4 +1,4 @@
-# v1.0.0
+# v1.0.1
 # { "Depends": "py-genlayer:1jb45aa8ynh2a9c9xn3b7qqh8sm5q93hwfp7jqmwsfhh8jpz09h6" }
 from genlayer import *
 import json
@@ -69,7 +69,8 @@ HOW CONSENSUS IS USED
 URL - each inside its own try/except, so one dead source degrades the
 evidence instead of aborting verification - counts successful fetches
 deterministically (a fetch counts only if it returns without exception
-AND with nonempty text), and asks the model to judge whether the evidence
+AND with nonempty text, and only once per distinct fetched content,
+so the same page under two spellings counts once), and asks the model to judge whether the evidence
 shows the milestone completed as described, AND to report a confidence:
 how strongly the evidence DETERMINES that answer (near 1.0 only when the
 sources are clear, specific, and agree; low when they conflict, are
@@ -143,10 +144,13 @@ locked == released + refunded + pending is checked by the tests.
     count (2-5), positive amounts, non-empty descriptions, and strictly
     increasing future deadlines. Funding requires exactly the locked
     total. Submission validates the caller (payee only), the order, the
-    deadline, 2-8 DISTINCT evidence URLs (trimmed URLs are deduplicated
-    before the minimum is enforced), and a non-empty completion
-    statement. No milestone can be verified twice, refunded twice, or
-    released after its refund.
+    deadline, 2-8 DISTINCT evidence URLs (URLs are normalized before
+    the minimum is enforced, and successful fetches are counted by
+    distinct content at verification, so the same page under different
+    spellings can never satisfy the two-source minimum), and a
+    non-empty completion statement. No milestone can be verified twice,
+    refunded twice, or released after its refund. A milestone submitted
+    before its deadline cannot be verified after it.
 
 The non-deterministic block never touches `self` or storage; money and
 control flow stay deterministic; outputs are canonicalized before
@@ -192,6 +196,103 @@ def parse_json_response(text: str) -> dict:
     if start != -1 and end != -1:
         t = t[start : end + 1]
     return json.loads(t)
+
+
+_TRACKING_PARAMS = (
+    "utm_source",
+    "utm_medium",
+    "utm_campaign",
+    "utm_term",
+    "utm_content",
+    "fbclid",
+    "gclid",
+)
+
+
+def normalize_url(u: str) -> str:
+    # Canonical form used ONLY for dedup at registration: two spellings of
+    # the same page must not count as two independent sources. Normalizes
+    # scheme and host case, drops a leading www., drops the fragment
+    # (never sent to the server), drops a trailing slash on a non-root
+    # path, drops default ports, and drops tracking query parameters
+    # (utm_*, fbclid, gclid), sorting the remaining query parameters.
+    # Other query parameters are kept, so ?id=1 and ?id=2 stay distinct
+    # here; if they still fetch identical content, the verify-time
+    # content dedup below counts them as one source anyway.
+    # Plain string operations only: no extra imports, so this runs in
+    # GenVM exactly as it runs in the offline mirror tests.
+    t = (u or "").strip()
+    if not t:
+        return t
+    # Fragment: everything from the first '#'.
+    h = t.find("#")
+    if h != -1:
+        t = t[:h]
+    scheme = ""
+    rest = t
+    s = t.find("://")
+    if s != -1:
+        scheme = t[:s].lower()
+        rest = t[s + 3 :]
+    # Split host[:port] from path+query.
+    slash = rest.find("/")
+    if slash == -1:
+        hostport, tail = rest, ""
+    else:
+        hostport, tail = rest[:slash], rest[slash:]
+    host = hostport.lower()
+    port = ""
+    if ":" in hostport:
+        host, port = hostport.rsplit(":", 1)
+        host = host.lower()
+    if host.startswith("www."):
+        host = host[4:]
+    if (scheme == "http" and port == "80") or (
+        scheme == "https" and port == "443"
+    ):
+        port = ""
+    # Split path from query.
+    q = tail.find("?")
+    if q == -1:
+        path, query = tail, ""
+    else:
+        path, query = tail[:q], tail[q + 1 :]
+    if len(path) > 1 and path.endswith("/"):
+        path = path.rstrip("/")
+    kept = []
+    if query:
+        for pair in query.split("&"):
+            if not pair:
+                continue
+            key = pair.split("=", 1)[0].lower()
+            if key in _TRACKING_PARAMS:
+                continue
+            kept.append(pair)
+        kept.sort()
+    out = ""
+    if scheme:
+        out += scheme + "://"
+    out += host
+    if port:
+        out += ":" + port
+    out += path
+    if kept:
+        out += "?" + "&".join(kept)
+    return out
+
+
+def dedup_normalized_urls(urls: str) -> list:
+    # Trim, normalize, drop empties, keep first-seen order, drop
+    # duplicates by normalized form. The stored evidence URLs are the
+    # normalized forms, so every validator fetches the same canonical URL.
+    out = []
+    seen = set()
+    for u in (urls or "").split(","):
+        t = normalize_url(u)
+        if t and t not in seen:
+            seen.add(t)
+            out.append(t)
+    return out
 # ------------------------------------------------------------------------------
 
 
@@ -355,6 +456,13 @@ class MilestoneEscrow(gl.Contract):
             int(escrow.milestone_count) >= MIN_MILESTONES,
             "need at least 2 milestones before funding",
         )
+        # Do not lock money into an escrow whose first deadline already
+        # passed while the terms were being set: it could never be
+        # submitted, only refunded.
+        first_deadline = int(
+            self.milestones[int(escrow.milestone_start)].deadline
+        )
+        require(first_deadline > _now(), "first milestone deadline has passed")
         funded_value = int(gl.message.value)
         require(funded_value > 0, "funding required")
         require(
@@ -387,16 +495,15 @@ class MilestoneEscrow(gl.Contract):
             "milestone already submitted, released, or refunded",
         )
         require(int(m.deadline) > _now(), "milestone deadline has passed")
-        # Deduplicate TRIMMED URLs before enforcing the minimum, preserving
-        # first-seen order, so the same page registered twice cannot
-        # satisfy the two-source minimum: one page can never release
-        # money alone.
-        url_list = []
-        raw_urls = evidence_urls if isinstance(evidence_urls, str) else ""
-        for u in raw_urls.split(","):
-            t = u.strip()
-            if t and t not in url_list:
-                url_list.append(t)
+        # Deduplicate NORMALIZED URLs before enforcing the minimum,
+        # preserving first-seen order, so the same page registered twice
+        # under different spellings cannot satisfy the two-source
+        # minimum: one page can never release money alone. Normalization
+        # (scheme/host case, www., fragment, trailing slash, default
+        # port, tracking parameters) plus the verify-time content dedup
+        # below catch spellings that differ only in case, a trailing
+        # slash, a query string, or a fragment.
+        url_list = dedup_normalized_urls(evidence_urls)
         require(
             2 <= len(url_list) <= 8,
             "need 2 to 8 distinct comma-separated evidence urls",
@@ -424,6 +531,14 @@ class MilestoneEscrow(gl.Contract):
         idx = int(escrow.milestone_start) + milestone_index
         stored = self.milestones[idx]
         require(stored.status == SUBMITTED, "milestone not submitted")
+        # A milestone submitted before its deadline cannot settle after
+        # it: once the deadline has passed the payer's refund is the only
+        # way the money moves, so a verify racing a refund cannot release
+        # money the payer was already entitled to reclaim. The check runs
+        # at execution time, so verify well before the deadline; a verify
+        # whose consensus runs past the deadline reverts and the payee
+        # may not resubmit, but the funds are refundable, never stranded.
+        require(int(stored.deadline) > _now(), "milestone deadline has passed")
 
         # Pull everything the nondet block needs into locals; it may not
         # touch self/storage.
@@ -438,6 +553,16 @@ class MilestoneEscrow(gl.Contract):
         def judge() -> str:
             source_parts = []
             successful_sources = 0
+            # Content dedup: two fetches that return identical text are
+            # the same page under different spellings, not two independent
+            # sources. successful_sources counts DISTINCT nonempty
+            # contents, so a page registered twice via a trailing slash,
+            # a query string, a fragment, http vs https, or www vs bare
+            # can never satisfy the two-source minimum on its own. This
+            # is refusal-biased: two genuinely different pages that
+            # happen to render identical text are also counted once, and
+            # the payee can resubmit with better evidence.
+            seen_contents = set()
             for i, u in enumerate(url_list):
                 # A fetch counts as successful ONLY if it returns without
                 # exception AND with nonempty text. An exception, an empty
@@ -446,7 +571,10 @@ class MilestoneEscrow(gl.Contract):
                 try:
                     content = gl.nondet.web.render(u, mode="text")
                     if content and content.strip():
-                        successful_sources += 1
+                        key = content.strip()
+                        if key not in seen_contents:
+                            seen_contents.add(key)
+                            successful_sources += 1
                         snippet = content[:3000]
                     else:
                         snippet = "[EMPTY PAGE]"
@@ -704,7 +832,7 @@ Return ONLY strict JSON, no prose, no markdown:
             "no such milestone",
         )
         m = self.milestones[int(escrow.milestone_start) + milestone_index]
-        require(m.status in (MET, NOT_MET), "milestone not verified yet")
+        require(m.status == MET, "milestone not released")
         return int(m.confidence_milli) < int(self.release_threshold_milli) + 100
 
     @gl.public.view

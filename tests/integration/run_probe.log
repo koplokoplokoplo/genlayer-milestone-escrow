@@ -1,0 +1,46 @@
+INFO: File `gltest.config.yaml` found in the current directory, using it
+INFO: Clearing artifacts directory: artifacts
+INFO: Using the following configuration:
+INFO:   RPC URL: https://studio.genlayer.com/api
+INFO:   Selected Network: studionet
+INFO:   Available networks: ['localnet', 'studionet']
+INFO:   Selected chain type: studionet
+INFO:   Available chains: localnet, studio_devnet, studionet, testnet_bradbury, testnet_clarke
+INFO:   Contracts directory: contracts
+INFO:   Artifacts directory: artifacts
+INFO:   Environment: .env
+INFO:   Default wait interval: 3000 ms
+INFO:   Default wait retries: 50
+INFO:   Leader only mode: False
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/hatch/workspace/genlayer-prediction-market-resolver/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/hatch/workspace/genlayer-milestone-escrow
+plugins: genlayer-test-0.30.2, anyio-4.16.0
+collecting ... collected 1 item
+
+tests/integration/test_probe.py::test_probe 
+SESSION default account (payer): 0x5438ABf51Df38B1FEEd4d554eD2D1A623002D36b
+SESSION accounts[1] (payee): 0xD1d7c3e85a9f7379d90D843fDf6346a1B970f0D1
+SESSION accounts[2] (third): 0x40dfC35d904452dEFd4efaCAB70d94823646F73B
+RUN5 payer was: 0x315Abceef8D978D4909a7EB3F4c43399aB9f767D
+RUN5 payee was: 0xc06174eE0a62626ad9C5C56EbB53a729F21a2B1F
+SESSION payer == RUN5 payer: False
+Attached to 0x200dEb0eE14C7B0479138b145Ac7a4238C9aD9Be
+escrows: 3
+milestones: 6
+RUN5 payer claimable: 0
+RUN5 payee claimable: 0
+escrow 0: {"funded":true,"milestone_count":2,"next_pending":-1,"payee":"0xc06174eE0a62626ad9C5C56EbB53a729F21a2B1F","payer":"0x315Abceef8D978D4909a7EB3F4c43399aB9f767D","pending_total":0,"refunded_total":5000000000000000,"released_total":0,"total":5000000000000000}
+  milestone 0/0: status=REFUNDED conf=0 sources=0 deadline=1798551971
+  milestone 0/1: status=REFUNDED conf=0 sources=0 deadline=1798552121
+escrow 1: {"funded":true,"milestone_count":2,"next_pending":-1,"payee":"0xc06174eE0a62626ad9C5C56EbB53a729F21a2B1F","payer":"0x315Abceef8D978D4909a7EB3F4c43399aB9f767D","pending_total":0,"refunded_total":0,"released_total":5000000000000000,"total":5000000000000000}
+  milestone 1/0: status=MET conf=950 sources=2 deadline=1798555421
+  milestone 1/1: status=MET conf=800 sources=2 deadline=1798559021
+escrow 2: {"funded":true,"milestone_count":2,"next_pending":0,"payee":"0xc06174eE0a62626ad9C5C56EbB53a729F21a2B1F","payer":"0x315Abceef8D978D4909a7EB3F4c43399aB9f767D","pending_total":5000000000000000,"refunded_total":0,"released_total":0,"total":5000000000000000}
+  milestone 2/0: status=SUBMITTED conf=250 sources=2 deadline=1798555421
+  milestone 2/1: status=PENDING conf=0 sources=0 deadline=1798559021
+PROBE DONE
+PASSED
+
+============================== 1 passed in 21.27s ==============================

@@ -4,9 +4,9 @@
 
 ## Portal Notes (<=1000 chars)
 
-MilestoneEscrow is a reusable GenLayer escrow primitive: a payer locks GEN for a payee across 2-5 sequential milestones with deadlines. The payee submits completion evidence (2-8 distinct sources plus a statement); validators independently judge MET or NOT_MET by consensus, and a deterministic gate releases the milestone only at 700/1000 confidence or above with at least two successful fetches, within a tight 100-milli tolerance. Releases and refunds are pull payments; missed deadlines refund the payer deterministically. No milestone can be skipped, paid twice, or released on the payee's word alone. Verified live on Studionet: a real milestone releases MET at high confidence and redeems, a false audit claim settles NOT_MET with funds locked, and a missed deadline refunds the payer. Repo and live contract linked in evidence.
+MilestoneEscrow is a reusable GenLayer escrow primitive: a payer locks GEN for a payee across 2-5 sequential milestones with deadlines. The payee submits completion evidence (2-8 distinct sources and a statement); validators independently judge MET or NOT_MET by consensus, and a gate releases the milestone only at 700/1000 confidence or above with at least two successful fetches, within a 100-milli tolerance. Releases and refunds are pull payments; missed deadlines refund the payer, and a milestone cannot be verified after its deadline. Evidence URLs are normalized and fetches are counted by distinct content, so the same page under different spellings can never satisfy the two-source minimum. No milestone can be skipped, paid twice, or released on the payee's word alone. Verified live on Studionet: a real milestone releases MET and redeems, a false audit claim settles NOT_MET with funds locked, and a missed deadline refunds the payer. Repo and live contract linked in evidence.
 
-(835 characters)
+(991 characters)
 
 ## Title
 
@@ -24,11 +24,12 @@ https://github.com/koplokoplokoplo/genlayer-milestone-escrow
 
 ## Live deployment (Studionet, chain 61999)
 
-- Contract (v1.0.0): `0x200dEb0eE14C7B0479138b145Ac7a4238C9aD9Be`
-- Explorer: https://explorer-studio.genlayer.com/address/0x200dEb0eE14C7B0479138b145Ac7a4238C9aD9Be
-- Deploy tx: `0x1e89137baadfcfdc8c3be0175a2cf6ee688e2af2ef55953eae691b4e50d5ac4a`
-- Source: `contracts/milestone_escrow.py` (v1.0.0, genlayer-py)
-- Test accounts (Studionet only): payer `0x315Abceef8D978D4909a7EB3F4c43399aB9f767D`, payee `0xc06174eE0a62626ad9C5C56EbB53a729F21a2B1F`
+- Contract (v1.0.1): `0x7BF287D2b8D6ca7DF57003e3328d31831FA58F84`
+- Explorer: https://explorer-studio.genlayer.com/address/0x7BF287D2b8D6ca7DF57003e3328d31831FA58F84
+- Deploy tx: `0x66f157431c141abdd20e98b41d99de32c0fa80dcffc4bc8e715493605e83c01c`
+- Source: `contracts/milestone_escrow.py` (v1.0.1, genlayer-py)
+- Test accounts (Studionet only): payer `0x8d7Eb2a11dC06F79F2eCC72C337a7A0aC7F6794B`, payee `0xA5aA32407fCaf6b3cf74983e3AEa539eDb24c33C`
+- v1.0.0 deployment `0x200dEb0eE14C7B0479138b145Ac7a4238C9aD9Be` is superseded (see the audit findings below).
 
 ## The problem
 
@@ -54,15 +55,20 @@ across 2-5 sequential milestones with deadlines:
 3. `submit_milestone(escrow_id, index, evidence_urls, evidence_text)`
    is payee-only and order-enforced: every earlier milestone must
    already be MET. Evidence is 2-8 DISTINCT source URLs plus a short
-   completion statement. The statement alone proves nothing: it is a
+   completion statement. URLs are normalized before the minimum is
+   enforced (scheme and host case, www., fragment, trailing slash,
+   default port, tracking parameters), so the same page under different
+   spellings counts once. The statement alone proves nothing: it is a
    claim, and the URLs are the corroboration.
 4. `verify_milestone(escrow_id, index)` settles the milestone exactly
-   once. A deterministic gate releases the milestone amount only when
-   the verdict is MET, confidence clears the release threshold (default
-   700/1000), AND at least two sources fetched successfully with
-   nonempty text. Anything else settles NOT_MET and the funds stay
-   locked; the payee may resubmit with better evidence until the
-   deadline.
+   once, and only before its deadline: a milestone submitted before its
+   deadline cannot settle after it. A deterministic gate releases the
+   milestone amount only when the verdict is MET, confidence clears
+   the release threshold (default 700/1000), AND at least two sources
+   fetched successfully with nonempty text, counted by DISTINCT
+   fetched content (identical text counts once). Anything else settles
+   NOT_MET and the funds stay locked; the payee may resubmit with
+   better evidence until the deadline.
 5. A released milestone is credited to a pull-payment ledger; the payee
    collects it with `redeem()`. A missed deadline lets the payer claim
    a refund of that milestone and any later unreleased milestones with
@@ -123,7 +129,7 @@ escrow says it is MET and not contested.
 ```python
 escrow = MilestoneEscrow()  # already deployed, address above
 escrow_id = escrow.create_escrow(payee=freelancer)
-escrow.add_milestone(escrow_id, "Publish the v1.0.0 contract source and README", 2000, deadline_1)
+escrow.add_milestone(escrow_id, "Publish the v1.0.1 contract source and README", 2000, deadline_1)
 escrow.add_milestone(escrow_id, "Publish the offline verification-gate test suite", 3000, deadline_2)
 escrow.fund_escrow(escrow_id)  # payable: exactly 5000
 
@@ -162,9 +168,9 @@ Once consensus lands, a plain deterministic gate decides the release,
 and the gate result is re-checked against the consensus result before
 any money moves - a mismatch reverts instead of paying. The gate
 requires both confidence above the threshold and at least two
-successful, nonempty fetches; the successful-fetch count is part of the
-consensus result, so the gate never trusts the model's confidence alone.
-The payee's completion statement is shown to the model as the claim to
+successful, nonempty fetches counted by distinct fetched content; the
+successful-fetch count is part of the consensus result, so the gate
+never trusts the model's confidence alone. The payee's completion statement is shown to the model as the claim to
 check, never as evidence for itself: the prompt requires the fetched
 sources to corroborate it, so a confident-sounding statement with
 silent sources must score low.
@@ -205,10 +211,19 @@ was too close to call.
   URLs; non-empty completion statement. No payable methods except
   `fund_escrow`.
 - **Successful-fetch gate** - `verify_milestone()` counts fetches that
-  returned without exception and with nonempty text; fewer than two
-  forces NOT_MET at confidence 0 without asking the model to settle,
-  and the count is stored on-chain with the verdict so the gate is
-  observable.
+  returned without exception and with nonempty text, by distinct
+  fetched content; fewer than two forces NOT_MET at confidence 0
+  without asking the model to settle, and the count is stored on-chain
+  with the verdict so the gate is observable.
+- **URL normalization** - `submit_milestone()` normalizes evidence
+  URLs (scheme/host case, www., fragment, trailing slash, default
+  port, tracking parameters) and deduplicates them before enforcing
+  the 2-8 minimum, so the same page registered twice under different
+  spellings cannot satisfy the two-source minimum.
+- **Verify deadline freeze** - `verify_milestone()` requires the
+  milestone deadline to still be in the future at execution time, so
+  a milestone submitted before its deadline cannot settle after it;
+  once the deadline passes only the payer's refund can move the money.
 - **Guarded fetches** - every source URL is fetched inside try/except;
   a failed or empty fetch counts as unsuccessful, never as evidence.
 - **Non-determinism quarantined** - the nondet block never touches
@@ -229,6 +244,87 @@ was too close to call.
 
 ## Tests & verification
 
+- **Adversarial steward audit of v1.0.0, then v1.0.1 re-verification
+  (Studionet, 2026-12-29/30):** the v1.0.0 contract
+  `0x200dEb0eE14C7B0479138b145Ac7a4238C9aD9Be` passed an adversarial
+  steward audit on 8 live vectors, with TWO FAILS:
+  - **FAIL 1, same-page-twice:** submit with the same raw-GitHub URL +
+    the same URL with "?raw=1" SUCCEEDED in v1.0.0 (submit tx
+    `0xca4a3e67c857495e0327b05fdfb8587a956accbbedbac533e3726c7bf54ad5fe`),
+    verify settled NOT_MET 400 with successful_sources 2: the submit
+    gate failed and only the model's low score saved the money.
+  - **FAIL 2, verify-after-deadline race:** a milestone submitted
+    before its deadline settled MET after the deadline passed, twice
+    (escrow 9: MET 900; escrow 17 redo: MET 1000, verify tx
+    `0x10628b730763492e75d10996e85e957ffac4c5d109acda4add927e2fdca40b5d`,
+    released 0.002 GEN, then claim_refund reverted tx
+    `0x5a1950529a3a786f8b0e198d1f9b3db1c8e5ab6d8257320db6e96ddd69359f75`).
+  - The other six vectors held in v1.0.0 and needed no fix: refund
+    redeem, wrong-actor calls all reverting, one strong + one
+    irrelevant source settling NOT_MET 250, two irrelevant sources +
+    strong statement settling NOT_MET 0, three identical retries of a
+    false CertiK claim all NOT_MET 0, and deadline-edge
+    submit-after-deadline reverting with claim_refund after deadline
+    succeeding.
+  - **v1.0.1 fixes both fails:** submit dedups by NORMALIZED URL, and
+    verify counts successful fetches by DISTINCT fetched content;
+    verify_milestone requires the deadline to still be in the future.
+    Also in v1.0.1: `is_contested()` only flags released (MET)
+    milestones, and `fund_escrow()` refuses when the first milestone
+    deadline already passed.
+  - **Live re-verification of v1.0.1 (Studionet, 2026-12-30):**
+    `tests/integration/test_v101_audit.py` (full log:
+    `tests/integration/run_v101_audit.log`; earlier attempt logs
+    `run_v101_audit_attempt1_deploy_stall.log` and
+    `run_v101_audit_attempt2.log`). Contract
+    `0x7BF287D2b8D6ca7DF57003e3328d31831FA58F84`, deploy tx
+    `0x66f157431c141abdd20e98b41d99de32c0fa80dcffc4bc8e715493605e83c01c`.
+    Each escrow locked 0.005 GEN (milestones 0.002 + 0.003 GEN).
+    Test accounts: payer
+    `0x8d7Eb2a11dC06F79F2eCC72C337a7A0aC7F6794B`, payee
+    `0xA5aA32407fCaf6b3cf74983e3AEa539eDb24c33C`.
+    - **(a) Normalized dedup at submit, escrow A (id 1):** submit with
+      the README URL under two spellings that normalize identically
+      (lowercase vs UPPERCASE host plus trailing slash) REVERTED, tx
+      `0x99d164c765499f1d24a3c526d5435327b8e574a756f809e1be8902f2e586f6ef`
+      (receipt succeeded=False); the milestone stayed PENDING with no
+      evidence stored. The same pair dedups to one URL offline.
+    - **(b) Content dedup at verify, escrow A (id 1):** submit with
+      the contract source URL + the same URL with "?raw=1" succeeded
+      (non-tracking param, so the pair stays distinct at submit), tx
+      `0xe4d1de241fda6fa22fac475a63240afc76abc33a8bad9e08e8f946db95f7578b`;
+      verify settled **NOT_MET, confidence 0/1000, dissensus 1000,
+      successful_sources 1**, verify tx
+      `0x7e0df780d778acd04cdecceb89c5f77305af5965531df3489c4caf373a170fa4`;
+      released total 0, payee claimable 0, funds locked. In v1.0.0
+      this exact pair settled NOT_MET 400 with successful_sources 2.
+    - **(c) Verify-after-deadline, escrow C (id 0):** not reached in
+      attempt 2 (the run failed at (d) first). Escrow C/0 is still
+      SUBMITTED with its deadline passed and 0.005 GEN locked; (c) is
+      re-proved on a fresh escrow in the follow-up run below.
+    - **(d) Happy-path regression, escrow D (id 2):** settled NOT_MET
+      950 with 2 sources in attempt 2 for the evidence-mismatch
+      reason above (verify tx
+      `0xd97dfae82e64b30314e3c9dfba06ed161f314bfa6700af03f76e125de5d15b3a`);
+      re-proved on a fresh escrow in the follow-up run below.
+    - **Attempt history (honest record):** the first deploy attempt's
+      tx `0x66f157431c141abdd20e98b41d99de32c0fa80dcffc4bc8e715493605e83c01c`
+      was still COMMITTING with 0 votes when gltest's default 150s
+      poller gave up; it FINALIZED with MAJORITY_AGREE minutes later
+      and is the deployment used above (no second deployment was made).
+      In attempt 2, vector (d) settled NOT_MET 950 with 2 sources
+      because the live GitHub README and contract source still said
+      v1.0.0 while the milestone description claimed v1.0.1: the
+      model judged the claimed v1.0.1 publication uncorroborated.
+      That was a test-evidence mismatch, not a contract failure; the
+      fix was to publish v1.0.1 first, then re-prove (c) and (d) in
+      the follow-up run below.
+  - **Follow-up run for (c) and (d) (Studionet, 2026-12-30):**
+    `tests/integration/test_v101_audit_followup.py` (full log:
+    `tests/integration/run_v101_audit_followup.log`), same v1.0.1
+    contract `0x7BF287D2b8D6ca7DF57003e3328d31831FA58F84`.
+    - **(c) Verify-after-deadline, escrow C2:** PENDING, to be filled from the follow-up log.
+    - **(d) Happy-path regression, escrow D2:** PENDING, to be filled from the follow-up log.
 - **On-chain integration test, v1.0.0 (Studionet, 2026-12-29):**
   `tests/integration/test_milestone_escrow.py` (run with
   `gltest tests/integration/test_milestone_escrow.py -v -s --network studionet`;
@@ -272,16 +368,13 @@ was too close to call.
     `0xdeb375478e03dc9d4b1dc1767f752b132221929dc7c426376bd2cb0d3fb91076`;
     submitting milestone 1 before milestone 0 was MET, tx
     `0x79f055222a2c49bb0ff71ba8fa38f90c1219b6aa2345f48c87db49548aec5edc`.
-  - **One step is not proven, stated plainly:** the final step of the
-    run, the payer redeeming the refund credit, was submitted as tx
+  - **Run-5 refund-redeem caveat, CLOSED:** the final step of run 5,
+    the payer redeeming the refund credit, was submitted as tx
     `0xa3efcff4c5e0a09f1ab9a5f98238b2105e4448d1d9381e2a9c01da6667acb3c0`
-    while the Studio RPC returned HTTP 502, and a later live state read
-    (`tests/integration/run_v100_followup.log`) showed the payer's
-    claimable balance still 0.005 GEN, so that redeem did not take
-    effect and the second-refund check after it did not run. The refund
-    itself (claim_refund crediting the payer's pull-payment ledger) is
-    proven above, and the `redeem()` path itself is proven by the A/0
-    and A/1 redeems.
+    while the Studio RPC returned HTTP 502. The receipt for that tx
+    was later verified live: receipt status 0x1, and a live state read
+    showed the payer's claimable balance 0 after the redeem. The
+    refund redeem is proven: the money returned to the payer.
   - **Run history (honest record):** three later full runs each failed
     on a different Studio infrastructure fault, never on a contract
     assertion. Run 6 (`run_v100_run6.log`) failed early on a test
@@ -304,12 +397,13 @@ was too close to call.
     and a text fetch returns only its shell, so explorer pages could
     not be read as text. State was verified instead from gltest
     receipts plus live state reads against the Studio RPC.
-- **Offline mirror tests - 32 passing:** `tests/test_verification_gate.py`
+- **Offline mirror tests - 40 passing:** `tests/test_verification_gate.py`
   mirrors the deterministic release gate in plain Python (abstain gate
   at 700, the tight 100 tolerance, the two-source gate, boundary at
   exactly the threshold, dissensus, contested band, sequential-order
   rules, refund math, release-once / refund-once / redeem-once, the
-  money invariant, and every registration rule). Run with
+  money invariant, URL normalization and content dedup, the
+  verify-after-deadline freeze, and every registration rule). Run with
   `python3 tests/test_verification_gate.py`.
 - **Patterns & attribution:** the design adapts patterns from
   [Penumbra](https://github.com/luch91/penumbra) (MIT) by luch91 -
@@ -338,7 +432,7 @@ was too close to call.
 ```python
 escrow = MilestoneEscrow()  # defaults: threshold 700, tolerance 100
 escrow_id = escrow.create_escrow(payee)
-escrow.add_milestone(escrow_id, "Publish the v1.0.0 contract source and README", 2000, deadline_1)
+escrow.add_milestone(escrow_id, "Publish the v1.0.1 contract source and README", 2000, deadline_1)
 escrow.add_milestone(escrow_id, "Publish the offline verification-gate test suite", 3000, deadline_2)
 escrow.fund_escrow(escrow_id)  # payable, exactly 5000
 escrow.submit_milestone(escrow_id, 0, "https://example.com/delivery,https://example.com/receipt", "Deliverable published")
@@ -356,6 +450,6 @@ genlayer-js) or a test harness.
 
 - [ ] Title, summary, and repo link above pasted into the Portal form
 - [ ] Portal Notes (<=1000 chars) above pasted into Notes/Description
-- [ ] Contract address `0x200dEb0eE14C7B0479138b145Ac7a4238C9aD9Be` (Studionet, v1.0.0) linked
+- [ ] Contract address `0x7BF287D2b8D6ca7DF57003e3328d31831FA58F84` (Studionet, v1.0.1) linked
 - [ ] "How consensus is used" section included (reviewers look for this)
-- [ ] Test evidence linked (`tests/integration/`, on-chain runs 2026-12-29, `tests/integration/run_v100_run5.log`)
+- [ ] Test evidence linked (`tests/integration/`, on-chain runs 2026-12-29/30, `tests/integration/run_v101_audit.log` and `tests/integration/run_v101_audit_followup.log`)

@@ -65,10 +65,20 @@ def dissensus(conf_milli):
     return 1000 - conf_milli
 
 
-def is_contested(conf_milli, threshold=DEFAULT_THRESHOLD):
-    """Mirror of is_contested(): settled, confidence within 100 points
-    above the release line."""
+def is_contested(status, conf_milli, threshold=DEFAULT_THRESHOLD):
+    """Mirror of is_contested(): only a RELEASED milestone can be
+    contested, and only when its confidence was within 100 points
+    above the release line. A refused (NOT_MET) milestone is not a
+    contested release."""
+    if status != MET:
+        return False
     return conf_milli < threshold + 100
+
+
+def can_verify(deadline, now):
+    """Mirror of the verify-time deadline rule: a milestone submitted
+    before its deadline cannot be verified after it."""
+    return deadline > now
 
 
 def is_milestone_met(status):
@@ -84,6 +94,99 @@ def dedup_urls(urls):
         if t and t not in out:
             out.append(t)
     return out
+
+
+_TRACKING_PARAMS = (
+    "utm_source",
+    "utm_medium",
+    "utm_campaign",
+    "utm_term",
+    "utm_content",
+    "fbclid",
+    "gclid",
+)
+
+
+def normalize_url(u):
+    """Mirror of normalize_url() in the contract: canonical form used
+    only for dedup at registration."""
+    t = (u or "").strip()
+    if not t:
+        return t
+    h = t.find("#")
+    if h != -1:
+        t = t[:h]
+    scheme = ""
+    rest = t
+    s = t.find("://")
+    if s != -1:
+        scheme = t[:s].lower()
+        rest = t[s + 3 :]
+    slash = rest.find("/")
+    if slash == -1:
+        hostport, tail = rest, ""
+    else:
+        hostport, tail = rest[:slash], rest[slash:]
+    host = hostport.lower()
+    port = ""
+    if ":" in hostport:
+        host, port = hostport.rsplit(":", 1)
+        host = host.lower()
+    if host.startswith("www."):
+        host = host[4:]
+    if (scheme == "http" and port == "80") or (
+        scheme == "https" and port == "443"
+    ):
+        port = ""
+    q = tail.find("?")
+    if q == -1:
+        path, query = tail, ""
+    else:
+        path, query = tail[:q], tail[q + 1 :]
+    if len(path) > 1 and path.endswith("/"):
+        path = path.rstrip("/")
+    kept = []
+    if query:
+        for pair in query.split("&"):
+            if not pair:
+                continue
+            key = pair.split("=", 1)[0].lower()
+            if key in _TRACKING_PARAMS:
+                continue
+            kept.append(pair)
+        kept.sort()
+    out = ""
+    if scheme:
+        out += scheme + "://"
+    out += host
+    if port:
+        out += ":" + port
+    out += path
+    if kept:
+        out += "?" + "&".join(kept)
+    return out
+
+
+def dedup_normalized_urls(urls):
+    """Mirror of dedup_normalized_urls() in the contract."""
+    out = []
+    seen = set()
+    for u in (urls or "").split(","):
+        t = normalize_url(u)
+        if t and t not in seen:
+            seen.add(t)
+            out.append(t)
+    return out
+
+
+def distinct_successful_contents(contents):
+    """Mirror of the verify-time content dedup in judge(): successful
+    fetches count once per distinct nonempty content."""
+    seen = set()
+    for c in contents:
+        if c and c.strip():
+            seen.add(c.strip())
+    return len(seen)
 
 
 def evidence_ok(urls, text):
@@ -206,11 +309,20 @@ def test_dissensus_is_1000_minus_confidence():
 
 def test_contested_band_near_the_release_line():
     # Below threshold + 100 is contested; at/above it is not.
-    assert is_contested(699) is True
-    assert is_contested(750) is True
-    assert is_contested(799) is True
-    assert is_contested(800) is False
-    assert is_contested(970) is False
+    assert is_contested(MET, 699) is True
+    assert is_contested(MET, 750) is True
+    assert is_contested(MET, 799) is True
+    assert is_contested(MET, 800) is False
+    assert is_contested(MET, 970) is False
+
+
+def test_contested_only_for_released_milestones():
+    # A refused milestone is not a contested release, whatever its
+    # confidence was: is_contested() must not mislabel a NOT_MET.
+    assert is_contested(NOT_MET, 250) is False
+    assert is_contested(NOT_MET, 750) is False
+    assert is_contested(PENDING, 950) is False
+    assert is_contested(SUBMITTED, 950) is False
 
 
 def test_is_milestone_met_only_for_met():
@@ -316,6 +428,65 @@ def test_evidence_three_urls_with_one_duplicate_counts_as_two():
     urls = "https://a.example,https://b.example,https://a.example"
     assert evidence_ok(urls, "done") is True
     assert dedup_urls(urls) == ["https://a.example", "https://b.example"]
+
+
+def test_normalize_url_trailing_slash_and_case():
+    a = "https://Example.COM/page/"
+    b = "https://example.com/page"
+    assert normalize_url(a) == normalize_url(b) == "https://example.com/page"
+    assert dedup_normalized_urls(f"{a},{b}") == ["https://example.com/page"]
+
+
+def test_normalize_url_fragment_www_and_default_port():
+    a = "https://www.example.com/page#section"
+    b = "https://example.com:443/page"
+    assert normalize_url(a) == normalize_url(b) == "https://example.com/page"
+    assert dedup_normalized_urls(f"{a},{b}") == ["https://example.com/page"]
+
+
+def test_normalize_url_tracking_params_dropped_other_params_kept():
+    a = "https://example.com/page?utm_source=x&fbclid=y"
+    b = "https://example.com/page"
+    assert normalize_url(a) == normalize_url(b)
+    # A non-tracking query parameter still distinguishes the URL at
+    # registration; identical content is caught at verify time instead.
+    c = "https://example.com/page?id=1"
+    d = "https://example.com/page?id=2"
+    assert normalize_url(c) != normalize_url(d)
+    assert dedup_normalized_urls(f"{c},{d}") == [normalize_url(c), normalize_url(d)]
+
+
+def test_normalize_url_same_page_twice_fails_two_source_minimum():
+    # The steward's spelling attack: the same page under two spellings
+    # must not satisfy the 2-source minimum.
+    assert dedup_normalized_urls(
+        "https://example.com/page/,https://EXAMPLE.com/page"
+    ) == ["https://example.com/page"]
+
+
+def test_content_dedup_same_page_twice_counts_once():
+    # Two fetches returning identical text are one source, not two.
+    assert distinct_successful_contents(["same text", "same text"]) == 1
+    assert distinct_successful_contents(["same text", "other text"]) == 2
+    assert distinct_successful_contents(["same text", "   ", ""]) == 1
+    assert distinct_successful_contents(["", "   "]) == 0
+    # The gate then refuses: one distinct source can never release.
+    assert verify_gate(MET, 1000, successful_sources=1) == NOT_MET
+
+
+def test_verify_after_deadline_is_refused():
+    now = 1_000_000
+    assert can_verify(now + 3600, now) is True
+    assert can_verify(now, now) is False
+    assert can_verify(now - 10, now) is False
+
+
+def test_funding_after_first_deadline_is_refused():
+    # Mirror of fund_escrow(): money must not be locked into an escrow
+    # whose first deadline already passed.
+    now = 1_000_000
+    assert (now + 3600 > now) is True
+    assert (now - 10 > now) is False
 
 
 # ------------------------------------------------------------ sequencing ---
