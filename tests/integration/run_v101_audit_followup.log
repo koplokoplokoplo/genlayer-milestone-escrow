@@ -1,0 +1,37 @@
+INFO: File `gltest.config.yaml` found in the current directory, using it
+INFO: Clearing artifacts directory: artifacts
+INFO: Using the following configuration:
+INFO:   RPC URL: https://studio.genlayer.com/api
+INFO:   Selected Network: studionet
+INFO:   Available networks: ['localnet', 'studionet']
+INFO:   Selected chain type: studionet
+INFO:   Available chains: localnet, studio_devnet, studionet, testnet_bradbury, testnet_clarke
+INFO:   Contracts directory: contracts
+INFO:   Artifacts directory: artifacts
+INFO:   Environment: .env
+INFO:   Default wait interval: 3000 ms
+INFO:   Default wait retries: 50
+INFO:   Leader only mode: False
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/hatch/workspace/genlayer-prediction-market-resolver/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/hatch/workspace/genlayer-milestone-escrow
+plugins: genlayer-test-0.30.2, anyio-4.16.0
+collecting ... collected 1 item
+
+tests/integration/test_v101_audit_followup.py::test_v101_audit_followup_c_and_d 
+Payer: 0x203831d56573f8959dC0acfAe942C130D219c318
+Payee: 0xcCDf8f60224fB7367cC0Cd2b2F1E70dBE5e529b1
+Using MilestoneEscrow v1.0.1 at 0x7BF287D2b8D6ca7DF57003e3328d31831FA58F84 on Studionet
+Explorer: https://explorer-studio.genlayer.com/address/0x7BF287D2b8D6ca7DF57003e3328d31831FA58F84
+create_escrow C2 (id 3) tx: 0xb691c0f2a14eb0661618dce14f169fda26880c925694e2153e9503afd2b77c08
+  add_milestone C2/0 tx: 0xf14351e3f701adf467fdf00b37da038ee9011b8f958c7da0ebab00fa0b3becdc
+  add_milestone C2/1 tx: 0x6f64ce72426220dc4fdc0f8892fd5b829a082ac1f7d2a60b736c3cab498871c6
+  fund_escrow C2 (0.005 GEN) tx: 0x669f6c992f36d42daee57186b655f85f92896cde48d4300aded7e70daf981eaa
+  submit_milestone C2/0 (real evidence, before deadline) tx: 0x77233b623c68db4d2df0dfb8d852398ddc2926d2f32265e38d8b45e0f5959a46
+Escrow C2/0 submitted; m0 deadline 1798570449 (now+600s)
+create_escrow D2 (id 4) tx: 0x3960e3dc8cca939feb61d049166187c872e18cc2e2a5a1ff93b39b1210e9ec21
+  add_milestone D2/0 tx: 0x2bdc8480fa8a38c6d711e1d8d8130690f8fa576e2f089e65f7510ac865d89272
+  add_milestone D2/1 tx: 0xded24a0fa7ea82d063357ae137ea5b025639316dd5f6207d3b7417444dd19081
+  fund_escrow D2 (0.005 GEN) tx: 0x1e44501d382dc43fb0b8e9007aadcc808220ef38a4e5154e9d3313cfb50ec0fd
+  submit_milestone D2/0 tx: 0xb3a9ee34da0a7452438ce33fa896e9515fcba14a0e8386406ac4dddc70059f65

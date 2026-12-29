@@ -1,0 +1,83 @@
+INFO: File `gltest.config.yaml` found in the current directory, using it
+INFO: Clearing artifacts directory: artifacts
+INFO: Using the following configuration:
+INFO:   RPC URL: https://studio.genlayer.com/api
+INFO:   Selected Network: studionet
+INFO:   Available networks: ['localnet', 'studionet']
+INFO:   Selected chain type: studionet
+INFO:   Available chains: localnet, studio_devnet, studionet, testnet_bradbury, testnet_clarke
+INFO:   Contracts directory: contracts
+INFO:   Artifacts directory: artifacts
+INFO:   Environment: .env
+INFO:   Default wait interval: 3000 ms
+INFO:   Default wait retries: 50
+INFO:   Leader only mode: False
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/hatch/workspace/genlayer-prediction-market-resolver/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/hatch/workspace/genlayer-milestone-escrow
+plugins: genlayer-test-0.30.2, anyio-4.16.0
+collecting ... collected 1 item
+
+tests/integration/test_v101_audit_followup2.py::test_v101_audit_followup2_c_and_d 
+Payer: 0x3b334236487Ff6E882E98D85291d3cDf7dD49390
+Payee: 0xd31344c38C85DE86d4DE5b23a61a3DF8F0DADd03
+Using MilestoneEscrow v1.0.1 at 0x7BF287D2b8D6ca7DF57003e3328d31831FA58F84 on Studionet
+Explorer: https://explorer-studio.genlayer.com/address/0x7BF287D2b8D6ca7DF57003e3328d31831FA58F84
+Existing escrow count: 5
+create_escrow C3 (id 5) tx: 0x93b308a9f2fc05fda82c2cb4dc391f4a6ac0b607cccf1bf404634c89c215dd9a
+  add_milestone C3/0 tx: 0x3e1e4ace6d9ea9d75d076eb47f9603a72df1dab7dab056dca394a78e95c9548f
+  add_milestone C3/1 tx: 0xa1693e3b33a804c741fc9f1e4a8ab8edb97ca7aec9f0ca5faf8fe0272487a98a
+  fund_escrow C3 (0.005 GEN) tx: 0xb0ec1090a17f82dd5c519a29c75e6374757ded04ea8b415db24cabeaf0c81a81
+  submit_milestone C3/0 (real evidence, before deadline) tx: 0x3e5cbf025c7e268d09764984bf64c197039805d3809e4417872b6d5d1058e262
+Escrow C3/0 submitted; m0 deadline 1798570897 (now+600s)
+create_escrow D3 (id 6) tx: 0xc60ec95e84d5e52c4b0495926879e3a2788031cea0dbf1c754da4d968ac30bfc
+  add_milestone D3/0 tx: 0xe7bcd95f3cab47edaa00a5ce3f306a8a9c965737b8c8e1d8b15b1faca0210dde
+  add_milestone D3/1 tx: 0x543cb7c800608a8a8ba0616031895d97434ed4f21ffaae6a8dbfbc6aec3ab190
+  fund_escrow D3 (0.005 GEN) tx: 0x596ebfc2d8809de1f394157ca10a832d22fba6dddc858e68c2ef17b9a0d5b4b2
+  submit_milestone D3/0 tx: 0x9c22f4954c9d9720d2e32b9c5dd66fcbbae88863ca589c8ee2ee2f2a7828994f
+  verify_milestone D3/0 tx: 0xf4a413ee4e5212d7c448793d904dd522e5e4eea108074ee051cbd639d2de8ae4
+
+(d) Milestone D3/0 settled: {
+  "amount": 2000000000000000,
+  "confidence_milli": 950,
+  "deadline": 1798573897,
+  "description": "Publish the MilestoneEscrow v1.0.1 contract source and README in the public repository",
+  "dissensus_milli": 50,
+  "escrow_id": 6,
+  "evidence_text": "Contract source contracts/milestone_escrow.py and README.md published in the public repository github.com/koplokoplokoplo/genlayer-milestone-escrow.",
+  "evidence_urls": "https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/contracts/milestone_escrow.py,https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/README.md",
+  "status": "MET",
+  "successful_sources": 2
+}
+redeem D3/0 (0.002 GEN) tx: 0xedb4aae14dd78b539d40adaa898e39babcd62a2f8898db9927e9af1c45a01b18
+(d) PROVEN: happy path MET, redeemed, claimable 0
+(c) Escrow C3/0 deadline 1798570897 passed; verify_milestone must fail...
+  expected-failure receipt: succeeded=False, hash=0xcfb7d87dfd66c6728c7f93b5ba4565188922f9bb7c0a4ade42efad9da8a92a64
+(c) PROVEN: verify after deadline reverted, milestone still SUBMITTED
+claim_refund C3 tx: 0x703290c04b252c5eac6b2c9f3fcc46e98fd7d6b67f59388498c872d568dff456
+Escrow C3 after refund: {
+  "funded": true,
+  "milestone_count": 2,
+  "next_pending": -1,
+  "payee": "0xd31344c38C85DE86d4DE5b23a61a3DF8F0DADd03",
+  "payer": "0x3b334236487Ff6E882E98D85291d3cDf7dD49390",
+  "pending_total": 0,
+  "refunded_total": 5000000000000000,
+  "released_total": 0,
+  "total": 5000000000000000
+}
+redeem refund C3 (0.005 GEN) tx: 0xb73f5bb3f678df052f2408227e861ce0c59136782dd5592a3b0846869878e74b
+(c) PROVEN: refund after deadline returned the full 0.005 GEN to the payer
+
+Follow-up vectors (c) and (d) proven on Studionet.
+PASSED
+
+=============================== warnings summary ===============================
+tests/integration/test_v101_audit_followup2.py:164
+  /home/hatch/workspace/genlayer-milestone-escrow/tests/integration/test_v101_audit_followup2.py:164: PytestUnknownMarkWarning: Unknown pytest.mark.integration - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.integration
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=================== 1 passed, 1 warning in 672.52s (0:11:12) ===================
+EXIT=0

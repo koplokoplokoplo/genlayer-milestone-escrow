@@ -319,12 +319,52 @@ was too close to call.
       That was a test-evidence mismatch, not a contract failure; the
       fix was to publish v1.0.1 first, then re-prove (c) and (d) in
       the follow-up run below.
-  - **Follow-up run for (c) and (d) (Studionet, 2026-12-30):**
-    `tests/integration/test_v101_audit_followup.py` (full log:
-    `tests/integration/run_v101_audit_followup.log`), same v1.0.1
-    contract `0x7BF287D2b8D6ca7DF57003e3328d31831FA58F84`.
-    - **(c) Verify-after-deadline, escrow C2:** PENDING, to be filled from the follow-up log.
-    - **(d) Happy-path regression, escrow D2:** PENDING, to be filled from the follow-up log.
+  - **Follow-up runs for (c) and (d) (Studionet, 2026-12-30):** the
+    first follow-up (`tests/integration/test_v101_audit_followup.py`,
+    log `tests/integration/run_v101_audit_followup.log`) was killed
+    by a runtime restart mid-verify of D2/0. A live state probe
+    (`tests/integration/test_probe_v101.py`, log
+    `tests/integration/run_probe_v101.log`) showed escrow 3 (C2) and
+    escrow 4 (D2) both still SUBMITTED, but both belong to that killed
+    run's ephemeral accounts, whose keys are gone, so neither escrow
+    can be completed; their 0.005 GEN each stays locked on the
+    deployment (refundable only by those accounts). The second
+    follow-up (`tests/integration/test_v101_audit_followup2.py`, full
+    log: `tests/integration/run_v101_audit_followup2.log`) re-proved
+    both vectors on fresh escrows 5 and 6 of the same v1.0.1 contract.
+    Test accounts: payer
+    `0x3b334236487Ff6E882E98D85291d3cDf7dD49390`, payee
+    `0xd31344c38C85DE86d4DE5b23a61a3DF8F0DADd03`. Final live state
+    confirmed by a read-only probe
+    (`tests/integration/run_probe_v101_final.log`): escrow count 7,
+    escrow 5 refunded 0.005 GEN with both milestones REFUNDED, escrow
+    6 released 0.002 GEN with milestone 0 MET 950 and 2 sources, both
+    claimables 0.
+    - **(c) Verify-after-deadline, escrow C3 (id 5):** milestone 0
+      submitted with real evidence before its deadline (submit tx
+      `0x3e5cbf025c7e268d09764984bf64c197039805d3809e4417872b6d5d1058e262`);
+      after the deadline passed, verify_milestone REVERTED, tx
+      `0xcfb7d87dfd66c6728c7f93b5ba4565188922f9bb7c0a4ade42efad9da8a92a64`
+      (receipt succeeded=False), milestone stayed SUBMITTED. Then
+      `claim_refund` tx
+      `0x703290c04b252c5eac6b2c9f3fcc46e98fd7d6b67f59388498c872d568dff456`
+      refunded both milestones: refunded total 0.005 GEN, pending 0,
+      both milestones REFUNDED, payer claimable 0.005 GEN; redeem tx
+      `0xb73f5bb3f678df052f2408227e861ce0c59136782dd5592a3b0846869878e74b`
+      returned the full 0.005 GEN to the payer, claimable 0 after.
+      In v1.0.0 this exact situation settled MET after the deadline,
+      twice.
+    - **(d) Happy-path regression, escrow D3 (id 6):** milestone 0
+      settled **MET, confidence 950/1000, dissensus 50, 2 sources**,
+      submit tx
+      `0x9c22f4954c9d9720d2e32b9c5dd66fcbbae88863ca589c8ee2ee2f2a7828994f`,
+      verify tx
+      `0xf4a413ee4e5212d7c448793d904dd522e5e4eea108074ee051cbd639d2de8ae4`;
+      redeemed 0.002 GEN, tx
+      `0xedb4aae14dd78b539d40adaa898e39babcd62a2f8898db9927e9af1c45a01b18`,
+      payee claimable 0 after. Final escrow D3 state: released total
+      0.002 GEN, pending 0.003 GEN (milestone 1 never submitted, its
+      deadline still in the future).
 - **On-chain integration test, v1.0.0 (Studionet, 2026-12-29):**
   `tests/integration/test_milestone_escrow.py` (run with
   `gltest tests/integration/test_milestone_escrow.py -v -s --network studionet`;
@@ -452,4 +492,4 @@ genlayer-js) or a test harness.
 - [ ] Portal Notes (<=1000 chars) above pasted into Notes/Description
 - [ ] Contract address `0x7BF287D2b8D6ca7DF57003e3328d31831FA58F84` (Studionet, v1.0.1) linked
 - [ ] "How consensus is used" section included (reviewers look for this)
-- [ ] Test evidence linked (`tests/integration/`, on-chain runs 2026-12-29/30, `tests/integration/run_v101_audit.log` and `tests/integration/run_v101_audit_followup.log`)
+- [ ] Test evidence linked (`tests/integration/`, on-chain runs 2026-12-29/30, `tests/integration/run_v101_audit.log` and `tests/integration/run_v101_audit_followup2.log`)
