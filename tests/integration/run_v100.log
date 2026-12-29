@@ -16,13 +16,21 @@ INFO:   Leader only mode: False
 platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/hatch/workspace/genlayer-prediction-market-resolver/.venv/bin/python3
 cachedir: .pytest_cache
 rootdir: /home/hatch/workspace/genlayer-milestone-escrow
-plugins: genlayer-test-0.30.2
+plugins: genlayer-test-0.30.2, anyio-4.16.0
 collecting ... collected 1 item
 
 tests/integration/test_milestone_escrow.py::test_milestone_escrow_on_studionet 
-Payer (deployer): 0x702230dA5d6531c48c1936d9008b6b9902c2ac5e
-Payee: 0x301Caa96167a94b3cA1f521E4dcf0D1F5958D4EC
-Deployed MilestoneEscrow v1.0.0 at 0xe44391cA768aF64bB5f38CFC93bAc907D018cC4c on Studionet
+Payer (deployer): 0xcFe3E295811C763Eb477F1420F1f1A72A0b24Dc2
+Payee: 0x0fF3104cDadA24c8cA017fB5ac3968DeeF69c1dD
+Deployed MilestoneEscrow v1.0.0 at 0xA0635cbEaC9c7288348614f741e085Ff37ec6eab on Studionet
+create_escrow C (id 0) tx: 0x90c18c08489e893808ebce9a200a7ef2037e72390a075c10fc04e7ea42911ff8
+  add_milestone C/0 tx: 0x8e41b3aed32a4e813770da18c69999946e93164c6df5409de82881a5bf1fdca0
+  add_milestone C/1 tx: 0xf7076c20d54f54cf431363b11353a87312d84d8da0d4d9c1fe6e59e6cc14a8a9
+Funding C with the wrong value (must fail)...
+  expected-failure receipt: succeeded=False, hash=0xf17f32c27f12b74319bb04a78766b0670d4f77373e28f9e8389fd2b6b236bf4f
+  fund_escrow C (0.005 GEN) tx: 0xb60a38584caed020caec19d491ba0d993191a627aa9804dd8fea30d7011cb250
+Refund C before its deadline (must fail)...
+  expected-failure receipt: succeeded=True, hash=0xf1404e8a588a192c632c73e41b850dd70feb440b0ac4fb8aebcf99427bf8d2dc
 FAILED
 
 =================================== FAILURES ===================================
@@ -52,11 +60,54 @@ ______________________ test_milestone_escrow_on_studionet ______________________
         escrow_c = contract.create_escrow(args=[payee.address]).transact(
             fees=FEES, wait_interval=10000, wait_retries=30
         )
->       assert tx_execution_succeeded(escrow_c)
+        assert tx_execution_succeeded(escrow_c)
+        c_id = 0
+        print(f"create_escrow C (id {c_id}) tx: {_tx_hash(escrow_c)}")
+        c_m1_deadline = now0 + 150
+        c_m2_deadline = now0 + 300
+        _transact_ok(
+            lambda: contract.add_milestone(
+                args=[c_id, "Deliver the draft report", M1_AMOUNT, c_m1_deadline]
+            ).transact(fees=FEES, wait_interval=10000, wait_retries=30),
+            "add_milestone C/0",
+        )
+        _transact_ok(
+            lambda: contract.add_milestone(
+                args=[c_id, "Deliver the final report", M2_AMOUNT, c_m2_deadline]
+            ).transact(fees=FEES, wait_interval=10000, wait_retries=30),
+            "add_milestone C/1",
+        )
+    
+        # Funding with the wrong value must revert.
+        print("Funding C with the wrong value (must fail)...")
+        assert _attempt(
+            lambda: contract.fund_escrow(args=[c_id]).transact(
+                value=TOTAL - 1, fees=FEES, wait_interval=10000, wait_retries=30
+            )
+        ), "funding with the wrong value must fail"
+        assert _escrow(contract, c_id)["funded"] is False
+    
+        _transact_ok(
+            lambda: contract.fund_escrow(args=[c_id]).transact(
+                value=TOTAL, fees=FEES, wait_interval=10000, wait_retries=30
+            ),
+            "fund_escrow C (0.005 GEN)",
+        )
+        assert _escrow(contract, c_id)["funded"] is True
+        assert _escrow(contract, c_id)["total"] == TOTAL
+    
+        # (c-pre) Refund before the deadline must revert.
+        print("Refund C before its deadline (must fail)...")
+>       assert _attempt(
+            lambda: contract.claim_refund(args=[c_id, 0]).transact(
+                fees=FEES, wait_interval=10000, wait_retries=30
+            )
+        ), "refund before the deadline must fail"
+E       AssertionError: refund before the deadline must fail
 E       assert False
-E        +  where False = tx_execution_succeeded({'hash': '0x080cac808284cf61c7a060412dcdb7f6909cf1d054ebf93921f3dbeae6624845', 'from_address': '0x702230dA5d6531c48c1936d9008b6b9902c2ac5e', 'to_address': '0xe44391cA768aF64bB5f38CFC93bAc907D018cC4c', 'data': {'calldata': {'base64': 'FgBsY3JlYXRlX2VzY3JvdwRhcmdzDdQCMHgzMDFDYWE5NjE2N2E5NGIzY0ExZjUyMUU0ZGNmMEQxRjU5NThENEVD', 'raw': [22, 0, 108, 99, 114, 101, ...], 'readable': '{"":"create_escrow","args":["0x301Caa96167a94b3cA1f521E4dcf0D1F5958D4EC"]}'}, 'fee_value': '100000000000010352', 'salt_nonce': 0, 'user_value': 0, ...}, ...})
+E        +  where False = _attempt(<function test_milestone_escrow_on_studionet.<locals>.<lambda> at 0x78ba15112b60>)
 
-tests/integration/test_milestone_escrow.py:138: AssertionError
+tests/integration/test_milestone_escrow.py:176: AssertionError
 =============================== warnings summary ===============================
 tests/integration/test_milestone_escrow.py:114
   /home/hatch/workspace/genlayer-milestone-escrow/tests/integration/test_milestone_escrow.py:114: PytestUnknownMarkWarning: Unknown pytest.mark.integration - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
@@ -65,4 +116,4 @@ tests/integration/test_milestone_escrow.py:114
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 =========================== short test summary info ============================
 FAILED tests/integration/test_milestone_escrow.py::test_milestone_escrow_on_studionet
-======================== 1 failed, 1 warning in 26.03s =========================
+=================== 1 failed, 1 warning in 240.59s (0:04:00) ===================

@@ -119,13 +119,19 @@ def test_milestone_escrow_on_studionet():
     print(f"\nPayer (deployer): {payer.address}")
     print(f"Payee: {payee.address}")
 
-    contract = factory.deploy(
+    deploy_receipt = factory.deploy_contract_tx(
         args=[],
         account=payer,
         fees=FEES,
     )
-    address = contract.address
+    assert tx_execution_succeeded(deploy_receipt), f"deploy failed: {deploy_receipt}"
+    from gltest.utils import extract_contract_address
+
+    address = extract_contract_address(deploy_receipt)
+    deploy_tx = _tx_hash(deploy_receipt)
+    contract = factory.build_contract(contract_address=address, account=payer)
     print(f"Deployed MilestoneEscrow v1.0.0 at {address} on Studionet")
+    print(f"Deploy tx: {deploy_tx}")
     assert contract.count(args=[]).call() == 0
 
     payee_contract = contract.connect(payee)
@@ -171,14 +177,6 @@ def test_milestone_escrow_on_studionet():
     assert _escrow(contract, c_id)["funded"] is True
     assert _escrow(contract, c_id)["total"] == TOTAL
 
-    # (c-pre) Refund before the deadline must revert.
-    print("Refund C before its deadline (must fail)...")
-    assert _attempt(
-        lambda: contract.claim_refund(args=[c_id, 0]).transact(
-            fees=FEES, wait_interval=10000, wait_retries=30
-        )
-    ), "refund before the deadline must fail"
-
     # ---- Escrow A: happy path, 2 milestones, generous deadlines.
     receipt = contract.create_escrow(args=[payee.address]).transact(
         fees=FEES, wait_interval=10000, wait_retries=30
@@ -216,6 +214,17 @@ def test_milestone_escrow_on_studionet():
         ),
         "fund_escrow A (0.005 GEN)",
     )
+
+    # (c-pre) Refund before the deadline must revert. Escrow A's first
+    # deadline is an hour out, so it is certainly still in the future
+    # here; escrow C's short deadline already passed during setup, so C
+    # cannot carry this check.
+    print("Refund A before its deadline (must fail)...")
+    assert _attempt(
+        lambda: contract.claim_refund(args=[a_id, 0]).transact(
+            fees=FEES, wait_interval=10000, wait_retries=30
+        )
+    ), "refund before the deadline must fail"
 
     # (a-pre) Submitting milestone 2 before milestone 1 is MET reverts.
     print("Submitting A/1 before A/0 is MET (must fail)...")
