@@ -43,6 +43,10 @@ TESTS_RAW = (
     "https://raw.githubusercontent.com/koplokoplokoplo/"
     "genlayer-milestone-escrow/main/tests/test_verification_gate.py"
 )
+CONTRACT_RAW = (
+    "https://raw.githubusercontent.com/koplokoplokoplo/"
+    "genlayer-milestone-escrow/main/contracts/milestone_escrow.py"
+)
 WIKI_SMART_CONTRACT = "https://en.wikipedia.org/wiki/Smart_contract"
 
 M1_AMOUNT = 2 * 10**15  # 0.002 GEN
@@ -235,13 +239,19 @@ def test_milestone_escrow_on_studionet():
     ), "out-of-order submission must fail"
     assert _milestone(contract, a_id, 1)["status"] == "PENDING"
 
-    # (a) Milestone 1: real evidence, the public repo itself.
+    # (a) Milestone 1: real evidence, the public repo itself. Both sources
+    # are the deliverable itself as raw text: the contract source file
+    # proves the source is published, the README proves the README is
+    # published. (An earlier run used the README plus the repo HTML page
+    # and settled NOT_MET at 620: the page renders as navigation chrome
+    # in the first 3000 characters, so the validators could not see the
+    # contract source. The evidence, not the threshold, was weak.)
     _transact_ok(
         lambda: payee_contract.submit_milestone(
             args=[
                 a_id,
                 0,
-                f"{README_RAW},{REPO_URL}",
+                f"{CONTRACT_RAW},{README_RAW}",
                 "Contract source contracts/milestone_escrow.py and README.md "
                 "published in the public repository "
                 "github.com/koplokoplokoplo/genlayer-milestone-escrow.",
@@ -288,13 +298,15 @@ def test_milestone_escrow_on_studionet():
     ), "re-verify of a settled milestone must fail"
     assert _milestone(contract, a_id, 0)["status"] == "MET"
 
-    # (a, continued) Milestone 2: now submittable, same pattern.
+    # (a, continued) Milestone 2: now submittable, same pattern. The raw
+    # test file is the deliverable itself; the README is the second
+    # corroborating source.
     _transact_ok(
         lambda: payee_contract.submit_milestone(
             args=[
                 a_id,
                 1,
-                f"{TESTS_RAW},{REPO_URL}",
+                f"{TESTS_RAW},{README_RAW}",
                 "Offline verification-gate test suite "
                 "tests/test_verification_gate.py published in the public "
                 "repository, 32 tests passing.",
