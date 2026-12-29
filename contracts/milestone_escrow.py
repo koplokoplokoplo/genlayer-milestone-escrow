@@ -152,6 +152,13 @@ The non-deterministic block never touches `self` or storage; money and
 control flow stay deterministic; outputs are canonicalized before
 comparison. Floats are fine *inside* a nondet block, but state and
 comparisons stay integer (milli-units) to avoid any drift.
+
+Address parameters arrive as hex strings: in this toolchain an
+Address-typed method parameter decodes to a form the storage encoder
+rejects, so `create_escrow()` takes the payee as a string and converts
+it with `Address()` inside the contract (proven live on Studionet, Dec
+29 2026: storing the parameter directly reverted with exit_code 1,
+storing the converted address worked).
 """
 
 
@@ -264,13 +271,24 @@ class MilestoneEscrow(gl.Contract):
 
     # -- escrow setup --------------------------------------------------------
     @gl.public.write
-    def create_escrow(self, payee: Address) -> int:
+    def create_escrow(self, payee: str) -> int:
+        # The payee arrives as a hex string and is converted with
+        # Address() inside the contract: in this toolchain an
+        # Address-typed method parameter decodes to a form the storage
+        # encoder rejects, so storing it directly reverts, while an
+        # Address built from the same hex string stores correctly
+        # (proven live on Studionet, Dec 29 2026).
+        p = (payee if isinstance(payee, str) else "").strip()
+        require(
+            len(p) == 42 and p.startswith("0x"), "payee must be a 0x address"
+        )
+        payee_addr = Address(p)
         payer = gl.message.sender_address
-        require(payee != payer, "payee must differ from payer")
+        require(payee_addr != payer, "payee must differ from payer")
         self.escrows.append(
             Escrow(
                 payer=payer,
-                payee=payee,
+                payee=payee_addr,
                 total=u256(0),
                 funded=False,
                 released_total=u256(0),
@@ -690,8 +708,10 @@ Return ONLY strict JSON, no prose, no markdown:
         return int(m.confidence_milli) < int(self.release_threshold_milli) + 100
 
     @gl.public.view
-    def claimable_of(self, who: Address) -> int:
-        addr = who if isinstance(who, Address) else Address(who)
+    def claimable_of(self, who: str) -> int:
+        # Same Address(str) conversion as create_escrow: the address
+        # arrives as a hex string.
+        addr = Address((who if isinstance(who, str) else "").strip())
         return int(self.claimable.get(addr, u256(0)))
 
     @gl.public.view

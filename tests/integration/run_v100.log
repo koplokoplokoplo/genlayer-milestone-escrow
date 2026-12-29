@@ -1,0 +1,68 @@
+INFO: File `gltest.config.yaml` found in the current directory, using it
+INFO: Clearing artifacts directory: artifacts
+INFO: Using the following configuration:
+INFO:   RPC URL: https://studio.genlayer.com/api
+INFO:   Selected Network: studionet
+INFO:   Available networks: ['localnet', 'studionet']
+INFO:   Selected chain type: studionet
+INFO:   Available chains: localnet, studio_devnet, studionet, testnet_bradbury, testnet_clarke
+INFO:   Contracts directory: contracts
+INFO:   Artifacts directory: artifacts
+INFO:   Environment: .env
+INFO:   Default wait interval: 3000 ms
+INFO:   Default wait retries: 50
+INFO:   Leader only mode: False
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/hatch/workspace/genlayer-prediction-market-resolver/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/hatch/workspace/genlayer-milestone-escrow
+plugins: genlayer-test-0.30.2
+collecting ... collected 1 item
+
+tests/integration/test_milestone_escrow.py::test_milestone_escrow_on_studionet 
+Payer (deployer): 0x702230dA5d6531c48c1936d9008b6b9902c2ac5e
+Payee: 0x301Caa96167a94b3cA1f521E4dcf0D1F5958D4EC
+Deployed MilestoneEscrow v1.0.0 at 0xe44391cA768aF64bB5f38CFC93bAc907D018cC4c on Studionet
+FAILED
+
+=================================== FAILURES ===================================
+______________________ test_milestone_escrow_on_studionet ______________________
+
+    @pytest.mark.integration
+    def test_milestone_escrow_on_studionet():
+        factory = get_contract_factory("MilestoneEscrow")
+        payer = get_default_account()
+        payee = get_accounts()[1]
+        print(f"\nPayer (deployer): {payer.address}")
+        print(f"Payee: {payee.address}")
+    
+        contract = factory.deploy(
+            args=[],
+            account=payer,
+            fees=FEES,
+        )
+        address = contract.address
+        print(f"Deployed MilestoneEscrow v1.0.0 at {address} on Studionet")
+        assert contract.count(args=[]).call() == 0
+    
+        payee_contract = contract.connect(payee)
+        now0 = int(time.time())
+    
+        # ---- Escrow C first: short deadlines, so they pass while (a)/(b) run.
+        escrow_c = contract.create_escrow(args=[payee.address]).transact(
+            fees=FEES, wait_interval=10000, wait_retries=30
+        )
+>       assert tx_execution_succeeded(escrow_c)
+E       assert False
+E        +  where False = tx_execution_succeeded({'hash': '0x080cac808284cf61c7a060412dcdb7f6909cf1d054ebf93921f3dbeae6624845', 'from_address': '0x702230dA5d6531c48c1936d9008b6b9902c2ac5e', 'to_address': '0xe44391cA768aF64bB5f38CFC93bAc907D018cC4c', 'data': {'calldata': {'base64': 'FgBsY3JlYXRlX2VzY3JvdwRhcmdzDdQCMHgzMDFDYWE5NjE2N2E5NGIzY0ExZjUyMUU0ZGNmMEQxRjU5NThENEVD', 'raw': [22, 0, 108, 99, 114, 101, ...], 'readable': '{"":"create_escrow","args":["0x301Caa96167a94b3cA1f521E4dcf0D1F5958D4EC"]}'}, 'fee_value': '100000000000010352', 'salt_nonce': 0, 'user_value': 0, ...}, ...})
+
+tests/integration/test_milestone_escrow.py:138: AssertionError
+=============================== warnings summary ===============================
+tests/integration/test_milestone_escrow.py:114
+  /home/hatch/workspace/genlayer-milestone-escrow/tests/integration/test_milestone_escrow.py:114: PytestUnknownMarkWarning: Unknown pytest.mark.integration - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.integration
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/integration/test_milestone_escrow.py::test_milestone_escrow_on_studionet
+======================== 1 failed, 1 warning in 26.03s =========================
