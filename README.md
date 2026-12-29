@@ -203,8 +203,10 @@ never release on a guess.
   refund-once / redeem-once, the money invariant, and every
   registration rule). Run with `python3 tests/test_verification_gate.py`.
 - **On-chain integration test - see SUBMISSION.md** for the live
-  Studionet run: happy path, refusal path, deadline-refund path, and
+  Studionet runs: happy path, refusal path, deadline-refund path, and
   double-release attempt, with transaction hashes and live state reads.
+  Canonical deployment: `0x200dEb0eE14C7B0479138b145Ac7a4238C9aD9Be`
+  (Studionet, chain 61999).
 
 ## Security
 

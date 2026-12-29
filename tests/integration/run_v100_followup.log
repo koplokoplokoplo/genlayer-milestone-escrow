@@ -1,0 +1,75 @@
+INFO: File `gltest.config.yaml` found in the current directory, using it
+INFO: Clearing artifacts directory: artifacts
+INFO: Using the following configuration:
+INFO:   RPC URL: https://studio.genlayer.com/api
+INFO:   Selected Network: studionet
+INFO:   Available networks: ['localnet', 'studionet']
+INFO:   Selected chain type: studionet
+INFO:   Available chains: localnet, studio_devnet, studionet, testnet_bradbury, testnet_clarke
+INFO:   Contracts directory: contracts
+INFO:   Artifacts directory: artifacts
+INFO:   Environment: .env
+INFO:   Default wait interval: 3000 ms
+INFO:   Default wait retries: 50
+INFO:   Leader only mode: False
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/hatch/workspace/genlayer-prediction-market-resolver/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/hatch/workspace/genlayer-milestone-escrow
+plugins: genlayer-test-0.30.2, anyio-4.16.0
+collecting ... collected 1 item
+
+tests/integration/test_followup.py::test_followup_state_read 
+Attached to MilestoneEscrow v1.0.0 at 0x200dEb0eE14C7B0479138b145Ac7a4238C9aD9Be
+escrows: 3
+milestones: 6
+payer claimable: 5000000000000000
+payee claimable: 0
+escrow 0: {"funded":true,"milestone_count":2,"next_pending":-1,"payee":"0xc06174eE0a62626ad9C5C56EbB53a729F21a2B1F","payer":"0x315Abceef8D978D4909a7EB3F4c43399aB9f767D","pending_total":0,"refunded_total":5000000000000000,"released_total":0,"total":5000000000000000}
+escrow 1: {"funded":true,"milestone_count":2,"next_pending":-1,"payee":"0xc06174eE0a62626ad9C5C56EbB53a729F21a2B1F","payer":"0x315Abceef8D978D4909a7EB3F4c43399aB9f767D","pending_total":0,"refunded_total":0,"released_total":5000000000000000,"total":5000000000000000}
+escrow 2: {"funded":true,"milestone_count":2,"next_pending":0,"payee":"0xc06174eE0a62626ad9C5C56EbB53a729F21a2B1F","payer":"0x315Abceef8D978D4909a7EB3F4c43399aB9f767D","pending_total":5000000000000000,"refunded_total":0,"released_total":0,"total":5000000000000000}
+milestone 0/0: status=REFUNDED confidence=0 sources=0
+milestone 0/1: status=REFUNDED confidence=0 sources=0
+milestone 1/0: status=MET confidence=950 sources=2
+milestone 1/1: status=MET confidence=800 sources=2
+milestone 2/0: status=SUBMITTED confidence=250 sources=2
+FAILED
+
+=================================== FAILURES ===================================
+___________________________ test_followup_state_read ___________________________
+
+    @pytest.mark.integration
+    def test_followup_state_read():
+        factory = get_contract_factory("MilestoneEscrow")
+        contract = factory.build_contract(contract_address=ADDRESS)
+        print(f"\nAttached to MilestoneEscrow v1.0.0 at {ADDRESS}")
+        print(f"escrows: {contract.count(args=[]).call()}")
+        print(f"milestones: {contract.milestone_count(args=[]).call()}")
+        print(f"payer claimable: {contract.claimable_of(args=[PAYER]).call()}")
+        print(f"payee claimable: {contract.claimable_of(args=[PAYEE]).call()}")
+        for escrow_id in (0, 1, 2):
+            print(f"escrow {escrow_id}: {contract.escrow_status(args=[escrow_id]).call()}")
+        for escrow_id, index in ((0, 0), (0, 1), (1, 0), (1, 1), (2, 0)):
+            m = json.loads(contract.get_milestone(args=[escrow_id, index]).call())
+            print(
+                f"milestone {escrow_id}/{index}: status={m['status']} "
+                f"confidence={m['confidence_milli']} sources={m['successful_sources']}"
+            )
+        # The refund redeem must have executed: payer claimable is 0.
+>       assert contract.claimable_of(args=[PAYER]).call() == 0
+E       AssertionError: assert 5000000000000000 == 0
+E        +  where 5000000000000000 = call()
+E        +    where call = ContractFunction(method_name='claimable_of', read_only=True, call_method=<function read_contract_wrapper.<locals>.call_method at 0x705ae66c1d00>, analyze_method=None, transact_method=None).call
+E        +      where ContractFunction(method_name='claimable_of', read_only=True, call_method=<function read_contract_wrapper.<locals>.call_method at 0x705ae66c1d00>, analyze_method=None, transact_method=None) = <lambda>(args=['0x315Abceef8D978D4909a7EB3F4c43399aB9f767D'])
+E        +        where <lambda> = Contract(address='0x200dEb0eE14C7B0479138b145Ac7a4238C9aD9Be', account=None, _schema={'ctor': {'params': [['release_threshold_milli', 'int'], ['tolerance_milli', 'int']], 'kwparams': {}}, 'methods': {'add_milestone': {'params': [['escrow_id', 'int'], ['description', 'string'], ['amount', 'int'], ['deadline', 'int']], 'kwparams': {}, 'readonly': False, 'ret': 'int', 'payable': False}, 'claim_refund': {'params': [['escrow_id', 'int'], ['milestone_index', 'int']], 'kwparams': {}, 'readonly': False, 'ret': 'int', 'payable': False}, 'claimable_of': {'params': [['who', 'string']], 'kwparams': {}, 'readonly': True, 'ret': 'int'}, 'count': {'params': [], 'kwparams': {}, 'readonly': True, 'ret': 'int'}, 'create_escrow': {'params': [['payee', 'string']], 'kwparams': {}, 'readonly': False, 'ret': 'int', 'payable': False}, 'escrow_status': {'params': [['escrow_id', 'int']], 'kwparams': {}, 'readonly': True, 'ret': 'string'}, 'fund_escrow': {'params': [['escrow_id', 'int']], 'kwparams': {}, 'readonly': False, 'ret': 'int', 'payable': True}, 'get_escrow': {'params': [['escrow_id', 'int']], 'kwparams': {}, 'readonly': True, 'ret': 'string'}, 'get_milestone': {'params': [['escrow_id', 'int'], ['milestone_index', 'int']], 'kwparams': {}, 'readonly': True, 'ret': 'string'}, 'is_contested': {'params': [['escrow_id', 'int'], ['milestone_index', 'int']], 'kwparams': {}, 'readonly': True, 'ret': 'bool'}, 'is_milestone_met': {'params': [['escrow_id', 'int'], ['milestone_index', 'int']], 'kwparams': {}, 'readonly': True, 'ret': 'bool'}, 'milestone_count': {'params': [], 'kwparams': {}, 'readonly': True, 'ret': 'int'}, 'next_pending': {'params': [['escrow_id', 'int']], 'kwparams': {}, 'readonly': True, 'ret': 'int'}, 'redeem': {'params': [], 'kwparams': {}, 'readonly': False, 'ret': 'int', 'payable': False}, 'submit_milestone': {'params': [['escrow_id', 'int'], ['milestone_index', 'int'], ['evidence_urls', 'string'], ['evidence_text', 'string']], 'kwparams': {}, 'readonly': False, 'ret': 'int', 'payable': False}, 'verify_milestone': {'params': [['escrow_id', 'int'], ['milestone_index', 'int']], 'kwparams': {}, 'readonly': False, 'ret': 'string', 'payable': False}}}).claimable_of
+
+tests/integration/test_followup.py:43: AssertionError
+=============================== warnings summary ===============================
+tests/integration/test_followup.py:25
+  /home/hatch/workspace/genlayer-milestone-escrow/tests/integration/test_followup.py:25: PytestUnknownMarkWarning: Unknown pytest.mark.integration - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.integration
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/integration/test_followup.py::test_followup_state_read - Asserti...
+======================== 1 failed, 1 warning in 16.19s =========================

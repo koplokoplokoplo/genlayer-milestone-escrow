@@ -20,43 +20,213 @@ plugins: genlayer-test-0.30.2, anyio-4.16.0
 collecting ... collected 1 item
 
 tests/integration/test_milestone_escrow.py::test_milestone_escrow_on_studionet 
-Payer (deployer): 0x7B2373DDAD728C26F633B73745DC439B4A352D13
-Payee: 0xa707263d9715b68568a8D1727b5b5B598491d2Ed
-Deployed MilestoneEscrow v1.0.0 at 0xe26483C95364Aac564A593c2E13b7607aCA76585 on Studionet
-Deploy tx: 0xef292bbb3ff2978f41f6edc000d991246b5ed2fdfca24867c214732b2499edd4
-create_escrow C (id 0) tx: 0xbd8710d03aecfff0dcb60518fbccf6f682dc7e22a11cfd42625bdd5e00d63a2f
-  add_milestone C/0 tx: 0x833ea6d9257059bf38c9eaaa507890f833ed0ea9ba969f8ab0849d51ebcdadfd
-  add_milestone C/1 tx: 0xb7bd16db7b8cafa1f8ee7609be31758c4dc234f556849fa963b7d5c848607a2f
+Payer (deployer): 0x89836Dc3D515c63eca7706aC49AdBa2745782A7A
+Payee: 0x7e805488D758E019441b196f7879e283aC5a4882
+Deployed MilestoneEscrow v1.0.0 at 0x543D0c132f19b8a8627b29004Ab7C35EbDD5561a on Studionet
+Deploy tx: 0xf8e77b46c0b80ed835a76fc8b1c83b2d8da78be0bcf8bcf74a8b6cd459be792b
+create_escrow C (id 0) tx: 0xf9b6bfac1695efe14e66c5ae1d28e764515e4a87f9550c91dee2079e80f83102
+  add_milestone C/0 tx: 0x39f6f1df3f95ece655604190070298933abb898eb265e36e94668b29c313cc57
+  add_milestone C/1 tx: 0x49eb9f17e19f85af3762ee7b6b4dfbe240c7dc30cdda6d8d83be52ed4e613563
 Funding C with the wrong value (must fail)...
-  expected-failure receipt: succeeded=False, hash=0x82d1f2bb0dd1a4d12c761eccca3d0fb589d4d14961a99596aebf32e6cab67c6f
-  fund_escrow C (0.005 GEN) tx: 0x17dca7e304c2f78096a6bc0c7f70c7f511f1f13770651487fa061945147bb021
-create_escrow A (id 1) tx: 0xb38fd776d7f2de1293966132313c3b9439b687d8c1f64f80a85b87c82e115ae1
-  add_milestone A/0 tx: 0xe8a802d444265c5e4e61afef2095ae20532769ea1fc22a5285ecd78bfc23db73
-  add_milestone A/1 tx: 0x762ee58de258c7b6fb4a694f89ef28009fb8c57cace071ba3f7db581d1f3a55f
-  fund_escrow A (0.005 GEN) tx: 0x56a2434e0904e1ec014bef980d8ceb6134b9401b9fa9d18b1adae51424cb46ed
+  expected-failure receipt: succeeded=False, hash=0x2617848780187f5456220bdca55bed5f454fbc4ebd108d8ea480b92c7f659851
+  fund_escrow C (0.005 GEN) tx: 0x1f7840a6783eeefe1f830e58996bd233180e0362aad808d3d233989137827a03
+create_escrow A (id 1) tx: 0x37602f00e6bc2ced33ee71b009a38347c3c2d5bf8757f83ffd6fafa4b7a69a3e
+  add_milestone A/0 tx: 0x2a94dd9a2422c829ce0e9f0d1aa04aa5dfcfa387a09f85c51b94bcf276164dbc
+  add_milestone A/1 tx: 0xc8adbbabd95a3e538325c3bf2850f6b844045e9da24e99ab19cef5fc04c48760
+  fund_escrow A (0.005 GEN) tx: 0x0e0734dc8cfc821afe08e839febac0b21db7e27463bcaf2f769609da618dc7d5
 Refund A before its deadline (must fail)...
-  expected-failure receipt: succeeded=False, hash=0xbc2ba9d17303c652e651811f8ca7273088b287f4175b61bb52219734980e67c7
+  expected-failure receipt: succeeded=False, hash=0x3d22c261af40edc193b27111e2c4e6819aebb16ff444cc7ebab3b9b26f8c2abb
 Submitting A/1 before A/0 is MET (must fail)...
-  expected-failure receipt: succeeded=False, hash=0xcc78d6c4d3a0ea792962e54591e2f3c7e0b5a59605379149cb41330ca6a74ee8
-  submit_milestone A/0 tx: 0xc3bc16e2af44a16fc79b253bdb270ef57571d650677ad1e65300d5a5c33847fc
-verify_milestone A/0 tx: 0x2231aa27129fc0a2e3477e6c23d07ba8edf20ae7112d0e01758260791447810d
+  expected-failure receipt: succeeded=False, hash=0x0561ff0fdc5019f5b4eb1db7aa11f7bf07017b9dcfd6b9fd0329eb93d8e8d333
+  submit_milestone A/0 tx: 0x861e3f854be0ae9daab1df26c3d539f19b0b45d6f7d89f0f6a50690ca0668dc8
+verify_milestone A/0 tx: 0x6295ac97675133e78291d4556dd8819436e8277e8c9855c7afe2e80612187f89
 
 Milestone A/0 settled: {
   "amount": 2000000000000000,
-  "confidence_milli": 620,
-  "deadline": 1798553848,
+  "confidence_milli": 900,
+  "deadline": 1798559150,
   "description": "Publish the MilestoneEscrow v1.0.0 contract source and README in the public repository",
-  "dissensus_milli": 380,
+  "dissensus_milli": 100,
   "escrow_id": 1,
   "evidence_text": "Contract source contracts/milestone_escrow.py and README.md published in the public repository github.com/koplokoplokoplo/genlayer-milestone-escrow.",
-  "evidence_urls": "https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/README.md,https://github.com/koplokoplokoplo/genlayer-milestone-escrow",
-  "status": "NOT_MET",
+  "evidence_urls": "https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/contracts/milestone_escrow.py,https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/README.md",
+  "status": "MET",
   "successful_sources": 2
 }
+redeem A/0 (0.002 GEN) tx: 0x3d5bc2358eb9ae50681084f24c7ba493770ac8055755d12def35cbf8a80b8e32
+Second redeem of A/0 (must fail)...
+  expected-failure receipt: succeeded=False, hash=0x39c590b8dc738c88a050fc5af49127af527eceb8957fc2b0251e6ae79fb116c1
+Second verify of A/0 (must fail)...
+  expected-failure receipt: succeeded=False, hash=0x63d5747010d4c03619fd3e3e288121c39eb2f7b584b9878db5b502b5e48a2cc0
 FAILED
 
 =================================== FAILURES ===================================
 ______________________ test_milestone_escrow_on_studionet ______________________
+
+self = <urllib3.response.HTTPResponse object at 0x7ebb02144100>
+
+    @contextmanager
+    def _error_catcher(self) -> typing.Generator[None]:
+        """
+        Catch low-level python exceptions, instead re-raising urllib3
+        variants, so that low-level exceptions are not leaked in the
+        high-level api.
+    
+        On exit, release the connection back to the pool.
+        """
+        clean_exit = False
+    
+        try:
+            try:
+>               yield
+
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/urllib3/response.py:929: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/urllib3/response.py:1463: in read_chunked
+    chunk = self._handle_chunk(amt)
+            ^^^^^^^^^^^^^^^^^^^^^^^
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/urllib3/response.py:1402: in _handle_chunk
+    returned_chunk = self._fp._safe_read(self.chunk_left)  # type: ignore[union-attr]
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <http.client.HTTPResponse object at 0x7ebb02146800>, amt = 2506
+
+    def _safe_read(self, amt):
+        """Read the number of bytes requested.
+    
+        This function should be used when <amt> bytes "should" be present for
+        reading. If the bytes are truly not available (due to EOF), then the
+        IncompleteRead exception can be used to detect the problem.
+        """
+        cursize = min(amt, _MIN_READ_BUF_SIZE)
+        data = self.fp.read(cursize)
+        if len(data) >= amt:
+            return data
+        if len(data) < cursize:
+>           raise IncompleteRead(data, amt - len(data))
+E           http.client.IncompleteRead: IncompleteRead(617 bytes read, 1889 more expected)
+
+/usr/lib/python3.12/http/client.py:650: IncompleteRead
+
+The above exception was the direct cause of the following exception:
+
+    def generate() -> Generator[bytes, None, None]:
+        # Special case for urllib3.
+        if hasattr(self.raw, "stream"):
+            try:
+>               yield from self.raw.stream(chunk_size, decode_content=True)
+
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/requests/models.py:937: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/urllib3/response.py:1284: in stream
+    yield from self.read_chunked(amt, decode_content=decode_content)
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/urllib3/response.py:1436: in read_chunked
+    with self._error_catcher():
+/usr/lib/python3.12/contextlib.py:158: in __exit__
+    self.gen.throw(value)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <urllib3.response.HTTPResponse object at 0x7ebb02144100>
+
+    @contextmanager
+    def _error_catcher(self) -> typing.Generator[None]:
+        """
+        Catch low-level python exceptions, instead re-raising urllib3
+        variants, so that low-level exceptions are not leaked in the
+        high-level api.
+    
+        On exit, release the connection back to the pool.
+        """
+        clean_exit = False
+    
+        try:
+            try:
+                yield
+    
+            except SocketTimeout as e:
+                # FIXME: Ideally we'd like to include the url in the ReadTimeoutError but
+                # there is yet no clean way to get at it from this context.
+                raise ReadTimeoutError(self._pool, None, "Read timed out.") from e  # type: ignore[arg-type]
+    
+            except BaseSSLError as e:
+                # SSL errors related to framing/MAC get wrapped and reraised here
+                raise SSLError(e) from e
+    
+            except IncompleteRead as e:
+                if (
+                    e.expected is not None
+                    and e.partial is not None
+                    and e.expected == -e.partial
+                ):
+                    arg = "Response may not contain content."
+                else:
+                    arg = f"Connection broken: {e!r}"
+                raise ProtocolError(arg, e) from e
+    
+            except (HTTPException, OSError) as e:
+>               raise ProtocolError(f"Connection broken: {e!r}", e) from e
+E               urllib3.exceptions.ProtocolError: ('Connection broken: IncompleteRead(617 bytes read, 1889 more expected)', IncompleteRead(617 bytes read, 1889 more expected))
+
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/urllib3/response.py:952: ProtocolError
+
+During handling of the above exception, another exception occurred:
+
+self = <genlayer_py.provider.provider.GenLayerProvider object at 0x7ebb02364cb0>
+method = 'eth_getTransactionByHash'
+params = ['0xfdfed5634f78af6a5a30dbebbe8fec9e51d6ec5c6b603225e6fb6f482feb5ef7']
+
+    def make_request(
+        self,
+        method: Union[RPCEndpoint, str],
+        params: List[Any],
+    ) -> RPCResponse:
+        payload = {
+            "jsonrpc": "2.0",
+            "id": int(time.time() * 1000),
+            "method": method,
+            "params": params,
+        }
+        try:
+>           response = requests.post(
+                self.url,
+                json=payload,
+                headers={
+                    "Content-Type": "application/json",
+                    "User-Agent": "genlayer-py",
+                },
+            )
+
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/genlayer_py/provider/provider.py:31: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/requests/api.py:134: in post
+    return request("post", url, data=data, json=json, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/requests/api.py:71: in request
+    return session.request(method=method, url=url, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/requests/sessions.py:651: in request
+    resp = self.send(prep, **send_kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/requests/sessions.py:827: in send
+    r.content
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/requests/models.py:1042: in content
+    self._content = b"".join(self.iter_content(CONTENT_CHUNK_SIZE)) or b""
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def generate() -> Generator[bytes, None, None]:
+        # Special case for urllib3.
+        if hasattr(self.raw, "stream"):
+            try:
+                yield from self.raw.stream(chunk_size, decode_content=True)
+            except ProtocolError as e:
+>               raise ChunkedEncodingError(e)
+E               requests.exceptions.ChunkedEncodingError: ('Connection broken: IncompleteRead(617 bytes read, 1889 more expected)', IncompleteRead(617 bytes read, 1889 more expected))
+
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/requests/models.py:939: ChunkedEncodingError
+
+The above exception was the direct cause of the following exception:
 
     @pytest.mark.integration
     def test_milestone_escrow_on_studionet():
@@ -91,8 +261,12 @@ ______________________ test_milestone_escrow_on_studionet ______________________
         assert tx_execution_succeeded(escrow_c)
         c_id = 0
         print(f"create_escrow C (id {c_id}) tx: {_tx_hash(escrow_c)}")
-        c_m1_deadline = now0 + 150
-        c_m2_deadline = now0 + 300
+        # Short deadlines, but generous enough for slow Studionet rounds: each
+        # tx can take minutes tonight (run 6 failed because now0+150 had already
+        # passed by the time add_milestone executed). A/B take ~15-18 min, so
+        # 600s/900s still expire before the refund step at the end.
+        c_m1_deadline = now0 + 600
+        c_m2_deadline = now0 + 900
         _transact_ok(
             lambda: contract.add_milestone(
                 args=[c_id, "Deliver the draft report", M1_AMOUNT, c_m1_deadline]
@@ -182,13 +356,19 @@ ______________________ test_milestone_escrow_on_studionet ______________________
         ), "out-of-order submission must fail"
         assert _milestone(contract, a_id, 1)["status"] == "PENDING"
     
-        # (a) Milestone 1: real evidence, the public repo itself.
+        # (a) Milestone 1: real evidence, the public repo itself. Both sources
+        # are the deliverable itself as raw text: the contract source file
+        # proves the source is published, the README proves the README is
+        # published. (An earlier run used the README plus the repo HTML page
+        # and settled NOT_MET at 620: the page renders as navigation chrome
+        # in the first 3000 characters, so the validators could not see the
+        # contract source. The evidence, not the threshold, was weak.)
         _transact_ok(
             lambda: payee_contract.submit_milestone(
                 args=[
                     a_id,
                     0,
-                    f"{README_RAW},{REPO_URL}",
+                    f"{CONTRACT_RAW},{README_RAW}",
                     "Contract source contracts/milestone_escrow.py and README.md "
                     "published in the public repository "
                     "github.com/koplokoplokoplo/genlayer-milestone-escrow.",
@@ -198,26 +378,126 @@ ______________________ test_milestone_escrow_on_studionet ______________________
         )
         assert _milestone(contract, a_id, 0)["status"] == "SUBMITTED"
         receipt = contract.verify_milestone(args=[a_id, 0]).transact(
-            fees=FEES, wait_interval=10000, wait_retries=90
+            fees=FEES, wait_interval=10000, wait_retries=150
         )
         assert tx_execution_succeeded(receipt), f"verify A/0 failed: {receipt}"
         print(f"verify_milestone A/0 tx: {_tx_hash(receipt)}")
         m0 = _wait_until_milestone_settled(contract, a_id, 0)
         print(f"\nMilestone A/0 settled: {json.dumps(m0, indent=2)}")
->       assert m0["status"] == "MET", f"A/0 must settle MET, got {m0}"
-E       AssertionError: A/0 must settle MET, got {'amount': 2000000000000000, 'confidence_milli': 620, 'deadline': 1798553848, 'description': 'Publish the MilestoneEscrow v1.0.0 contract source and README in the public repository', 'dissensus_milli': 380, 'escrow_id': 1, 'evidence_text': 'Contract source contracts/milestone_escrow.py and README.md published in the public repository github.com/koplokoplokoplo/genlayer-milestone-escrow.', 'evidence_urls': 'https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/README.md,https://github.com/koplokoplokoplo/genlayer-milestone-escrow', 'status': 'NOT_MET', 'successful_sources': 2}
-E       assert 'NOT_MET' == 'MET'
-E         
-E         - MET
-E         + NOT_MET
+        assert m0["status"] == "MET", f"A/0 must settle MET, got {m0}"
+        assert m0["confidence_milli"] >= 700, f"A/0 confidence must clear 700, got {m0}"
+        assert m0["successful_sources"] >= 2, f"A/0 needs 2 sources, got {m0}"
+        assert contract.is_milestone_met(args=[a_id, 0]).call() is True
+    
+        # Release is pull-payment: the ledger holds the milestone amount.
+        assert contract.claimable_of(args=[payee.address]).call() == M1_AMOUNT
+        assert _escrow(contract, a_id)["released_total"] == M1_AMOUNT
+        receipt = payee_contract.redeem(args=[]).transact(
+            fees=FEES, wait_interval=10000, wait_retries=30
+        )
+        assert tx_execution_succeeded(receipt), f"redeem A/0 failed: {receipt}"
+        print(f"redeem A/0 (0.002 GEN) tx: {_tx_hash(receipt)}")
+        assert contract.claimable_of(args=[payee.address]).call() == 0
+    
+        # (d) Double-release: a second redeem finds nothing to pay.
+        print("Second redeem of A/0 (must fail)...")
+        assert _attempt(
+            lambda: payee_contract.redeem(args=[]).transact(
+                fees=FEES, wait_interval=10000, wait_retries=30
+            )
+        ), "second redeem must fail"
+        # A second verify of a settled milestone also reverts.
+        print("Second verify of A/0 (must fail)...")
+        assert _attempt(
+            lambda: contract.verify_milestone(args=[a_id, 0]).transact(
+                fees=FEES, wait_interval=10000, wait_retries=30
+            )
+        ), "re-verify of a settled milestone must fail"
+        assert _milestone(contract, a_id, 0)["status"] == "MET"
+    
+        # (a, continued) Milestone 2: now submittable, same pattern. The raw
+        # test file is the deliverable itself; the README is the second
+        # corroborating source.
+>       _transact_ok(
+            lambda: payee_contract.submit_milestone(
+                args=[
+                    a_id,
+                    1,
+                    f"{TESTS_RAW},{README_RAW}",
+                    "Offline verification-gate test suite "
+                    "tests/test_verification_gate.py published in the public "
+                    "repository, 32 tests passing.",
+                ]
+            ).transact(fees=FEES, wait_interval=10000, wait_retries=30),
+            "submit_milestone A/1",
+        )
 
-tests/integration/test_milestone_escrow.py:260: AssertionError
+tests/integration/test_milestone_escrow.py:308: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/integration/test_milestone_escrow.py:112: in _transact_ok
+    receipt = fn()
+              ^^^^
+tests/integration/test_milestone_escrow.py:318: in <lambda>
+    ).transact(fees=FEES, wait_interval=10000, wait_retries=30),
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/gltest/contracts/contract_functions.py:48: in transact
+    return self.transact_method(
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/gltest/contracts/contract.py:137: in transact_method
+    receipt = wait_for_transaction_receipt(
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/gltest/contracts/wait.py:59: in wait_for_transaction_receipt
+    return call(**kwargs)
+           ^^^^^^^^^^^^^^
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/genlayer_py/client/genlayer_client.py:366: in wait_for_transaction_receipt
+    return wait_for_transaction_receipt(
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/genlayer_py/transactions/actions.py:229: in wait_for_transaction_receipt
+    return wait_for_decision(
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/genlayer_py/transactions/actions.py:189: in wait_for_decision
+    return _wait_for_transaction(
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/genlayer_py/transactions/actions.py:142: in _wait_for_transaction
+    transaction = self.get_transaction(transaction_hash=transaction_hash)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/genlayer_py/client/genlayer_client.py:418: in get_transaction
+    return get_transaction(self=self, transaction_hash=transaction_hash)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/genlayer_py/transactions/actions.py:688: in get_transaction
+    transaction = self.provider.make_request(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <genlayer_py.provider.provider.GenLayerProvider object at 0x7ebb02364cb0>
+method = 'eth_getTransactionByHash'
+params = ['0xfdfed5634f78af6a5a30dbebbe8fec9e51d6ec5c6b603225e6fb6f482feb5ef7']
+
+    def make_request(
+        self,
+        method: Union[RPCEndpoint, str],
+        params: List[Any],
+    ) -> RPCResponse:
+        payload = {
+            "jsonrpc": "2.0",
+            "id": int(time.time() * 1000),
+            "method": method,
+            "params": params,
+        }
+        try:
+            response = requests.post(
+                self.url,
+                json=payload,
+                headers={
+                    "Content-Type": "application/json",
+                    "User-Agent": "genlayer-py",
+                },
+            )
+        except requests.exceptions.RequestException as err:
+>           raise GenLayerError(f"Request to {self.url} failed: {str(err)}") from err
+E           genlayer_py.exceptions.GenLayerError: Request to https://studio.genlayer.com/api failed: ('Connection broken: IncompleteRead(617 bytes read, 1889 more expected)', IncompleteRead(617 bytes read, 1889 more expected))
+
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/genlayer_py/provider/provider.py:40: GenLayerError
 =============================== warnings summary ===============================
-tests/integration/test_milestone_escrow.py:114
-  /home/hatch/workspace/genlayer-milestone-escrow/tests/integration/test_milestone_escrow.py:114: PytestUnknownMarkWarning: Unknown pytest.mark.integration - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+tests/integration/test_milestone_escrow.py:118
+  /home/hatch/workspace/genlayer-milestone-escrow/tests/integration/test_milestone_escrow.py:118: PytestUnknownMarkWarning: Unknown pytest.mark.integration - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
     @pytest.mark.integration
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 =========================== short test summary info ============================
 FAILED tests/integration/test_milestone_escrow.py::test_milestone_escrow_on_studionet
-================== 1 failed, 1 warning in 1162.78s (0:19:22) ===================
+=================== 1 failed, 1 warning in 711.00s (0:11:51) ===================

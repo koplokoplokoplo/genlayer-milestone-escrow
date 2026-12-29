@@ -1,0 +1,49 @@
+INFO: File `gltest.config.yaml` found in the current directory, using it
+INFO: Clearing artifacts directory: artifacts
+INFO: Using the following configuration:
+INFO:   RPC URL: https://studio.genlayer.com/api
+INFO:   Selected Network: studionet
+INFO:   Available networks: ['localnet', 'studionet']
+INFO:   Selected chain type: studionet
+INFO:   Available chains: localnet, studio_devnet, studionet, testnet_bradbury, testnet_clarke
+INFO:   Contracts directory: contracts
+INFO:   Artifacts directory: artifacts
+INFO:   Environment: .env
+INFO:   Default wait interval: 3000 ms
+INFO:   Default wait retries: 50
+INFO:   Leader only mode: False
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/hatch/workspace/genlayer-prediction-market-resolver/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/hatch/workspace/genlayer-milestone-escrow
+plugins: genlayer-test-0.30.2, anyio-4.16.0
+collecting ... collected 1 item
+
+tests/integration/test_followup2.py::test_followup_state_read 
+run7 0x7aD501B7bd535e705eBC6Dab0DF85eb8504a9f1a
+  escrows: 2
+  escrow 0: {"funded":true,"milestone_count":2,"next_pending":0,"payee":"0x184B7970cE67BB0ce4fE1CB293b22cFCDfa87055","payer":"0xd98BcC6Da209eba6BA2586C067145495EAd0eF21","pending_total":5000000000000000,"refunded_total":0,"released_total":0,"total":5000000000000000}
+  escrow 1: {"funded":true,"milestone_count":2,"next_pending":1,"payee":"0x184B7970cE67BB0ce4fE1CB293b22cFCDfa87055","payer":"0xd98BcC6Da209eba6BA2586C067145495EAd0eF21","pending_total":3000000000000000,"refunded_total":0,"released_total":2000000000000000,"total":5000000000000000}
+  milestone 0/0: status=PENDING confidence=0 sources=0
+  milestone 0/1: status=PENDING confidence=0 sources=0
+  milestone 1/0: status=MET confidence=950 sources=2
+  milestone 1/1: status=SUBMITTED confidence=0 sources=0
+
+run8 0x543D0c132f19b8a8627b29004Ab7C35EbDD5561a
+  escrows: 2
+  escrow 0: {"funded":true,"milestone_count":2,"next_pending":0,"payee":"0x7e805488D758E019441b196f7879e283aC5a4882","payer":"0x89836Dc3D515c63eca7706aC49AdBa2745782A7A","pending_total":5000000000000000,"refunded_total":0,"released_total":0,"total":5000000000000000}
+  escrow 1: {"funded":true,"milestone_count":2,"next_pending":1,"payee":"0x7e805488D758E019441b196f7879e283aC5a4882","payer":"0x89836Dc3D515c63eca7706aC49AdBa2745782A7A","pending_total":3000000000000000,"refunded_total":0,"released_total":2000000000000000,"total":5000000000000000}
+  milestone 0/0: status=PENDING confidence=0 sources=0
+  milestone 0/1: status=PENDING confidence=0 sources=0
+  milestone 1/0: status=MET confidence=900 sources=2
+  milestone 1/1: status=PENDING confidence=0 sources=0
+Follow-up state read complete.
+PASSED
+
+=============================== warnings summary ===============================
+tests/integration/test_followup2.py:21
+  /home/hatch/workspace/genlayer-milestone-escrow/tests/integration/test_followup2.py:21: PytestUnknownMarkWarning: Unknown pytest.mark.integration - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.integration
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 1 passed, 1 warning in 25.55s =========================

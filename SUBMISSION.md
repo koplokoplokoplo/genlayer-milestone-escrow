@@ -24,10 +24,11 @@ https://github.com/koplokoplokoplo/genlayer-milestone-escrow
 
 ## Live deployment (Studionet, chain 61999)
 
-- Contract (v1.0.0): `TBD`
-- Explorer: https://explorer-studio.genlayer.com/address/TBD
-- Deploy tx: `TBD`
+- Contract (v1.0.0): `0x200dEb0eE14C7B0479138b145Ac7a4238C9aD9Be`
+- Explorer: https://explorer-studio.genlayer.com/address/0x200dEb0eE14C7B0479138b145Ac7a4238C9aD9Be
+- Deploy tx: `0x1e89137baadfcfdc8c3be0175a2cf6ee688e2af2ef55953eae691b4e50d5ac4a`
 - Source: `contracts/milestone_escrow.py` (v1.0.0, genlayer-py)
+- Test accounts (Studionet only): payer `0x315Abceef8D978D4909a7EB3F4c43399aB9f767D`, payee `0xc06174eE0a62626ad9C5C56EbB53a729F21a2B1F`
 
 ## The problem
 
@@ -228,11 +229,81 @@ was too close to call.
 
 ## Tests & verification
 
-- **On-chain integration test, v1.0.0 (Studionet) - TBD:**
+- **On-chain integration test, v1.0.0 (Studionet, 2026-12-29):**
   `tests/integration/test_milestone_escrow.py` (run with
   `gltest tests/integration/test_milestone_escrow.py -v -s --network studionet`;
-  full log: `tests/integration/run_v100.log`).
-  TBD - live results to be recorded here after the run.
+  full log: `tests/integration/run_v100_run5.log`). Contract
+  `0x200dEb0eE14C7B0479138b145Ac7a4238C9aD9Be`, deploy tx
+  `0x1e89137baadfcfdc8c3be0175a2cf6ee688e2af2ef55953eae691b4e50d5ac4a`.
+  Each escrow locked 0.005 GEN (milestones 0.002 + 0.003 GEN).
+  - **(a) Happy path, escrow A (id 1):** milestone 0 settled **MET,
+    confidence 950/1000, dissensus 50, 2 sources**, verify tx
+    `0xc3e2e403967bcc1d1fcb19aac79a91411adda52a7237a0c98ddf9fa20110b608`;
+    redeemed 0.002 GEN, tx
+    `0x097ec19d023ff99f468d8ac2d4cd65163e4364e6dbf706adf940ea35429e558d`.
+    Milestone 1 settled **MET, confidence 800/1000, dissensus 200, 2
+    sources**, verify tx
+    `0x64940feccb81e5927ed772f7a8dffaeeb810f54dbc0552b6338ad869e77f358f`;
+    redeemed 0.003 GEN, tx
+    `0x17b30b78a2486dc299411a6a7aaada1c064446863a2665ce5098bc50003d3884`.
+    Final escrow A state: released total 0.005 GEN, pending 0,
+    next pending -1.
+  - **(b) Refusal path, escrow B (id 2):** the payee claimed a CertiK
+    audit report was published and linked from the README; the README
+    states no audit exists. Milestone 0 settled **NOT_MET, confidence
+    250/1000, dissensus 750, 2 sources**, verify tx
+    `0x6e1153a4416c91102111436d1f43e575e784757073ae8cf12f7033ca253dd0c8`;
+    released total 0, payee claimable 0, funds stayed locked. Resubmission
+    after NOT_MET succeeded, tx
+    `0xf05e85cf11f49c79db9e508ab7bb98ee4d71c44b556b3a9ab97be5b675f07c72`.
+  - **(c) Deadline-refund path, escrow C (id 0):** after the first
+    deadline passed, `claim_refund` tx
+    `0x23f738f856f30b74a531f820de1a1d9050f7b0ababe2913ae45cd932fb7ef490`
+    refunded both milestones: refunded total 0.005 GEN, pending 0, both
+    milestones REFUNDED, payer claimable 0.005 GEN (asserted on-chain).
+  - **(d) Double-release:** a second redeem of A/0 reverted, tx
+    `0x38e75f9c848f0b764c6e7dd0744290341ecfbdcda7ea0cd397572b93e9cb0a83`;
+    a second verify of settled A/0 reverted, tx
+    `0xe8c147fedffaaa783e4fdbf6a15aab2fce2e306a6b74d168f2490cbf004e1c5d`.
+  - **Negative checks, all reverted as designed:** funding with the
+    wrong value, tx
+    `0xf56fd4efca741c621fcbb9925551227951725b19854f64d4845caaac356d1c6c`;
+    refund before the deadline, tx
+    `0xdeb375478e03dc9d4b1dc1767f752b132221929dc7c426376bd2cb0d3fb91076`;
+    submitting milestone 1 before milestone 0 was MET, tx
+    `0x79f055222a2c49bb0ff71ba8fa38f90c1219b6aa2345f48c87db49548aec5edc`.
+  - **One step is not proven, stated plainly:** the final step of the
+    run, the payer redeeming the refund credit, was submitted as tx
+    `0xa3efcff4c5e0a09f1ab9a5f98238b2105e4448d1d9381e2a9c01da6667acb3c0`
+    while the Studio RPC returned HTTP 502, and a later live state read
+    (`tests/integration/run_v100_followup.log`) showed the payer's
+    claimable balance still 0.005 GEN, so that redeem did not take
+    effect and the second-refund check after it did not run. The refund
+    itself (claim_refund crediting the payer's pull-payment ledger) is
+    proven above, and the `redeem()` path itself is proven by the A/0
+    and A/1 redeems.
+  - **Run history (honest record):** three later full runs each failed
+    on a different Studio infrastructure fault, never on a contract
+    assertion. Run 6 (`run_v100_run6.log`) failed early on a test
+    timing bug: escrow C deadlines of 150s had already passed by the
+    time `add_milestone` executed on slow rounds; fixed to 600s/900s.
+    Run 7 (`run_v100_run7.log`, contract
+    `0x7aD501B7bd535e705eBC6Dab0DF85eb8504a9f1a`) re-proved A/0 MET 950
+    plus redeem plus both double-release reverts, then its A/1 verify
+    stalled in consensus for 15 minutes (leader result MET 780, but
+    NO_MAJORITY, lifecycle stuck in processing) and never decided;
+    a follow-up state read confirmed A/1 still SUBMITTED. Run 8
+    (`run_v100_run8.log`, contract
+    `0x543D0c132f19b8a8627b29004Ab7C35EbDD5561a`) re-proved A/0 MET 900
+    plus redeem plus both double-release reverts, then the Studio RPC
+    connection broke while polling the A/1 submit receipt; a follow-up
+    state read confirmed A/1 never landed (still PENDING). The verify
+    wait was raised from 90 to 150 retries after run 7 to tolerate slow
+    consensus rounds. No contract assertion failed in any run.
+  - **Explorer note:** the Studio Explorer address page is a JS app
+    and a text fetch returns only its shell, so explorer pages could
+    not be read as text. State was verified instead from gltest
+    receipts plus live state reads against the Studio RPC.
 - **Offline mirror tests - 32 passing:** `tests/test_verification_gate.py`
   mirrors the deterministic release gate in plain Python (abstain gate
   at 700, the tight 100 tolerance, the two-source gate, boundary at
@@ -285,6 +356,6 @@ genlayer-js) or a test harness.
 
 - [ ] Title, summary, and repo link above pasted into the Portal form
 - [ ] Portal Notes (<=1000 chars) above pasted into Notes/Description
-- [ ] Contract address `TBD` (Studionet, v1.0.0) linked
+- [ ] Contract address `0x200dEb0eE14C7B0479138b145Ac7a4238C9aD9Be` (Studionet, v1.0.0) linked
 - [ ] "How consensus is used" section included (reviewers look for this)
-- [ ] Test evidence linked (`tests/integration/`, on-chain run 2026-12-29, `tests/integration/run_v100.log`)
+- [ ] Test evidence linked (`tests/integration/`, on-chain runs 2026-12-29, `tests/integration/run_v100_run5.log`)

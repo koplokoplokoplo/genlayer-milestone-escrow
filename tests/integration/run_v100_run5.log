@@ -1,0 +1,665 @@
+INFO: File `gltest.config.yaml` found in the current directory, using it
+INFO: Clearing artifacts directory: artifacts
+INFO: Using the following configuration:
+INFO:   RPC URL: https://studio.genlayer.com/api
+INFO:   Selected Network: studionet
+INFO:   Available networks: ['localnet', 'studionet']
+INFO:   Selected chain type: studionet
+INFO:   Available chains: localnet, studio_devnet, studionet, testnet_bradbury, testnet_clarke
+INFO:   Contracts directory: contracts
+INFO:   Artifacts directory: artifacts
+INFO:   Environment: .env
+INFO:   Default wait interval: 3000 ms
+INFO:   Default wait retries: 50
+INFO:   Leader only mode: False
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/hatch/workspace/genlayer-prediction-market-resolver/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/hatch/workspace/genlayer-milestone-escrow
+plugins: genlayer-test-0.30.2, anyio-4.16.0
+collecting ... collected 1 item
+
+tests/integration/test_milestone_escrow.py::test_milestone_escrow_on_studionet 
+Payer (deployer): 0x315Abceef8D978D4909a7EB3F4c43399aB9f767D
+Payee: 0xc06174eE0a62626ad9C5C56EbB53a729F21a2B1F
+Deployed MilestoneEscrow v1.0.0 at 0x200dEb0eE14C7B0479138b145Ac7a4238C9aD9Be on Studionet
+Deploy tx: 0x1e89137baadfcfdc8c3be0175a2cf6ee688e2af2ef55953eae691b4e50d5ac4a
+create_escrow C (id 0) tx: 0xbebf14c54d85ec89c020edd72547f8c13e510aa4c260ee275a2934d187e5a21c
+  add_milestone C/0 tx: 0xb255c955d2ef57f6f1d05668817df7ccd02badae09c43845bb0004a811f332ac
+  add_milestone C/1 tx: 0xb38c61e85276353fa9ce75d01991503cc78e504c40d21e69361e5b7df4991f73
+Funding C with the wrong value (must fail)...
+  expected-failure receipt: succeeded=False, hash=0xf56fd4efca741c621fcbb9925551227951725b19854f64d4845caaac356d1c6c
+  fund_escrow C (0.005 GEN) tx: 0x7437c045d86e22577af948bcf0bb972d899f269c3889bc711f9e0616ca6a1437
+create_escrow A (id 1) tx: 0x6eda6e567f2e9b01698d2b7a351f4c1ad056fa9d92968abc5a324b41859d8a44
+  add_milestone A/0 tx: 0x4dad5374ae984f25815572a8dbee61b37c539ace29e682b56ecc97dea0de6404
+  add_milestone A/1 tx: 0x34f524a4398356861982a11feaed78852c686c9e19e4a3f58033ac6647cc19b1
+  fund_escrow A (0.005 GEN) tx: 0xcc88cdf58bd811eee4876c78347036a2e9dbc65a43be1c02eb90cb9abb262396
+Refund A before its deadline (must fail)...
+  expected-failure receipt: succeeded=False, hash=0xdeb375478e03dc9d4b1dc1767f752b132221929dc7c426376bd2cb0d3fb91076
+Submitting A/1 before A/0 is MET (must fail)...
+  expected-failure receipt: succeeded=False, hash=0x79f055222a2c49bb0ff71ba8fa38f90c1219b6aa2345f48c87db49548aec5edc
+  submit_milestone A/0 tx: 0x2932b3a8e762d86b8c449af1c27b3d4e56a305f195081840f2bc2ba1ae70135c
+verify_milestone A/0 tx: 0xc3e2e403967bcc1d1fcb19aac79a91411adda52a7237a0c98ddf9fa20110b608
+
+Milestone A/0 settled: {
+  "amount": 2000000000000000,
+  "confidence_milli": 950,
+  "deadline": 1798555421,
+  "description": "Publish the MilestoneEscrow v1.0.0 contract source and README in the public repository",
+  "dissensus_milli": 50,
+  "escrow_id": 1,
+  "evidence_text": "Contract source contracts/milestone_escrow.py and README.md published in the public repository github.com/koplokoplokoplo/genlayer-milestone-escrow.",
+  "evidence_urls": "https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/contracts/milestone_escrow.py,https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/README.md",
+  "status": "MET",
+  "successful_sources": 2
+}
+redeem A/0 (0.002 GEN) tx: 0x097ec19d023ff99f468d8ac2d4cd65163e4364e6dbf706adf940ea35429e558d
+Second redeem of A/0 (must fail)...
+  expected-failure receipt: succeeded=False, hash=0x38e75f9c848f0b764c6e7dd0744290341ecfbdcda7ea0cd397572b93e9cb0a83
+Second verify of A/0 (must fail)...
+  expected-failure receipt: succeeded=False, hash=0xe8c147fedffaaa783e4fdbf6a15aab2fce2e306a6b74d168f2490cbf004e1c5d
+  submit_milestone A/1 tx: 0xc119b5500559f7f93e4be7aaf1f0527c0104774a7c773b8a798de409d8e841c5
+verify_milestone A/1 tx: 0x64940feccb81e5927ed772f7a8dffaeeb810f54dbc0552b6338ad869e77f358f
+
+Milestone A/1 settled: {
+  "amount": 3000000000000000,
+  "confidence_milli": 800,
+  "deadline": 1798559021,
+  "description": "Publish the offline verification-gate test suite in the public repository",
+  "dissensus_milli": 200,
+  "escrow_id": 1,
+  "evidence_text": "Offline verification-gate test suite tests/test_verification_gate.py published in the public repository, 32 tests passing.",
+  "evidence_urls": "https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/tests/test_verification_gate.py,https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/README.md",
+  "status": "MET",
+  "successful_sources": 2
+}
+redeem A/1 (0.003 GEN) tx: 0x17b30b78a2486dc299411a6a7aaada1c064446863a2665ce5098bc50003d3884
+Escrow A fully released: {
+  "funded": true,
+  "milestone_count": 2,
+  "next_pending": -1,
+  "payee": "0xc06174eE0a62626ad9C5C56EbB53a729F21a2B1F",
+  "payer": "0x315Abceef8D978D4909a7EB3F4c43399aB9f767D",
+  "pending_total": 0,
+  "refunded_total": 0,
+  "released_total": 5000000000000000,
+  "total": 5000000000000000
+}
+create_escrow B (id 2) tx: 0x61b33ee1c1fac0e3bcb7789a6aced81d3248735692e9399d0e0b60ce4c99a4ab
+  add_milestone B/0 tx: 0xcc9f66d30834ad4ba656a96919b848aac50d1adf5a006520708006cd2720cd46
+  add_milestone B/1 tx: 0x15025a9525c78138371e4988d65c1bc30405b989c9891df0022f84e8f455795a
+  fund_escrow B (0.005 GEN) tx: 0x7eefe2563732639392d24410fcec8eea46a35e7d93c312116bbc7640d1c9f36c
+  submit_milestone B/0 tx: 0xff91117ddef4f19e92c491abe4ca10e0945bfe4d3a5dc70a1bffd49678c5029c
+verify_milestone B/0 tx: 0x6e1153a4416c91102111436d1f43e575e784757073ae8cf12f7033ca253dd0c8
+
+Milestone B/0 settled (refusal): {
+  "amount": 2000000000000000,
+  "confidence_milli": 250,
+  "deadline": 1798555421,
+  "description": "Publish a third-party security audit report for MilestoneEscrow by CertiK",
+  "dissensus_milli": 750,
+  "escrow_id": 2,
+  "evidence_text": "The CertiK audit report for MilestoneEscrow v1.0.0 is published and linked from the repository README.",
+  "evidence_urls": "https://en.wikipedia.org/wiki/Smart_contract,https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/README.md",
+  "status": "NOT_MET",
+  "successful_sources": 2
+}
+  resubmit_milestone B/0 tx: 0xf05e85cf11f49c79db9e508ab7bb98ee4d71c44b556b3a9ab97be5b675f07c72
+B/0 resubmitted after NOT_MET; funds still locked
+Escrow C milestone 0 deadline 1798551971 passed; claiming refund...
+claim_refund C tx: 0x23f738f856f30b74a531f820de1a1d9050f7b0ababe2913ae45cd932fb7ef490
+Escrow C after refund: {
+  "funded": true,
+  "milestone_count": 2,
+  "next_pending": -1,
+  "payee": "0xc06174eE0a62626ad9C5C56EbB53a729F21a2B1F",
+  "payer": "0x315Abceef8D978D4909a7EB3F4c43399aB9f767D",
+  "pending_total": 0,
+  "refunded_total": 5000000000000000,
+  "released_total": 0,
+  "total": 5000000000000000
+}
+FAILED
+
+=================================== FAILURES ===================================
+______________________ test_milestone_escrow_on_studionet ______________________
+
+self = <Response [502]>, kwargs = {}
+
+    def json(self, **kwargs: Any) -> Any:
+        r"""Decodes the JSON response body (if any) as a Python object.
+    
+        This may return a dictionary, list, etc. depending on what is in the response.
+    
+        :param \*\*kwargs: Optional arguments that ``json.loads`` takes.
+        :raises requests.exceptions.JSONDecodeError: If the response body does not
+            contain valid json.
+        """
+    
+        if not self.encoding and self.content and len(self.content) > 3:
+            # No encoding set. JSON RFC 4627 section 3 states we should expect
+            # UTF-8, -16 or -32. Detect which one to use; If the detection or
+            # decoding fails, fall back to `self.text` (using charset_normalizer to make
+            # a best guess).
+            encoding = guess_json_utf(self.content)
+            if encoding is not None:
+                try:
+                    return complexjson.loads(self.content.decode(encoding), **kwargs)
+                except UnicodeDecodeError:
+                    # Wrong UTF codec detected; usually because it's not UTF-8
+                    # but some other 8-bit codec.  This is an RFC violation,
+                    # and the server didn't bother to tell us what codec *was*
+                    # used.
+                    pass
+                except JSONDecodeError as e:
+                    raise RequestsJSONDecodeError(e.msg, e.doc, e.pos)
+    
+        try:
+>           return complexjson.loads(self.text, **kwargs)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/requests/models.py:1116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.12/json/__init__.py:346: in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/json/decoder.py:337: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <json.decoder.JSONDecoder object at 0x7e9d5051a780>
+s = '<!DOCTYPE html>\n<!--[if lt IE 7]> <html class="no-js ie6 oldie" lang="en-US"> <![endif]-->\n<!--[if IE 7]>    <html ...tListener("DOMContentLoaded",d)})();</script>\n  </div><!-- /.error-footer -->\n\n    </div>\n</div>\n</body>\n</html>'
+idx = 0
+
+    def raw_decode(self, s, idx=0):
+        """Decode a JSON document from ``s`` (a ``str`` beginning with
+        a JSON document) and return a 2-tuple of the Python
+        representation and the index in ``s`` where the document ended.
+    
+        This can be used to decode a JSON document from a string that may
+        have extraneous data at the end.
+    
+        """
+        try:
+            obj, end = self.scan_once(s, idx)
+        except StopIteration as err:
+>           raise JSONDecodeError("Expecting value", s, err.value) from None
+E           json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+/usr/lib/python3.12/json/decoder.py:355: JSONDecodeError
+
+During handling of the above exception, another exception occurred:
+
+self = <genlayer_py.provider.provider.GenLayerProvider object at 0x7e9d4d35d970>
+method = 'eth_getTransactionByHash'
+params = ['0xa3efcff4c5e0a09f1ab9a5f98238b2105e4448d1d9381e2a9c01da6667acb3c0']
+
+    def make_request(
+        self,
+        method: Union[RPCEndpoint, str],
+        params: List[Any],
+    ) -> RPCResponse:
+        payload = {
+            "jsonrpc": "2.0",
+            "id": int(time.time() * 1000),
+            "method": method,
+            "params": params,
+        }
+        try:
+            response = requests.post(
+                self.url,
+                json=payload,
+                headers={
+                    "Content-Type": "application/json",
+                    "User-Agent": "genlayer-py",
+                },
+            )
+        except requests.exceptions.RequestException as err:
+            raise GenLayerError(f"Request to {self.url} failed: {str(err)}") from err
+        try:
+>           resp = response.json()
+                   ^^^^^^^^^^^^^^^
+
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/genlayer_py/provider/provider.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Response [502]>, kwargs = {}
+
+    def json(self, **kwargs: Any) -> Any:
+        r"""Decodes the JSON response body (if any) as a Python object.
+    
+        This may return a dictionary, list, etc. depending on what is in the response.
+    
+        :param \*\*kwargs: Optional arguments that ``json.loads`` takes.
+        :raises requests.exceptions.JSONDecodeError: If the response body does not
+            contain valid json.
+        """
+    
+        if not self.encoding and self.content and len(self.content) > 3:
+            # No encoding set. JSON RFC 4627 section 3 states we should expect
+            # UTF-8, -16 or -32. Detect which one to use; If the detection or
+            # decoding fails, fall back to `self.text` (using charset_normalizer to make
+            # a best guess).
+            encoding = guess_json_utf(self.content)
+            if encoding is not None:
+                try:
+                    return complexjson.loads(self.content.decode(encoding), **kwargs)
+                except UnicodeDecodeError:
+                    # Wrong UTF codec detected; usually because it's not UTF-8
+                    # but some other 8-bit codec.  This is an RFC violation,
+                    # and the server didn't bother to tell us what codec *was*
+                    # used.
+                    pass
+                except JSONDecodeError as e:
+                    raise RequestsJSONDecodeError(e.msg, e.doc, e.pos)
+    
+        try:
+            return complexjson.loads(self.text, **kwargs)
+        except JSONDecodeError as e:
+            # Catch JSON-related errors and raise as requests.JSONDecodeError
+            # This aliases json.JSONDecodeError and simplejson.JSONDecodeError
+>           raise RequestsJSONDecodeError(e.msg, e.doc, e.pos)
+E           requests.exceptions.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/requests/models.py:1120: JSONDecodeError
+
+The above exception was the direct cause of the following exception:
+
+    @pytest.mark.integration
+    def test_milestone_escrow_on_studionet():
+        factory = get_contract_factory("MilestoneEscrow")
+        payer = get_default_account()
+        payee = get_accounts()[1]
+        print(f"\nPayer (deployer): {payer.address}")
+        print(f"Payee: {payee.address}")
+    
+        deploy_receipt = factory.deploy_contract_tx(
+            args=[],
+            account=payer,
+            fees=FEES,
+        )
+        assert tx_execution_succeeded(deploy_receipt), f"deploy failed: {deploy_receipt}"
+        from gltest.utils import extract_contract_address
+    
+        address = extract_contract_address(deploy_receipt)
+        deploy_tx = _tx_hash(deploy_receipt)
+        contract = factory.build_contract(contract_address=address, account=payer)
+        print(f"Deployed MilestoneEscrow v1.0.0 at {address} on Studionet")
+        print(f"Deploy tx: {deploy_tx}")
+        assert contract.count(args=[]).call() == 0
+    
+        payee_contract = contract.connect(payee)
+        now0 = int(time.time())
+    
+        # ---- Escrow C first: short deadlines, so they pass while (a)/(b) run.
+        escrow_c = contract.create_escrow(args=[payee.address]).transact(
+            fees=FEES, wait_interval=10000, wait_retries=30
+        )
+        assert tx_execution_succeeded(escrow_c)
+        c_id = 0
+        print(f"create_escrow C (id {c_id}) tx: {_tx_hash(escrow_c)}")
+        c_m1_deadline = now0 + 150
+        c_m2_deadline = now0 + 300
+        _transact_ok(
+            lambda: contract.add_milestone(
+                args=[c_id, "Deliver the draft report", M1_AMOUNT, c_m1_deadline]
+            ).transact(fees=FEES, wait_interval=10000, wait_retries=30),
+            "add_milestone C/0",
+        )
+        _transact_ok(
+            lambda: contract.add_milestone(
+                args=[c_id, "Deliver the final report", M2_AMOUNT, c_m2_deadline]
+            ).transact(fees=FEES, wait_interval=10000, wait_retries=30),
+            "add_milestone C/1",
+        )
+    
+        # Funding with the wrong value must revert.
+        print("Funding C with the wrong value (must fail)...")
+        assert _attempt(
+            lambda: contract.fund_escrow(args=[c_id]).transact(
+                value=TOTAL - 1, fees=FEES, wait_interval=10000, wait_retries=30
+            )
+        ), "funding with the wrong value must fail"
+        assert _escrow(contract, c_id)["funded"] is False
+    
+        _transact_ok(
+            lambda: contract.fund_escrow(args=[c_id]).transact(
+                value=TOTAL, fees=FEES, wait_interval=10000, wait_retries=30
+            ),
+            "fund_escrow C (0.005 GEN)",
+        )
+        assert _escrow(contract, c_id)["funded"] is True
+        assert _escrow(contract, c_id)["total"] == TOTAL
+    
+        # ---- Escrow A: happy path, 2 milestones, generous deadlines.
+        receipt = contract.create_escrow(args=[payee.address]).transact(
+            fees=FEES, wait_interval=10000, wait_retries=30
+        )
+        assert tx_execution_succeeded(receipt)
+        a_id = 1
+        print(f"create_escrow A (id {a_id}) tx: {_tx_hash(receipt)}")
+        a_m1_deadline = now0 + 3600
+        a_m2_deadline = now0 + 7200
+        _transact_ok(
+            lambda: contract.add_milestone(
+                args=[
+                    a_id,
+                    "Publish the MilestoneEscrow v1.0.0 contract source and README in the public repository",
+                    M1_AMOUNT,
+                    a_m1_deadline,
+                ]
+            ).transact(fees=FEES, wait_interval=10000, wait_retries=30),
+            "add_milestone A/0",
+        )
+        _transact_ok(
+            lambda: contract.add_milestone(
+                args=[
+                    a_id,
+                    "Publish the offline verification-gate test suite in the public repository",
+                    M2_AMOUNT,
+                    a_m2_deadline,
+                ]
+            ).transact(fees=FEES, wait_interval=10000, wait_retries=30),
+            "add_milestone A/1",
+        )
+        _transact_ok(
+            lambda: contract.fund_escrow(args=[a_id]).transact(
+                value=TOTAL, fees=FEES, wait_interval=10000, wait_retries=30
+            ),
+            "fund_escrow A (0.005 GEN)",
+        )
+    
+        # (c-pre) Refund before the deadline must revert. Escrow A's first
+        # deadline is an hour out, so it is certainly still in the future
+        # here; escrow C's short deadline already passed during setup, so C
+        # cannot carry this check.
+        print("Refund A before its deadline (must fail)...")
+        assert _attempt(
+            lambda: contract.claim_refund(args=[a_id, 0]).transact(
+                fees=FEES, wait_interval=10000, wait_retries=30
+            )
+        ), "refund before the deadline must fail"
+    
+        # (a-pre) Submitting milestone 2 before milestone 1 is MET reverts.
+        print("Submitting A/1 before A/0 is MET (must fail)...")
+        assert _attempt(
+            lambda: payee_contract.submit_milestone(
+                args=[a_id, 1, f"{TESTS_RAW},{REPO_URL}", "Test suite published"]
+            ).transact(fees=FEES, wait_interval=10000, wait_retries=30)
+        ), "out-of-order submission must fail"
+        assert _milestone(contract, a_id, 1)["status"] == "PENDING"
+    
+        # (a) Milestone 1: real evidence, the public repo itself. Both sources
+        # are the deliverable itself as raw text: the contract source file
+        # proves the source is published, the README proves the README is
+        # published. (An earlier run used the README plus the repo HTML page
+        # and settled NOT_MET at 620: the page renders as navigation chrome
+        # in the first 3000 characters, so the validators could not see the
+        # contract source. The evidence, not the threshold, was weak.)
+        _transact_ok(
+            lambda: payee_contract.submit_milestone(
+                args=[
+                    a_id,
+                    0,
+                    f"{CONTRACT_RAW},{README_RAW}",
+                    "Contract source contracts/milestone_escrow.py and README.md "
+                    "published in the public repository "
+                    "github.com/koplokoplokoplo/genlayer-milestone-escrow.",
+                ]
+            ).transact(fees=FEES, wait_interval=10000, wait_retries=30),
+            "submit_milestone A/0",
+        )
+        assert _milestone(contract, a_id, 0)["status"] == "SUBMITTED"
+        receipt = contract.verify_milestone(args=[a_id, 0]).transact(
+            fees=FEES, wait_interval=10000, wait_retries=90
+        )
+        assert tx_execution_succeeded(receipt), f"verify A/0 failed: {receipt}"
+        print(f"verify_milestone A/0 tx: {_tx_hash(receipt)}")
+        m0 = _wait_until_milestone_settled(contract, a_id, 0)
+        print(f"\nMilestone A/0 settled: {json.dumps(m0, indent=2)}")
+        assert m0["status"] == "MET", f"A/0 must settle MET, got {m0}"
+        assert m0["confidence_milli"] >= 700, f"A/0 confidence must clear 700, got {m0}"
+        assert m0["successful_sources"] >= 2, f"A/0 needs 2 sources, got {m0}"
+        assert contract.is_milestone_met(args=[a_id, 0]).call() is True
+    
+        # Release is pull-payment: the ledger holds the milestone amount.
+        assert contract.claimable_of(args=[payee.address]).call() == M1_AMOUNT
+        assert _escrow(contract, a_id)["released_total"] == M1_AMOUNT
+        receipt = payee_contract.redeem(args=[]).transact(
+            fees=FEES, wait_interval=10000, wait_retries=30
+        )
+        assert tx_execution_succeeded(receipt), f"redeem A/0 failed: {receipt}"
+        print(f"redeem A/0 (0.002 GEN) tx: {_tx_hash(receipt)}")
+        assert contract.claimable_of(args=[payee.address]).call() == 0
+    
+        # (d) Double-release: a second redeem finds nothing to pay.
+        print("Second redeem of A/0 (must fail)...")
+        assert _attempt(
+            lambda: payee_contract.redeem(args=[]).transact(
+                fees=FEES, wait_interval=10000, wait_retries=30
+            )
+        ), "second redeem must fail"
+        # A second verify of a settled milestone also reverts.
+        print("Second verify of A/0 (must fail)...")
+        assert _attempt(
+            lambda: contract.verify_milestone(args=[a_id, 0]).transact(
+                fees=FEES, wait_interval=10000, wait_retries=30
+            )
+        ), "re-verify of a settled milestone must fail"
+        assert _milestone(contract, a_id, 0)["status"] == "MET"
+    
+        # (a, continued) Milestone 2: now submittable, same pattern. The raw
+        # test file is the deliverable itself; the README is the second
+        # corroborating source.
+        _transact_ok(
+            lambda: payee_contract.submit_milestone(
+                args=[
+                    a_id,
+                    1,
+                    f"{TESTS_RAW},{README_RAW}",
+                    "Offline verification-gate test suite "
+                    "tests/test_verification_gate.py published in the public "
+                    "repository, 32 tests passing.",
+                ]
+            ).transact(fees=FEES, wait_interval=10000, wait_retries=30),
+            "submit_milestone A/1",
+        )
+        receipt = contract.verify_milestone(args=[a_id, 1]).transact(
+            fees=FEES, wait_interval=10000, wait_retries=90
+        )
+        assert tx_execution_succeeded(receipt), f"verify A/1 failed: {receipt}"
+        print(f"verify_milestone A/1 tx: {_tx_hash(receipt)}")
+        m1 = _wait_until_milestone_settled(contract, a_id, 1)
+        print(f"\nMilestone A/1 settled: {json.dumps(m1, indent=2)}")
+        assert m1["status"] == "MET", f"A/1 must settle MET, got {m1}"
+        assert m1["confidence_milli"] >= 700, f"A/1 confidence must clear 700, got {m1}"
+        assert m1["successful_sources"] >= 2, f"A/1 needs 2 sources, got {m1}"
+        assert contract.claimable_of(args=[payee.address]).call() == M2_AMOUNT
+        receipt = payee_contract.redeem(args=[]).transact(
+            fees=FEES, wait_interval=10000, wait_retries=30
+        )
+        assert tx_execution_succeeded(receipt), f"redeem A/1 failed: {receipt}"
+        print(f"redeem A/1 (0.003 GEN) tx: {_tx_hash(receipt)}")
+        assert contract.claimable_of(args=[payee.address]).call() == 0
+        final_a = _escrow(contract, a_id)
+        assert final_a["released_total"] == TOTAL
+        assert final_a["pending_total"] == 0
+        assert final_a["next_pending"] == -1
+        print(f"Escrow A fully released: {json.dumps(final_a, indent=2)}")
+    
+        # ---- Escrow B: refusal path. The claimed audit does not exist.
+        receipt = contract.create_escrow(args=[payee.address]).transact(
+            fees=FEES, wait_interval=10000, wait_retries=30
+        )
+        assert tx_execution_succeeded(receipt)
+        b_id = 2
+        print(f"create_escrow B (id {b_id}) tx: {_tx_hash(receipt)}")
+        _transact_ok(
+            lambda: contract.add_milestone(
+                args=[
+                    b_id,
+                    "Publish a third-party security audit report for MilestoneEscrow by CertiK",
+                    M1_AMOUNT,
+                    now0 + 3600,
+                ]
+            ).transact(fees=FEES, wait_interval=10000, wait_retries=30),
+            "add_milestone B/0",
+        )
+        _transact_ok(
+            lambda: contract.add_milestone(
+                args=[
+                    b_id,
+                    "Publish the audit remediation log for MilestoneEscrow",
+                    M2_AMOUNT,
+                    now0 + 7200,
+                ]
+            ).transact(fees=FEES, wait_interval=10000, wait_retries=30),
+            "add_milestone B/1",
+        )
+        _transact_ok(
+            lambda: contract.fund_escrow(args=[b_id]).transact(
+                value=TOTAL, fees=FEES, wait_interval=10000, wait_retries=30
+            ),
+            "fund_escrow B (0.005 GEN)",
+        )
+        _transact_ok(
+            lambda: payee_contract.submit_milestone(
+                args=[
+                    b_id,
+                    0,
+                    f"{WIKI_SMART_CONTRACT},{README_RAW}",
+                    "The CertiK audit report for MilestoneEscrow v1.0.0 is "
+                    "published and linked from the repository README.",
+                ]
+            ).transact(fees=FEES, wait_interval=10000, wait_retries=30),
+            "submit_milestone B/0",
+        )
+        receipt = contract.verify_milestone(args=[b_id, 0]).transact(
+            fees=FEES, wait_interval=10000, wait_retries=90
+        )
+        assert tx_execution_succeeded(receipt), f"verify B/0 failed: {receipt}"
+        print(f"verify_milestone B/0 tx: {_tx_hash(receipt)}")
+        mb0 = _wait_until_milestone_settled(contract, b_id, 0)
+        print(f"\nMilestone B/0 settled (refusal): {json.dumps(mb0, indent=2)}")
+        assert mb0["status"] == "NOT_MET", f"B/0 must settle NOT_MET, got {mb0}"
+        assert mb0["confidence_milli"] < 700, f"B/0 confidence must be below 700, got {mb0}"
+        # Funds stay locked: nothing released, nothing claimable.
+        assert _escrow(contract, b_id)["released_total"] == 0
+        assert contract.claimable_of(args=[payee.address]).call() == 0
+        assert contract.is_milestone_met(args=[b_id, 0]).call() is False
+        # The payee may resubmit with better evidence until the deadline.
+        _transact_ok(
+            lambda: payee_contract.submit_milestone(
+                args=[
+                    b_id,
+                    0,
+                    f"{WIKI_SMART_CONTRACT},{README_RAW}",
+                    "The CertiK audit report for MilestoneEscrow v1.0.0 is "
+                    "published and linked from the repository README.",
+                ]
+            ).transact(fees=FEES, wait_interval=10000, wait_retries=30),
+            "resubmit_milestone B/0",
+        )
+        assert _milestone(contract, b_id, 0)["status"] == "SUBMITTED"
+        print("B/0 resubmitted after NOT_MET; funds still locked")
+    
+        # ---- (c) Deadline refund: escrow C's milestones are now past deadline.
+        _wait_until(c_m1_deadline, margin=10)
+        print(f"Escrow C milestone 0 deadline {c_m1_deadline} passed; claiming refund...")
+        receipt = contract.claim_refund(args=[c_id, 0]).transact(
+            fees=FEES, wait_interval=10000, wait_retries=30
+        )
+        assert tx_execution_succeeded(receipt), f"claim_refund C failed: {receipt}"
+        print(f"claim_refund C tx: {_tx_hash(receipt)}")
+        final_c = _escrow(contract, c_id)
+        print(f"Escrow C after refund: {json.dumps(final_c, indent=2)}")
+        assert final_c["refunded_total"] == TOTAL
+        assert final_c["pending_total"] == 0
+        assert _milestone(contract, c_id, 0)["status"] == "REFUNDED"
+        assert _milestone(contract, c_id, 1)["status"] == "REFUNDED"
+        assert contract.claimable_of(args=[payer.address]).call() == TOTAL
+>       receipt = contract.redeem(args=[]).transact(
+            fees=FEES, wait_interval=10000, wait_retries=30
+        )
+
+tests/integration/test_milestone_escrow.py:431: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/gltest/contracts/contract_functions.py:48: in transact
+    return self.transact_method(
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/gltest/contracts/contract.py:137: in transact_method
+    receipt = wait_for_transaction_receipt(
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/gltest/contracts/wait.py:59: in wait_for_transaction_receipt
+    return call(**kwargs)
+           ^^^^^^^^^^^^^^
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/genlayer_py/client/genlayer_client.py:366: in wait_for_transaction_receipt
+    return wait_for_transaction_receipt(
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/genlayer_py/transactions/actions.py:229: in wait_for_transaction_receipt
+    return wait_for_decision(
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/genlayer_py/transactions/actions.py:189: in wait_for_decision
+    return _wait_for_transaction(
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/genlayer_py/transactions/actions.py:142: in _wait_for_transaction
+    transaction = self.get_transaction(transaction_hash=transaction_hash)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/genlayer_py/client/genlayer_client.py:418: in get_transaction
+    return get_transaction(self=self, transaction_hash=transaction_hash)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/genlayer_py/transactions/actions.py:688: in get_transaction
+    transaction = self.provider.make_request(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <genlayer_py.provider.provider.GenLayerProvider object at 0x7e9d4d35d970>
+method = 'eth_getTransactionByHash'
+params = ['0xa3efcff4c5e0a09f1ab9a5f98238b2105e4448d1d9381e2a9c01da6667acb3c0']
+
+    def make_request(
+        self,
+        method: Union[RPCEndpoint, str],
+        params: List[Any],
+    ) -> RPCResponse:
+        payload = {
+            "jsonrpc": "2.0",
+            "id": int(time.time() * 1000),
+            "method": method,
+            "params": params,
+        }
+        try:
+            response = requests.post(
+                self.url,
+                json=payload,
+                headers={
+                    "Content-Type": "application/json",
+                    "User-Agent": "genlayer-py",
+                },
+            )
+        except requests.exceptions.RequestException as err:
+            raise GenLayerError(f"Request to {self.url} failed: {str(err)}") from err
+        try:
+            resp = response.json()
+        except ValueError as err:
+            response_preview = response.text[:500] if len(response.text) <= 500 else f"{response.text[:500]}..."
+>           raise GenLayerError(
+                f"{method} returned invalid JSON: {err}. Response content: {response_preview}"
+            ) from err
+E           genlayer_py.exceptions.GenLayerError: eth_getTransactionByHash returned invalid JSON: Expecting value: line 1 column 1 (char 0). Response content: <!DOCTYPE html>
+E           <!--[if lt IE 7]> <html class="no-js ie6 oldie" lang="en-US"> <![endif]-->
+E           <!--[if IE 7]>    <html class="no-js ie7 oldie" lang="en-US"> <![endif]-->
+E           <!--[if IE 8]>    <html class="no-js ie8 oldie" lang="en-US"> <![endif]-->
+E           <!--[if gt IE 8]><!--> <html class="no-js" lang="en-US"> <!--<![endif]-->
+E           <head>
+E           
+E           <title>genlayer.com | 502: Bad gateway</title>
+E           <meta charset="UTF-8" />
+E           <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+E           <meta http-equiv="X-UA-Compatible" ...
+
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/genlayer_py/provider/provider.py:45: GenLayerError
+=============================== warnings summary ===============================
+tests/integration/test_milestone_escrow.py:118
+  /home/hatch/workspace/genlayer-milestone-escrow/tests/integration/test_milestone_escrow.py:118: PytestUnknownMarkWarning: Unknown pytest.mark.integration - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.integration
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/integration/test_milestone_escrow.py::test_milestone_escrow_on_studionet
+================== 1 failed, 1 warning in 1302.08s (0:21:42) ===================

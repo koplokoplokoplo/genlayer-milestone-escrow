@@ -148,8 +148,12 @@ def test_milestone_escrow_on_studionet():
     assert tx_execution_succeeded(escrow_c)
     c_id = 0
     print(f"create_escrow C (id {c_id}) tx: {_tx_hash(escrow_c)}")
-    c_m1_deadline = now0 + 150
-    c_m2_deadline = now0 + 300
+    # Short deadlines, but generous enough for slow Studionet rounds: each
+    # tx can take minutes tonight (run 6 failed because now0+150 had already
+    # passed by the time add_milestone executed). A/B take ~15-18 min, so
+    # 600s/900s still expire before the refund step at the end.
+    c_m1_deadline = now0 + 600
+    c_m2_deadline = now0 + 900
     _transact_ok(
         lambda: contract.add_milestone(
             args=[c_id, "Deliver the draft report", M1_AMOUNT, c_m1_deadline]
@@ -261,7 +265,7 @@ def test_milestone_escrow_on_studionet():
     )
     assert _milestone(contract, a_id, 0)["status"] == "SUBMITTED"
     receipt = contract.verify_milestone(args=[a_id, 0]).transact(
-        fees=FEES, wait_interval=10000, wait_retries=90
+        fees=FEES, wait_interval=10000, wait_retries=150
     )
     assert tx_execution_succeeded(receipt), f"verify A/0 failed: {receipt}"
     print(f"verify_milestone A/0 tx: {_tx_hash(receipt)}")
@@ -315,7 +319,7 @@ def test_milestone_escrow_on_studionet():
         "submit_milestone A/1",
     )
     receipt = contract.verify_milestone(args=[a_id, 1]).transact(
-        fees=FEES, wait_interval=10000, wait_retries=90
+        fees=FEES, wait_interval=10000, wait_retries=150
     )
     assert tx_execution_succeeded(receipt), f"verify A/1 failed: {receipt}"
     print(f"verify_milestone A/1 tx: {_tx_hash(receipt)}")
@@ -385,7 +389,7 @@ def test_milestone_escrow_on_studionet():
         "submit_milestone B/0",
     )
     receipt = contract.verify_milestone(args=[b_id, 0]).transact(
-        fees=FEES, wait_interval=10000, wait_retries=90
+        fees=FEES, wait_interval=10000, wait_retries=150
     )
     assert tx_execution_succeeded(receipt), f"verify B/0 failed: {receipt}"
     print(f"verify_milestone B/0 tx: {_tx_hash(receipt)}")
