@@ -1,5 +1,5 @@
 """Offline mirror tests for the deterministic gates and registry rules in
-contracts/milestone_escrow.py.
+contracts/milestone_escrow.py (v1.0.2).
 
 These do NOT run the contract on GenLayer - they mirror the deterministic
 logic in plain Python so the money-safety rules can be checked without a
@@ -22,6 +22,13 @@ validation rule that guards the money:
     statement
   * refunds: payer only, only after the deadline, refunds the named
     milestone plus every later unreleased one
+  * v1.0.2: per-escrow milestone storage via a (escrow_id, index) keyed
+    map with an ownership assert on every access; the v1.0.1 aliasing
+    bug is reproduced by the old scheme and absent in the new one
+  * v1.0.2: strict evidence-URL validation, content-similarity dedup
+    (word-set Jaccard >= 0.6), resubmit field reset, is_contested False
+    for non-MET, pending_total 0 when unfunded, zero-address payee
+    rejection, clear-then-emit redeem
 
 Run: python3 tests/test_verification_gate.py
 """
@@ -69,7 +76,8 @@ def is_contested(status, conf_milli, threshold=DEFAULT_THRESHOLD):
     """Mirror of is_contested(): only a RELEASED milestone can be
     contested, and only when its confidence was within 100 points
     above the release line. A refused (NOT_MET) milestone is not a
-    contested release."""
+    contested release, so this returns False instead of reverting.
+    (v1.0.2 matches this mirror; v1.0.1 reverted for non-MET.)"""
     if status != MET:
         return False
     return conf_milli < threshold + 100
@@ -86,8 +94,7 @@ def is_milestone_met(status):
 
 
 def dedup_urls(urls):
-    """Mirror of the trimmed-URL dedup in submit_milestone(): trim each
-    URL, drop empties, keep first-seen order, drop exact duplicates."""
+    """Trimmed-URL dedup (pre-normalization helper, kept for reference)."""
     out = []
     for u in (urls or "").split(","):
         t = u.strip()
@@ -179,21 +186,163 @@ def dedup_normalized_urls(urls):
     return out
 
 
+# ------------------------------------------------------- URL validation ---
+
+MAX_URL_CHARS = 512
+MAX_EVIDENCE_INPUT_CHARS = 4200
+ALLOWED_PORTS = ("80", "443", "8080", "8443")
+RESERVED_HOST_SUFFIXES = (
+    ".localhost",
+    ".local",
+    ".internal",
+    ".invalid",
+    ".test",
+    ".example",
+    ".onion",
+)
+
+
+def _all_digits(s):
+    if not s:
+        return False
+    for ch in s:
+        if ch < "0" or ch > "9":
+            return False
+    return True
+
+
+def _is_ipv4_literal(host):
+    parts = host.split(".")
+    if len(parts) != 4:
+        return False
+    for p in parts:
+        if not _all_digits(p) or len(p) > 3:
+            return False
+        if int(p) > 255:
+            return False
+    return True
+
+
+def validate_url(u):
+    """Mirror of validate_url() in the contract, applied to the
+    NORMALIZED url."""
+    t = u or ""
+    if not t or len(t) > MAX_URL_CHARS:
+        return False
+    for ch in t:
+        if ch <= " " or ch == "\x7f":
+            return False
+    s = t.find("://")
+    if s == -1:
+        return False
+    scheme = t[:s]
+    if scheme not in ("http", "https"):
+        return False
+    rest = t[s + 3 :]
+    slash = rest.find("/")
+    authority = rest if slash == -1 else rest[:slash]
+    if not authority or "@" in authority:
+        return False
+    if authority.startswith("["):
+        return False
+    if ":" in authority:
+        host, port = authority.rsplit(":", 1)
+        if not _all_digits(port) or port not in ALLOWED_PORTS:
+            return False
+    else:
+        host = authority
+    if not host or "." not in host:
+        return False
+    if (
+        host.startswith(".")
+        or host.endswith(".")
+        or host.startswith("-")
+        or host.endswith("-")
+        or ".." in host
+    ):
+        return False
+    for ch in host:
+        ok = ("a" <= ch <= "z") or ("0" <= ch <= "9") or ch == "." or ch == "-"
+        if not ok:
+            return False
+    if host == "localhost":
+        return False
+    for suffix in RESERVED_HOST_SUFFIXES:
+        if host.endswith(suffix):
+            return False
+    if _is_ipv4_literal(host):
+        return False
+    return True
+
+
+# --------------------------------------------------- content similarity ---
+
+SIMILARITY_THRESHOLD_MILLI = 600
+MIN_SIMILARITY_CHARS = 200
+
+
+def _content_words(c):
+    words = set()
+    cur = ""
+    for ch in c.lower():
+        if ("a" <= ch <= "z") or ("0" <= ch <= "9"):
+            cur += ch
+        else:
+            if cur:
+                words.add(cur)
+                cur = ""
+    if cur:
+        words.add(cur)
+    return words
+
+
+def _contents_similar(a, b):
+    """Mirror of _contents_similar() in the contract: word-set Jaccard
+    similarity at or above 0.6, integer math, substantial contents only."""
+    if len(a) < MIN_SIMILARITY_CHARS or len(b) < MIN_SIMILARITY_CHARS:
+        return False
+    wa = _content_words(a)
+    wb = _content_words(b)
+    if not wa or not wb:
+        return False
+    inter = len(wa & wb)
+    union = len(wa | wb)
+    if union == 0:
+        return False
+    return inter * 1000 >= union * SIMILARITY_THRESHOLD_MILLI
+
+
 def distinct_successful_contents(contents):
     """Mirror of the verify-time content dedup in judge(): successful
-    fetches count once per distinct nonempty content."""
-    seen = set()
+    fetches count once per distinct nonempty content, where distinct
+    means neither identical text nor at least 0.6 word-set similar."""
+    seen = []
     for c in contents:
         if c and c.strip():
-            seen.add(c.strip())
+            key = c.strip()
+            duplicate = False
+            for prev in seen:
+                if key == prev or _contents_similar(key, prev):
+                    duplicate = True
+                    break
+            if not duplicate:
+                seen.append(key)
     return len(seen)
 
 
 def evidence_ok(urls, text):
-    """Mirror of submit_milestone() evidence validation."""
-    url_list = dedup_urls(urls)
+    """Mirror of submit_milestone() evidence validation in v1.0.2:
+    normalized dedup, strict per-URL validation, input length cap."""
+    raw = urls or ""
+    if len(raw) > MAX_EVIDENCE_INPUT_CHARS:
+        return False
+    url_list = dedup_normalized_urls(raw)
+    if not (2 <= len(url_list) <= 8):
+        return False
+    if not all(validate_url(u) for u in url_list):
+        return False
     t = (text or "").strip()
-    return 2 <= len(url_list) <= 8 and len(t) > 0 and len(t) <= 2000
+    return len(t) > 0 and len(t) <= 2000
 
 
 def milestone_ok(description, amount, deadline, now, prev_deadline=None):
@@ -246,6 +395,240 @@ def money_invariant(total, released, refunded):
     """locked == released + refunded + pending, with pending >= 0."""
     pending = total - released - refunded
     return pending >= 0
+
+
+# ------------------------------------------- contract state-machine model ---
+#
+# A faithful Python model of the v1.0.2 deterministic state machine:
+# per-escrow milestone storage through a (escrow_id, index) keyed map
+# plus an ownership assert on every access. verify/settle takes the
+# consensus (verdict, confidence, successful_sources) as an input, the
+# same way the contract takes the agreed result: what is modelled here
+# is everything the contract does deterministically around consensus.
+# The old v1.0.1 scheme (milestone_start recorded at creation) is
+# modelled alongside it so the aliasing bug is reproduced, not asserted.
+
+
+class ModelError(Exception):
+    pass
+
+
+def _mkey(escrow_id, index):
+    return int(escrow_id) * MAX_MILESTONES + int(index)
+
+
+class EscrowModel:
+    def __init__(self):
+        self.escrows = []  # dicts: payer, payee, total, funded, released, refunded
+        self.milestones = []  # dicts, global append-only array
+        self.milestone_index = {}  # (escrow_id, index) key -> position
+        self.claimable = {}
+
+    def create_escrow(self, payer, payee):
+        if not payee or payee == "0x0000000000000000000000000000000000000000":
+            raise ModelError("payee must not be the zero address")
+        if payee == payer:
+            raise ModelError("payee must differ from payer")
+        self.escrows.append(
+            {
+                "payer": payer,
+                "payee": payee,
+                "total": 0,
+                "funded": False,
+                "released": 0,
+                "refunded": 0,
+                "count": 0,
+            }
+        )
+        return len(self.escrows) - 1
+
+    def _pos(self, escrow_id, index):
+        pos = self.milestone_index.get(_mkey(escrow_id, index))
+        if pos is None or pos >= len(self.milestones):
+            raise ModelError("milestone not found")
+        m = self.milestones[pos]
+        if m["escrow_id"] != escrow_id:
+            raise ModelError("milestone belongs to another escrow")
+        return pos
+
+    def _get(self, escrow_id, index):
+        return self.milestones[self._pos(escrow_id, index)]
+
+    def add_milestone(self, caller, escrow_id, description, amount, deadline, now):
+        e = self.escrows[escrow_id]
+        if caller != e["payer"]:
+            raise ModelError("only the payer")
+        if e["funded"]:
+            raise ModelError("escrow already funded")
+        if e["count"] >= MAX_MILESTONES:
+            raise ModelError("at most 5 milestones per escrow")
+        if not description or len(description) > 500:
+            raise ModelError("bad description")
+        if amount <= 0:
+            raise ModelError("milestone amount must be positive")
+        if deadline <= now:
+            raise ModelError("milestone deadline must be in the future")
+        if e["count"] > 0:
+            prev = self._get(escrow_id, e["count"] - 1)
+            if deadline <= prev["deadline"]:
+                raise ModelError("milestone deadlines must be strictly increasing")
+        pos = len(self.milestones)
+        self.milestones.append(
+            {
+                "escrow_id": escrow_id,
+                "description": description,
+                "amount": amount,
+                "deadline": deadline,
+                "evidence_urls": "",
+                "evidence_text": "",
+                "status": PENDING,
+                "confidence_milli": 0,
+                "successful_sources": 0,
+            }
+        )
+        self.milestone_index[_mkey(escrow_id, e["count"])] = pos
+        e["count"] += 1
+        e["total"] += amount
+        return e["count"]
+
+    def fund_escrow(self, caller, escrow_id, value, now):
+        e = self.escrows[escrow_id]
+        if caller != e["payer"]:
+            raise ModelError("only the payer")
+        if e["funded"]:
+            raise ModelError("escrow already funded")
+        if e["count"] < MIN_MILESTONES:
+            raise ModelError("need at least 2 milestones before funding")
+        if self._get(escrow_id, 0)["deadline"] <= now:
+            raise ModelError("first milestone deadline has passed")
+        if value <= 0 or value != e["total"]:
+            raise ModelError("funding must equal the sum of milestone amounts")
+        e["funded"] = True
+        return e["total"]
+
+    def submit_milestone(self, caller, escrow_id, index, urls, text, now):
+        e = self.escrows[escrow_id]
+        if not e["funded"]:
+            raise ModelError("escrow not funded yet")
+        if caller != e["payee"]:
+            raise ModelError("only the payee")
+        if not (0 <= index < e["count"]):
+            raise ModelError("no such milestone")
+        for i in range(index):
+            if self._get(escrow_id, i)["status"] != MET:
+                raise ModelError("earlier milestone not released yet")
+        m = self._get(escrow_id, index)
+        if m["status"] not in (PENDING, NOT_MET):
+            raise ModelError("milestone already submitted, released, or refunded")
+        if m["deadline"] <= now:
+            raise ModelError("milestone deadline has passed")
+        if not evidence_ok(urls, text):
+            raise ModelError("evidence failed validation")
+        m["evidence_urls"] = ",".join(dedup_normalized_urls(urls))
+        m["evidence_text"] = text.strip()
+        m["status"] = SUBMITTED
+        # v1.0.2: resubmit resets the stale verdict fields.
+        m["confidence_milli"] = 0
+        m["successful_sources"] = 0
+        return index
+
+    def settle_milestone(self, escrow_id, index, verdict, conf_milli, successful_sources, now):
+        """Apply an agreed consensus result, mirroring the contract's
+        deterministic gate and release. Raises like the contract's
+        post-consensus re-check when the settlement is inconsistent."""
+        e = self.escrows[escrow_id]
+        m = self._get(escrow_id, index)
+        if m["status"] != SUBMITTED:
+            raise ModelError("milestone not submitted")
+        if m["deadline"] <= now:
+            raise ModelError("milestone deadline has passed")
+        final = verify_gate(verdict, conf_milli, successful_sources=successful_sources)
+        m["status"] = final
+        m["confidence_milli"] = conf_milli
+        m["successful_sources"] = successful_sources
+        if final == MET:
+            self.claimable[e["payee"]] = (
+                self.claimable.get(e["payee"], 0) + m["amount"]
+            )
+            e["released"] += m["amount"]
+        return final
+
+    def claim_refund(self, caller, escrow_id, index, now):
+        e = self.escrows[escrow_id]
+        if caller != e["payer"]:
+            raise ModelError("only the payer")
+        if not e["funded"]:
+            raise ModelError("escrow not funded yet")
+        if not (0 <= index < e["count"]):
+            raise ModelError("no such milestone")
+        first = self._get(escrow_id, index)
+        if first["status"] not in (PENDING, SUBMITTED, NOT_MET):
+            raise ModelError("milestone already released or refunded")
+        if first["deadline"] > now:
+            raise ModelError("milestone deadline not passed yet")
+        total = 0
+        for i in range(index, e["count"]):
+            m = self._get(escrow_id, i)
+            if m["status"] in (PENDING, SUBMITTED, NOT_MET):
+                total += m["amount"]
+                m["status"] = REFUNDED
+        if total <= 0:
+            raise ModelError("nothing to refund")
+        self.claimable[e["payer"]] = self.claimable.get(e["payer"], 0) + total
+        e["refunded"] += total
+        return total
+
+    def redeem(self, who):
+        # v1.0.2 clear-then-emit: the ledger is zeroed before payout.
+        owed = self.claimable.get(who, 0)
+        if owed <= 0:
+            raise ModelError("nothing to redeem")
+        self.claimable[who] = 0
+        return owed
+
+    def pending_total(self, escrow_id):
+        e = self.escrows[escrow_id]
+        if not e["funded"]:
+            return 0
+        return e["total"] - e["released"] - e["refunded"]
+
+
+class OldSchemeModel:
+    """The v1.0.1 storage scheme: milestone_start recorded at creation
+    time, milestones appended later into one global array. Reproduces
+    the aliasing bug so the regression tests prove the new scheme
+    fixes a real failure, not a hypothetical one."""
+
+    def __init__(self):
+        self.escrows = []
+        self.milestones = []
+
+    def create_escrow(self, payer, payee):
+        self.escrows.append(
+            {
+                "payer": payer,
+                "payee": payee,
+                "total": 0,
+                "funded": False,
+                "released": 0,
+                "refunded": 0,
+                "milestone_start": len(self.milestones),
+                "count": 0,
+            }
+        )
+        return len(self.escrows) - 1
+
+    def add_milestone(self, escrow_id, amount):
+        e = self.escrows[escrow_id]
+        self.milestones.append(
+            {"escrow_id": escrow_id, "amount": amount, "status": PENDING}
+        )
+        e["count"] += 1
+        e["total"] += amount
+
+    def visible_milestones(self, escrow_id):
+        e = self.escrows[escrow_id]
+        return self.milestones[e["milestone_start"] : e["milestone_start"] + e["count"]]
 
 
 # ---------------------------------------------------------------- gate ---
@@ -319,6 +702,7 @@ def test_contested_band_near_the_release_line():
 def test_contested_only_for_released_milestones():
     # A refused milestone is not a contested release, whatever its
     # confidence was: is_contested() must not mislabel a NOT_MET.
+    # v1.0.2 returns False here (v1.0.1 reverted instead).
     assert is_contested(NOT_MET, 250) is False
     assert is_contested(NOT_MET, 750) is False
     assert is_contested(PENDING, 950) is False
@@ -405,29 +789,29 @@ def test_funding_must_equal_locked_total_exactly():
 
 
 def test_evidence_needs_two_to_eight_distinct_urls():
-    assert evidence_ok("https://a.example,https://b.example", "done") is True
-    assert evidence_ok("https://a.example", "done") is False
-    assert evidence_ok(",".join(f"https://x{i}.example" for i in range(9)), "done") is False
-    assert evidence_ok(",".join(f"https://x{i}.example" for i in range(8)), "done") is True
+    assert evidence_ok("https://a.example.com,https://b.example.com", "done") is True
+    assert evidence_ok("https://a.example.com", "done") is False
+    assert evidence_ok(",".join(f"https://x{i}.example.com" for i in range(9)), "done") is False
+    assert evidence_ok(",".join(f"https://x{i}.example.com" for i in range(8)), "done") is True
 
 
 def test_evidence_rejects_same_url_twice():
-    assert evidence_ok("https://a.example,https://a.example", "done") is False
-    assert evidence_ok("https://a.example,  https://a.example  ", "done") is False
-    assert dedup_urls("https://a.example,https://a.example") == ["https://a.example"]
+    assert evidence_ok("https://a.example.com,https://a.example.com", "done") is False
+    assert evidence_ok("https://a.example.com,  https://a.example.com  ", "done") is False
+    assert dedup_urls("https://a.example.com,https://a.example.com") == ["https://a.example.com"]
 
 
 def test_evidence_rejects_empty_completion_statement():
-    assert evidence_ok("https://a.example,https://b.example", "") is False
-    assert evidence_ok("https://a.example,https://b.example", "   ") is False
-    assert evidence_ok("https://a.example,https://b.example", "x" * 2001) is False
-    assert evidence_ok("https://a.example,https://b.example", "x" * 2000) is True
+    assert evidence_ok("https://a.example.com,https://b.example.com", "") is False
+    assert evidence_ok("https://a.example.com,https://b.example.com", "   ") is False
+    assert evidence_ok("https://a.example.com,https://b.example.com", "x" * 2001) is False
+    assert evidence_ok("https://a.example.com,https://b.example.com", "x" * 2000) is True
 
 
 def test_evidence_three_urls_with_one_duplicate_counts_as_two():
-    urls = "https://a.example,https://b.example,https://a.example"
+    urls = "https://a.example.com,https://b.example.com,https://a.example.com"
     assert evidence_ok(urls, "done") is True
-    assert dedup_urls(urls) == ["https://a.example", "https://b.example"]
+    assert dedup_urls(urls) == ["https://a.example.com", "https://b.example.com"]
 
 
 def test_normalize_url_trailing_slash_and_case():
@@ -613,6 +997,331 @@ def test_money_invariant_holds_through_release_and_refund():
     assert money_invariant(total, 10001, 0) is False
     # The invariant: locked == released + refunded + pending.
     assert 2000 + 8000 + (total - 2000 - 8000) == total
+
+
+# ------------------------------------------- v1.0.2 URL validation ---
+
+
+def test_validate_url_accepts_plain_public_urls():
+    assert validate_url("https://example.com/page") is True
+    assert validate_url("https://raw.githubusercontent.com/org/repo/main/README.md") is True
+    assert validate_url("http://example.com/page") is True
+    assert validate_url("https://example.com:8080/page") is True
+    assert validate_url("https://example.com:8443/page") is True
+    assert validate_url("https://sub.example.com/a/b?x=1&y=2") is True
+
+
+def test_validate_url_rejects_bare_strings_and_wrong_scheme():
+    # The Dec 30 report's "foo,bar" case: no scheme, no host.
+    assert validate_url("foo") is False
+    assert validate_url("bar") is False
+    assert validate_url("example.com/page") is False
+    assert validate_url("ftp://example.com/page") is False
+    assert validate_url("") is False
+
+
+def test_validate_url_rejects_userinfo_and_credentials():
+    assert validate_url("https://user:pass@example.com/page") is False
+    assert validate_url("https://user@example.com/page") is False
+    assert validate_url("https://token123@example.com/") is False
+
+
+def test_validate_url_rejects_ip_literals_localhost_and_private():
+    assert validate_url("https://127.0.0.1/admin") is False
+    assert validate_url("https://10.0.0.5/page") is False
+    assert validate_url("https://192.168.1.1/page") is False
+    assert validate_url("https://172.16.0.9/page") is False
+    assert validate_url("https://169.254.169.254/latest/meta-data/") is False
+    assert validate_url("https://8.8.8.8/page") is False  # public IP literal: rejected too
+    assert validate_url("https://localhost/page") is False
+    assert validate_url("https://api.localhost/page") is False
+    assert validate_url("https://service.local/page") is False
+    assert validate_url("https://service.internal/page") is False
+    assert validate_url("https://[::1]/page") is False
+
+
+def test_validate_url_rejects_unusual_ports_and_bad_hosts():
+    assert validate_url("https://example.com:22/page") is False
+    assert validate_url("https://example.com:8000/page") is False
+    assert validate_url("https://example.com:abc/page") is False
+    assert validate_url("https://example/page") is False  # no dot in host
+    assert validate_url("https://exa_mple.com/page") is False
+    assert validate_url("https://example..com/page") is False
+    assert validate_url("https://.example.com/page") is False
+
+
+def test_validate_url_rejects_too_long_urls():
+    assert validate_url("https://example.com/" + "a" * 600) is False
+    assert validate_url("https://example.com/" + "a" * 490) is True  # 512 total
+
+
+def test_evidence_rejects_invalid_urls_at_submit():
+    good = "https://a.example.com,https://b.example.com"
+    assert evidence_ok(good, "done") is True
+    # Bare strings, credentials, private hosts, IP literals, bad ports.
+    assert evidence_ok("foo,bar", "done") is False
+    assert evidence_ok("https://user:pass@a.example.com,https://b.example.com", "done") is False
+    assert evidence_ok("https://127.0.0.1/x,https://b.example.com", "done") is False
+    assert evidence_ok("https://10.1.2.3/x,https://b.example.com", "done") is False
+    assert evidence_ok("https://a.example.com:2222/x,https://b.example.com", "done") is False
+    assert evidence_ok("https://a.example.com,https://b.example.com", "done") is True
+    # Over-long total input is rejected.
+    assert evidence_ok("https://a.example.com/" + "a" * 5000 + ",https://b.example.com", "done") is False
+
+
+# ----------------------------------------- v1.0.2 content similarity ---
+
+
+def _lorem_words(n, prefix):
+    # Deterministic pseudo-text with n distinct words sharing a prefix.
+    return " ".join(f"{prefix}{i} word{i} text{i} common filler" for i in range(n))
+
+
+def test_contents_similar_identical_text_merges():
+    a = _lorem_words(120, "alpha")
+    assert _contents_similar(a, a) is True
+    assert distinct_successful_contents([a, a]) == 1
+
+
+def test_contents_similar_raw_vs_blob_rendering_merges():
+    # Same page in two renderings: the blob view is the raw text plus
+    # page chrome words (nav, repo name, buttons) and markdown syntax
+    # stripped. Vocabulary overlaps heavily, so the pair merges.
+    raw = _lorem_words(150, "readme")
+    blob = raw + " " + " ".join(
+        ["github", "code", "issues", "pull", "requests", "actions", "repository",
+         "main", "branch", "readme", "file", "view", "raw", "blame", "history"]
+        * 4
+    )
+    assert _contents_similar(raw, blob) is True
+    assert distinct_successful_contents([raw, blob]) == 1
+
+
+def test_contents_similar_distinct_pages_stay_distinct():
+    a = _lorem_words(150, "readme")
+    b = _lorem_words(150, "contract")
+    # Different deliverables share only the small "common filler" words.
+    assert _contents_similar(a, b) is False
+    assert distinct_successful_contents([a, b]) == 2
+
+
+def test_contents_similar_short_contents_never_merge():
+    # Short pages can share a few words by chance; the minimum-length
+    # floor keeps them distinct.
+    assert _contents_similar("same short text", "same short text") is False
+    assert distinct_successful_contents(["same short text", "same short text"]) == 1  # exact text still merges
+
+
+def test_contents_similar_query_spelling_still_merges():
+    # The v1.0.1 ?raw=1 case: identical fetched content, exact dedup.
+    a = _lorem_words(120, "source")
+    assert distinct_successful_contents([a, a]) == 1
+
+
+# --------------------------------- v1.0.2 per-escrow storage model ---
+
+
+def test_v101_aliasing_reproduced_by_old_scheme():
+    # The exact Dec 30 interleaving, under the v1.0.1 scheme: both
+    # escrows are created before either adds milestones.
+    old = OldSchemeModel()
+    a = old.create_escrow("payer", "payee")
+    b = old.create_escrow("payer", "payee")
+    old.add_milestone(a, 1000)  # A0
+    old.add_milestone(b, 2000)  # B0
+    old.add_milestone(a, 3000)  # A1
+    old.add_milestone(b, 4000)  # B1
+    vis_a = old.visible_milestones(a)
+    vis_b = old.visible_milestones(b)
+    # Both escrows see the SAME two milestones (A0, B0); A1 and B1 are
+    # unreachable from either escrow. This is the bug.
+    assert [m["amount"] for m in vis_a] == [1000, 2000]
+    assert [m["amount"] for m in vis_b] == [1000, 2000]
+    assert old.escrows[a]["milestone_start"] == old.escrows[b]["milestone_start"] == 0
+
+
+def test_concurrent_setup_new_scheme_no_aliasing():
+    # Same interleaving under the v1.0.2 scheme: each escrow sees only
+    # its own milestones, in its own order, with its own amounts.
+    m = EscrowModel()
+    now = 1_000_000
+    a = m.create_escrow("payer", "payee")
+    b = m.create_escrow("payer", "payee")
+    m.add_milestone("payer", a, "A0", 1000, now + 3600, now)
+    m.add_milestone("payer", b, "B0", 2000, now + 3600, now)
+    m.add_milestone("payer", a, "A1", 3000, now + 7200, now)
+    m.add_milestone("payer", b, "B1", 4000, now + 7200, now)
+    assert m._get(a, 0)["amount"] == 1000
+    assert m._get(a, 1)["amount"] == 3000
+    assert m._get(b, 0)["amount"] == 2000
+    assert m._get(b, 1)["amount"] == 4000
+    assert m._get(a, 0)["escrow_id"] == a
+    assert m._get(b, 1)["escrow_id"] == b
+    assert m.escrows[a]["total"] == 4000
+    assert m.escrows[b]["total"] == 6000
+
+
+def test_concurrent_setup_fund_verify_refund_per_escrow():
+    # Full lifecycle of the Dec 30 interleaving: both funded, each
+    # settles its own milestones, each refunds its own remainder, and
+    # the money invariant holds per escrow with nothing locked.
+    m = EscrowModel()
+    now = 1_000_000
+    a = m.create_escrow("payer", "payee")
+    b = m.create_escrow("payer", "payee")
+    m.add_milestone("payer", a, "A0", 1000, now + 3600, now)
+    m.add_milestone("payer", b, "B0", 2000, now + 3600, now)
+    m.add_milestone("payer", a, "A1", 3000, now + 7200, now)
+    m.add_milestone("payer", b, "B1", 4000, now + 7200, now)
+    m.fund_escrow("payer", a, 4000, now)
+    m.fund_escrow("payer", b, 6000, now)
+    good = "https://a.example.com,https://b.example.com"
+    m.submit_milestone("payee", a, 0, good, "A0 done", now)
+    assert m.settle_milestone(a, 0, MET, 930, 2, now) == MET
+    m.submit_milestone("payee", b, 0, good, "B0 done", now)
+    assert m.settle_milestone(b, 0, MET, 950, 2, now) == MET
+    # Payee redeems the two released milestones: exactly 1000 + 2000.
+    assert m.redeem("payee") == 3000
+    # After both first deadlines pass, each payer refunds its own
+    # second milestone only: 3000 from A, 4000 from B.
+    assert m.claim_refund("payer", a, 1, now + 7201) == 3000
+    assert m.claim_refund("payer", b, 1, now + 7201) == 4000
+    assert m.redeem("payer") == 7000
+    for eid, total in ((a, 4000), (b, 6000)):
+        e = m.escrows[eid]
+        assert e["released"] + e["refunded"] == total
+        assert m.pending_total(eid) == 0
+        assert money_invariant(total, e["released"], e["refunded"]) is True
+    assert m.claimable.get("payee", 0) == 0
+    assert m.claimable.get("payer", 0) == 0
+
+
+def test_skewed_amounts_no_over_credit():
+    # The derived Dec 30 over-credit variant, which v1.0.1 would have
+    # paid 0.100 GEN out of escrow A (total 0.002 GEN) by aliasing A/1
+    # onto B0. Under the new scheme A can only ever release its own
+    # milestones: A/1 is A1 (0.001), never B0 (0.100).
+    m = EscrowModel()
+    now = 1_000_000
+    a = m.create_escrow("payer", "payee")
+    b = m.create_escrow("payer", "payee")
+    m.add_milestone("payer", a, "A0", 1000, now + 3600, now)
+    m.add_milestone("payer", b, "B0", 100000, now + 3600, now)
+    m.add_milestone("payer", a, "A1", 1000, now + 7200, now)
+    m.add_milestone("payer", b, "B1", 1000, now + 7200, now)
+    m.fund_escrow("payer", a, 2000, now)
+    m.fund_escrow("payer", b, 101000, now)
+    good = "https://a.example.com,https://b.example.com"
+    m.submit_milestone("payee", a, 0, good, "A0 done", now)
+    assert m.settle_milestone(a, 0, MET, 900, 2, now) == MET
+    m.submit_milestone("payee", a, 1, good, "A1 done", now)
+    assert m.settle_milestone(a, 1, MET, 900, 2, now) == MET
+    # Escrow A released exactly its own 0.002 GEN, never B's 0.100 GEN.
+    assert m.escrows[a]["released"] == 2000
+    assert m.pending_total(a) == 0
+    # Escrow B is untouched: its 0.101 GEN is still fully pending.
+    assert m.escrows[b]["released"] == 0
+    assert m.pending_total(b) == 101000
+    # The payee's ledger holds only A's 0.002 GEN.
+    assert m.redeem("payee") == 2000
+
+
+def test_different_users_create_escrows_mid_setup():
+    # A second payer creating an escrow while the first is still
+    # adding milestones must not disturb the first escrow's milestones
+    # or deadlines.
+    m = EscrowModel()
+    now = 1_000_000
+    a = m.create_escrow("payer1", "payee1")
+    m.add_milestone("payer1", a, "A0", 1000, now + 3600, now)
+    b = m.create_escrow("payer2", "payee2")
+    m.add_milestone("payer2", b, "B0", 5000, now + 1800, now)
+    m.add_milestone("payer2", b, "B1", 5000, now + 5400, now)
+    m.add_milestone("payer1", a, "A1", 2000, now + 7200, now)
+    assert m._get(a, 0)["deadline"] == now + 3600
+    assert m._get(a, 1)["amount"] == 2000
+    assert m._get(b, 0)["amount"] == 5000
+    assert m._get(b, 1)["deadline"] == now + 5400
+    # Each payer can only fund and refund their own escrow.
+    m.fund_escrow("payer1", a, 3000, now)
+    m.fund_escrow("payer2", b, 10000, now)
+    try:
+        m.claim_refund("payer1", b, 0, now + 10000)
+    except ModelError as e:
+        assert str(e) == "only the payer"
+    else:
+        raise AssertionError("payer1 must not refund payer2's escrow")
+
+
+def test_resubmit_resets_stale_fields():
+    # The Dec 30 stale-field finding: after a NOT_MET settle, a
+    # resubmit must reset confidence and successful_sources to 0.
+    m = EscrowModel()
+    now = 1_000_000
+    a = m.create_escrow("payer", "payee")
+    m.add_milestone("payer", a, "A0", 1000, now + 3600, now)
+    m.add_milestone("payer", a, "A1", 1000, now + 7200, now)
+    m.fund_escrow("payer", a, 2000, now)
+    good = "https://a.example.com,https://b.example.com"
+    m.submit_milestone("payee", a, 0, good, "first try", now)
+    assert m.settle_milestone(a, 0, NOT_MET, 400, 2, now) == NOT_MET
+    assert m._get(a, 0)["confidence_milli"] == 400
+    assert m._get(a, 0)["successful_sources"] == 2
+    m.submit_milestone("payee", a, 0, good, "second try", now)
+    assert m._get(a, 0)["status"] == SUBMITTED
+    assert m._get(a, 0)["confidence_milli"] == 0
+    assert m._get(a, 0)["successful_sources"] == 0
+
+
+def test_pending_total_zero_when_unfunded():
+    # The Dec 30 finding: an unfunded escrow showed pending_total equal
+    # to its total, although no GEN was locked.
+    m = EscrowModel()
+    now = 1_000_000
+    a = m.create_escrow("payer", "payee")
+    m.add_milestone("payer", a, "A0", 1000, now + 3600, now)
+    m.add_milestone("payer", a, "A1", 1000, now + 7200, now)
+    assert m.escrows[a]["total"] == 2000
+    assert m.pending_total(a) == 0
+    m.fund_escrow("payer", a, 2000, now)
+    assert m.pending_total(a) == 2000
+
+
+def test_zero_address_payee_rejected():
+    m = EscrowModel()
+    try:
+        m.create_escrow("payer", "0x0000000000000000000000000000000000000000")
+    except ModelError as e:
+        assert str(e) == "payee must not be the zero address"
+    else:
+        raise AssertionError("zero-address payee must be rejected")
+    try:
+        m.create_escrow("payer", "payer")
+    except ModelError as e:
+        assert str(e) == "payee must differ from payer"
+    else:
+        raise AssertionError("payee equal to payer must be rejected")
+
+
+def test_ownership_assert_blocks_cross_escrow_access():
+    # A corrupted index entry pointing at another escrow's milestone
+    # must be refused by the ownership assert, never served.
+    m = EscrowModel()
+    now = 1_000_000
+    a = m.create_escrow("payer", "payee")
+    b = m.create_escrow("payer", "payee")
+    m.add_milestone("payer", a, "A0", 1000, now + 3600, now)
+    m.add_milestone("payer", a, "A1", 1000, now + 7200, now)
+    m.add_milestone("payer", b, "B0", 2000, now + 3600, now)
+    m.add_milestone("payer", b, "B1", 2000, now + 7200, now)
+    # Corrupt B's index for milestone 0 to point at A's milestone 0.
+    m.milestone_index[_mkey(b, 0)] = m.milestone_index[_mkey(a, 0)]
+    try:
+        m._get(b, 0)
+    except ModelError as e:
+        assert str(e) == "milestone belongs to another escrow"
+    else:
+        raise AssertionError("cross-escrow access must be refused")
 
 
 if __name__ == "__main__":

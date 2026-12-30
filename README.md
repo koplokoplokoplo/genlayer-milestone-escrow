@@ -8,9 +8,10 @@ One deployment holds many escrows. Each escrow splits a locked payment
 across 2-5 sequential milestones with deadlines. The payee submits
 completion evidence for the next milestone; validators judge it by
 consensus; a deterministic gate releases the money only above a 700/1000
-confidence threshold with at least two independent sources. If a deadline
-passes without an approved completion, the payer can refund the
-unreleased milestones. Releases and refunds are pull payments.
+confidence threshold with at least two successful fetches of distinct
+content. If a deadline passes without an approved completion, the payer
+can claim a refund of the unreleased milestones with `claim_refund()`
+and collect it with `redeem()`. Releases and refunds are pull payments.
 
 ## What it does
 
@@ -30,8 +31,14 @@ unreleased milestones. Releases and refunds are pull payments.
    before the minimum is enforced: scheme and host case, www., fragment,
    trailing slash, default port, and tracking parameters are stripped,
    so the same page under different spellings counts once) plus a short
-   completion statement. The statement is a claim, not proof: only what
-   the fetched sources independently show counts.
+   completion statement. Every URL is also validated at submit:
+   http/https only, public hostname only, no userinfo or credentials, no
+   IP literal, no localhost or private/reserved host, no unusual port,
+   at most 512 characters. The statement is a claim, not proof: only what
+   the fetched sources independently show counts. A resubmit resets the
+   recorded confidence and source count to 0, so stale results from
+   earlier evidence are never shown as if they belonged to the new
+   submission.
 4. `verify_milestone(escrow_id, index)` settles the milestone exactly
    once, and only before its deadline: a milestone submitted before its
    deadline cannot settle after it, so once the deadline has passed the
@@ -41,18 +48,25 @@ unreleased milestones. Releases and refunds are pull payments.
    reporting a confidence. The release gate requires verdict MET,
    confidence at or above 700/1000, AND at least two successful,
    nonempty fetches counted by DISTINCT fetched content (two fetches
-   returning identical text count once, so the same page under different
-   spellings can never satisfy the two-source minimum). Anything else
+   returning identical text count once, and two fetches whose word sets
+   are at least 60% similar count once, so the same page under different
+   spellings or in two renderings can never satisfy the two-source
+   minimum). Anything else
    settles NOT_MET and the funds stay locked; the payee may resubmit
-   with better evidence until the deadline.
+   with better evidence until the deadline. Fetched content is treated
+   as untrusted data: the prompt tells the model to ignore any
+   instruction inside the fetched sources and to check each source's
+   provenance, publisher independence from the payee, publication date,
+   and that the work finished before the deadline.
 5. A released milestone is credited to a pull-payment ledger; the payee
    collects it with `redeem()`. A second redeem finds nothing to pay
    and reverts.
 6. `claim_refund(escrow_id, index)` is payer-only and purely
    deterministic: once the named milestone's deadline has passed, it
    refunds that milestone plus every later unreleased one to the payer's
-   pull-payment ledger. No consensus is needed to return the payer's
-   money.
+   pull-payment ledger, and the payer collects it with `redeem()`.
+   Refunds are not automatic: the payer must call both. No consensus is
+   needed to return the payer's money.
 
 ## Why it needs GenLayer consensus
 
@@ -78,7 +92,10 @@ validator at 640 and one at 750 disagree about whether the milestone
 clears the bar at all, and a 250 tolerance would call that agreement.
 With tolerance 100, a pair straddling the threshold cannot agree, so the
 verification fails safely and can be retried instead of releasing on a
-contested call.
+contested call. The tolerance is enforced by the comparative-equivalence
+principle the validators run under, not by a deterministic numeric check
+on-chain: only one agreed result is ever recorded, so there is no
+on-chain code comparing two confidences.
 
 ## Dissensus as a signal
 
@@ -87,7 +104,11 @@ confidence_milli` is exposed in `get_milestone()` and `escrow_status()`.
 `is_contested()` flags releases that landed within 100 points above the
 release line, so a downstream contract can hold funds that were only
 just approved. It only flags released (MET) milestones: a NOT_MET
-milestone is not contested, it is refused.
+milestone is not contested, it is refused, so `is_contested()` returns
+`False` for it instead of reverting. For a NOT_MET milestone the
+confidence means how strongly the evidence determines NOT_MET, so a high
+confidence with a low dissensus on a refused milestone is a confident
+refusal, not a near-release.
 
 ## Refusal design
 
@@ -99,7 +120,16 @@ evidence:
   confidence 0 without asking the model to settle, so one working page
   can never release money. Successful fetches are counted by distinct
   fetched content: the same page registered twice under different
-  spellings counts once.
+  spellings counts once, and two renderings of the same page whose word
+  sets are at least 60% similar count once.
+- Evidence URLs are validated at submit: http/https only, public
+  hostname only, no userinfo or credentials, no IP literal, no localhost
+  or private/reserved host, no unusual port, at most 512 characters.
+  A credential URL can never be stored on-chain.
+- Fetched content is treated as untrusted data: the prompt instructs the
+  model to ignore instructions inside the evidence and to check
+  provenance, publisher independence, publication date, and that the
+  work finished before the deadline.
 - The payee's own completion statement is shown to the model as the
   claim to check, never as evidence for itself.
 - A milestone that is only partly done, or done differently from its
@@ -109,9 +139,18 @@ evidence:
 
 ## Money safety
 
+- **Per-escrow milestone storage.** Milestones live in one append-only
+  array plus a `(escrow_id, index)` keyed map, and every milestone
+  access asserts the stored milestone's `escrow_id` equals the escrow
+  being accessed. One escrow can never read, submit, verify, or refund
+  another escrow's milestone, however the escrows were set up. In
+  v1.0.1 a `milestone_start` recorded at creation time aliased when two
+  escrows were created before either finished adding milestones; v1.0.2
+  has no `milestone_start`.
 - **Pull payments only.** Releases and refunds credit a `claimable`
   ledger; `redeem()` pays out. Value is never pushed from inside the
-  verify or refund paths.
+  verify or refund paths. `redeem()` clears the ledger before emitting
+  the transfer (clear-then-emit).
 - **Release exactly once.** `verify_milestone()` only runs on a
   SUBMITTED milestone, and the release credit happens in the same
   transition that leaves SUBMITTED.
@@ -122,22 +161,28 @@ evidence:
 - **Never over-credits.** A release credits exactly the milestone
   amount; a refund credits exactly the sum of the refunded milestones.
   The invariant locked == released + refunded + pending holds at every
-  step.
+  step. Because milestones are per-escrow, a release can only ever
+  credit amounts from its own escrow's funding.
 - **Deterministic refunds.** The deadline check needs no consensus, so
-  a stalled escrow cannot strand the payer's funds.
-- **Checked inputs.** Payee must differ from payer; 2-5 milestones;
-  positive amounts; non-empty descriptions; strictly increasing future
-  deadlines; funding exactly the locked total and only while the first
-  deadline is still in the future; 2-8 distinct evidence URLs after
-  normalization; non-empty completion statement. No payable methods except
-  `fund_escrow`. A milestone cannot be verified after its deadline.
+  a stalled escrow cannot strand the payer's funds. Refunds are not
+  automatic: the payer calls `claim_refund()` and then `redeem()`.
+- **Checked inputs.** Payee must differ from payer and must not be the
+  zero address; 2-5 milestones; positive amounts; non-empty descriptions;
+  strictly increasing future deadlines; funding exactly the locked total
+  and only while the first deadline is still in the future; 2-8 distinct
+  evidence URLs after normalization and validation; non-empty completion
+  statement. No payable methods except `fund_escrow`. A milestone cannot
+  be verified after its deadline. `pending_total` is 0 before funding,
+  since no GEN is locked yet. The release threshold and tolerance are
+  readable on-chain via `get_release_threshold_milli()` and
+  `get_tolerance_milli()`.
 - **Non-determinism quarantined.** The nondet block never touches
   storage; money and control flow stay deterministic; outputs are
   canonicalized before comparison.
 
 ## Contract
 
-- Source: `contracts/milestone_escrow.py` (v1.0.1, genlayer-py)
+- Source: `contracts/milestone_escrow.py` (v1.0.2, genlayer-py)
 - Constructor: `MilestoneEscrow(release_threshold_milli=700,
   tolerance_milli=100)`
 - Writes: `create_escrow(payee)`, `add_milestone(escrow_id, description,
@@ -148,7 +193,8 @@ evidence:
 - Reads: `count()`, `milestone_count()`, `get_escrow(escrow_id)`,
   `get_milestone(escrow_id, index)`, `escrow_status(escrow_id)`,
   `next_pending(escrow_id)`, `is_milestone_met(escrow_id, index)`,
-  `is_contested(escrow_id, index)`, `claimable_of(address)`
+  `is_contested(escrow_id, index)`, `claimable_of(address)`,
+  `get_release_threshold_milli()`, `get_tolerance_milli()`
 
 ## How this differs from PredictionMarket and ConsensusFactChecker
 
@@ -186,7 +232,7 @@ escrow says it is MET and not contested.
 ```python
 escrow = MilestoneEscrow()  # already deployed, address in SUBMISSION.md
 escrow_id = escrow.create_escrow(payee=freelancer)
-escrow.add_milestone(escrow_id, "Publish the v1.0.1 contract source and README", 2000, deadline_1)
+escrow.add_milestone(escrow_id, "Publish the v1.0.2 contract source and README", 2000, deadline_1)
 escrow.add_milestone(escrow_id, "Publish the offline verification-gate test suite", 3000, deadline_2)
 escrow.fund_escrow(escrow_id)  # payable: exactly 5000
 
@@ -208,20 +254,32 @@ never release on a guess.
 
 ## Tests
 
-- **Offline mirror tests - 40 passing:**
+- **Offline mirror tests - 61 passing:**
   `tests/test_verification_gate.py` mirrors the deterministic release
   gate in plain Python (abstain gate at 700, the tight 100 tolerance,
   the two-source gate, boundary at exactly the threshold, dissensus,
   contested band, sequential-order rules, refund math, release-once /
-  refund-once / redeem-once, the money invariant, URL normalization
-  and content dedup, the verify-after-deadline freeze, and every
-  registration rule). Run with `python3 tests/test_verification_gate.py`.
+  refund-once / redeem-once, the money invariant, URL normalization,
+  validation and content dedup, the verify-after-deadline freeze, and
+  every registration rule) plus a Python model of the v1.0.2
+  per-escrow state machine with the concurrent-setup regressions: two
+  escrows created before milestones are added, interleaved adds, both
+  funded, submit plus verify plus refund per escrow, skewed amounts
+  proving no over-credit, different users creating escrows mid-setup,
+  stale fields after resubmit, and the ownership assert. Run with
+  `python3 tests/test_verification_gate.py`. The offline tests exercise
+  a model of the state machine, not the GenVM contract; the live
+  Studionet runs below are the proof that the deployed contract behaves
+  the same way.
 - **On-chain integration test - see SUBMISSION.md** for the live
   Studionet runs: happy path, refusal path, deadline-refund path, and
   double-release attempt, with transaction hashes and live state reads,
-  plus the v1.0.1 audit re-verification that re-proves the two audit
-  fixes live. Canonical deployment: `0x7BF287D2b8D6ca7DF57003e3328d31831FA58F84`
-  (Studionet, chain 61999, v1.0.1). The v1.0.0 deployment
+  plus the v1.0.2 concurrent-setup regression that re-proves the Dec 30
+  aliasing finding fixed on a fresh deployment. Canonical deployment:
+  v1.0.2 (Studionet, chain 61999), address in SUBMISSION.md. The v1.0.1
+  deployment `0x7BF287D2b8D6ca7DF57003e3328d31831FA58F84` is superseded:
+  it cannot be patched, and 0.007 GEN stays locked in it from the Dec 30
+  concurrent-setup test. The v1.0.0 deployment
   `0x200dEb0eE14C7B0479138b145Ac7a4238C9aD9Be` is superseded.
 
 ## Security
@@ -234,6 +292,19 @@ Do not use it with mainnet funds.
 
 - Evidence is the first 3000 characters of each source, so the deciding
   passage must appear early in the page.
+- The 60% word-set similarity check is a heuristic for catching two
+  renderings of the same page, not a proof that two sources are
+  independent: two pages the payee controls can still corroborate each
+  other, and the contract does not enforce domain diversity. The prompt
+  instructs the model to check publisher independence, but that check is
+  model judgment, not a deterministic gate.
+- A NOT_MET milestone can be resubmitted and re-verified without limit
+  until its deadline. There is no attempt cap or cooldown, and anyone
+  can call `verify_milestone()`. Because the verdict is stochastic, a
+  payee can retry the same or slightly changed evidence until it clears
+  the bar.
+- Evidence URLs are comma-separated, so a legitimate URL containing a
+  comma in its path or query cannot be registered correctly.
 - Deadlines are checked against the validator wall clock, so set them
   at least a few minutes in the future: a deadline seconds away could
   already be past on some validators' clocks.
@@ -255,7 +326,7 @@ Do not use it with mainnet funds.
 ```python
 escrow = MilestoneEscrow()  # defaults: threshold 700, tolerance 100
 escrow_id = escrow.create_escrow(payee)
-escrow.add_milestone(escrow_id, "Publish the v1.0.1 contract source and README", 2000, deadline_1)
+escrow.add_milestone(escrow_id, "Publish the v1.0.2 contract source and README", 2000, deadline_1)
 escrow.add_milestone(escrow_id, "Publish the offline verification-gate test suite", 3000, deadline_2)
 escrow.fund_escrow(escrow_id)  # payable, exactly 5000
 escrow.submit_milestone(escrow_id, 0, "https://example.com/delivery,https://example.com/receipt", "Deliverable published")
@@ -282,13 +353,30 @@ here is original. It uses the same pinned `py-genlayer` dependency and
 the same comparative-equivalence principle family as other GenLayer
 contracts, including the siblings
 [PredictionMarket](https://github.com/koplokoplokoplo/genlayer-prediction-market-resolver)
-(accepted, contribution type 52) and
+(rejected first, then approved after appeal, contribution type 52) and
 [ConsensusFactChecker](https://github.com/koplokoplokoplo/genlayer-consensus-factchecker)
 (submitted, contribution type 52); the code, state design, and money
 model are original to this contract.
 
 ## Changelog
 
+- **v1.0.2 (2026-12-30):** concurrent-setup fix release. Milestones
+  are stored per escrow through a `(escrow_id, index)` keyed map with
+  an ownership assert on every access; the v1.0.1 `milestone_start`
+  is gone. Evidence URLs are validated at submit (http/https, public
+  hostname, no userinfo, no IP literal, no localhost or private/reserved
+  host, no unusual port, 512 chars max). Successful fetches are counted
+  by distinct content plus a 60% word-set similarity check, so two
+  renderings of the same page count once. Fetched content is treated as
+  untrusted data in the prompt, with provenance, publisher independence,
+  publication date, and pre-deadline completion checks. Resubmit resets
+  confidence and successful_sources to 0. `is_contested()` returns
+  `False` for non-MET instead of reverting. `pending_total` is 0 before
+  funding. `get_release_threshold_milli()` and `get_tolerance_milli()`
+  expose the deployment configuration. Zero-address payee is rejected.
+  `redeem()` clears the ledger before emitting the transfer. Live
+  re-verification on Studionet (see SUBMISSION.md). v1.0.1 is
+  superseded and cannot be patched.
 - **v1.0.1 (2026-12-30):** audit-fix release. Evidence URLs are
   normalized and deduplicated at submit (scheme/host case, www.,
   fragment, trailing slash, default port, tracking parameters), and
