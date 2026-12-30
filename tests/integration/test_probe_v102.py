@@ -11,11 +11,15 @@ Log: tests/integration/run_probe_v102.log
 """
 
 import json
+import os
 
 import pytest
 from gltest import get_contract_factory
 
-ADDRESS = "0x7af83FC602bCC5708a5285a0C2360E82887066AD"
+ADDRESS = os.environ.get(
+    "MILESTONE_ESCROW_V102_ADDRESS",
+    "0x7af83FC602bCC5708a5285a0C2360E82887066AD",
+)
 
 
 def _escrow(contract, escrow_id):

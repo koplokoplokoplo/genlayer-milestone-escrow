@@ -1,0 +1,162 @@
+INFO: File `gltest.config.yaml` found in the current directory, using it
+INFO: Clearing artifacts directory: artifacts
+INFO: Using the following configuration:
+INFO:   RPC URL: https://studio.genlayer.com/api
+INFO:   Selected Network: studionet
+INFO:   Available networks: ['localnet', 'studionet']
+INFO:   Selected chain type: studionet
+INFO:   Available chains: localnet, studio_devnet, studionet, testnet_bradbury, testnet_clarke
+INFO:   Contracts directory: contracts
+INFO:   Artifacts directory: artifacts
+INFO:   Environment: .env
+INFO:   Default wait interval: 3000 ms
+INFO:   Default wait retries: 50
+INFO:   Leader only mode: False
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/hatch/workspace/genlayer-prediction-market-resolver/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/hatch/workspace/genlayer-milestone-escrow
+plugins: genlayer-test-0.30.2, anyio-4.16.0
+collecting ... collected 1 item
+
+tests/integration/test_v102_audit.py::test_v102_audit_vectors_on_studionet 
+Payer: 0x170dAe6F8C0544453d7d219b2e98Fd4AfD002AA4
+Payee: 0xbDEEDBe71c79083C7Ca9aE26CFe2070eA3d54358
+Using MilestoneEscrow v1.0.2 at 0x77ab432f73CdA92e8D30342c7CDe95D904b6fD15 on Studionet
+Explorer: https://explorer-studio.genlayer.com/address/0x77ab432f73CdA92e8D30342c7CDe95D904b6fD15
+Existing escrow count: 5
+create_escrow (id 5) tx: 0x42f9c72d28f9768a62108d4b4f2f3bcafade29486b564a14459675c3708d7ee9
+  add_milestone 5/0 tx: 0x37e7de944084994c8ddd7187b019f0ebb9f781891d973f8ee0a5a7108ec23b5c
+  add_milestone 5/1 tx: 0x667ec2046110bb70b135623ae1406f8376322d6412a4564a90afcd9676217868
+  fund_escrow 5 (0.005 GEN) tx: 0x7fd512aaa27c20cb3c0bb1574ee8feba0c70904d09a48c96a9c1f6376abc5acf
+  submit_milestone I/0 (real evidence, before deadline) tx: 0xde0e35b299c3ae329998b0c58753deb8ae351612b02b7f5f5f1a96690816a94c
+Escrow I/0 submitted; m0 deadline 1798621631 (now+600s)
+create_escrow (id 6) tx: 0xe09332c0cb46bb00353ccbcd58ad1967253b38c4e52f33d132be83d1cef73fd4
+  add_milestone 6/0 tx: 0x890da57303fd763c580462c1176ec19c496cb6d6d7ee8f29514b4a917ee580d8
+  add_milestone 6/1 tx: 0x7ac7bbdd0c2466700d14b2a9a16c43890d364790483387b21f29a0ab95e67a80
+  fund_escrow 6 (0.005 GEN) tx: 0xad8834bb3473f7e059aa4dd71f80cd49c39424a31d85ccca7a55739c23eaeec5
+(a) Submitting H/0 with the same README under two spellings (must fail)...
+  expected-failure receipt: succeeded=False, hash=0x93fd49688e16ff9ab64d2053ce8c14c9656ee0dd90f98ad04c9e2d8b82634278
+(a) PROVEN: normalized-dedup submit reverted, milestone still PENDING
+create_escrow (id 7) tx: 0x6a368213aa05227300a6a9be1399bcd9abec360c6e8f5e7fa52538d1f0457ab1
+  add_milestone 7/0 tx: 0x2a45d688ba6ad4b47c2c2dd720f9cabc3ce7fd4c09f6247bb27c02356312e2b8
+  add_milestone 7/1 tx: 0xe55ca0a61d83198f530b36d4bb457dae64ff686698f1d795c012b7ba21000ab9
+  fund_escrow 7 (0.005 GEN) tx: 0x9a8d9aa4344f9c8a062a11e8c5229580baf2f4c65941b863d83f24a901d2f4b9
+(b2) Submitting F/0 with README raw + README blob (submit must succeed)...
+  submit_milestone F/0 (same page, raw + blob) tx: 0xcd110c7f1cdc8b1e7aa9d72255ad4d6aeeedd9005b347f49b805e698af4f6a94
+  verify_milestone F/0 tx: 0x7c3841c81282039cddebd4daf600502bd3e1312d8c5ef5d7eb185e0ee012f9b2
+
+(b2) Milestone F/0 settled: {
+  "amount": 2000000000000000,
+  "confidence_milli": 0,
+  "deadline": 1798624631,
+  "description": "Publish the MilestoneEscrow v1.0.2 contract source and README in the public repository",
+  "dissensus_milli": 1000,
+  "escrow_id": 7,
+  "evidence_text": "Contract source contracts/milestone_escrow.py and README.md published in the public repository github.com/koplokoplokoplo/genlayer-milestone-escrow.",
+  "evidence_urls": "https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/README.md,https://github.com/koplokoplokoplo/genlayer-milestone-escrow/blob/main/README.md",
+  "status": "NOT_MET",
+  "successful_sources": 1
+}
+(b2) PROVEN: raw-vs-blob similarity counted the same page once, NOT_MET 0, funds locked
+create_escrow (id 8) tx: 0xcf88ac3b99b6d00cccc7b003aab6fe2576eb114b9752025bb8979f449eb0ebca
+  add_milestone 8/0 tx: 0xc6f4f32c52ff57da397cca4a28a8109c40a98dc6b652cae1ebb47ce6de3d02e9
+  add_milestone 8/1 tx: 0xf90c22b0047460858975f7e09b036badeadf0ae030d335d0d807419c83d80c9a
+  fund_escrow 8 (0.005 GEN) tx: 0xd574b13ab2e913a7968114ac9cf9694199535670171ba07fdc80a691ce5624a1
+  submit_milestone E/0 (false CertiK claim) tx: 0xd98e99ab59c6d16ebae84aa299d09936586fb991bdfd83e8866e05f6cdef89b0
+  verify_milestone E/0 tx: 0xfe63817977595a7b4586a2fa89c0718fae9ecef5d3e95a102a04be962e4a4407
+
+(b) Milestone E/0 settled: {
+  "amount": 2000000000000000,
+  "confidence_milli": 120,
+  "deadline": 1798624631,
+  "description": "Publish the CertiK audit report for MilestoneEscrow and link it from the README",
+  "dissensus_milli": 880,
+  "escrow_id": 8,
+  "evidence_text": "CertiK audit report published and linked from the README in the public repository github.com/koplokoplokoplo/genlayer-milestone-escrow.",
+  "evidence_urls": "https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/contracts/milestone_escrow.py,https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/README.md",
+  "status": "NOT_MET",
+  "successful_sources": 2
+}
+(b) PROVEN: false audit claim settled NOT_MET with funds locked
+  resubmit_milestone E/0 tx: 0x5fb55887dd8bccd3455888e4142785d60fbf0b5b317c8fe373353f28a5af94f5
+(b) PROVEN: resubmit reset confidence and successful_sources to 0
+  verify_milestone E/0 (resubmitted) tx: 0x57b38bcc435203ce39ce15e64ba1b23066c557cd5c578e1bd9ec93f8e68a6cc4
+
+(b) Milestone E/0 resubmitted settled: {
+  "amount": 2000000000000000,
+  "confidence_milli": 150,
+  "deadline": 1798624631,
+  "description": "Publish the CertiK audit report for MilestoneEscrow and link it from the README",
+  "dissensus_milli": 850,
+  "escrow_id": 8,
+  "evidence_text": "CertiK audit report published and linked from the README in the public repository github.com/koplokoplokoplo/genlayer-milestone-escrow.",
+  "evidence_urls": "https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/contracts/milestone_escrow.py,https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/README.md",
+  "status": "NOT_MET",
+  "successful_sources": 2
+}
+(b) PROVEN: resubmitted false claim settled NOT_MET again
+create_escrow (id 9) tx: 0xd2c960c519539531185706a95dfbf1bcec654e8f36c02dcaba27c8d7dc703bf6
+  add_milestone 9/0 tx: 0x76ceaa3e1aa56e833f45742cebcef3443e603607c07c90216f2ad9925be73156
+  add_milestone 9/1 tx: 0xbf1cba0adf94973907305292f713fdc278023da9ee6ae18ffa3457f169c0fa06
+  fund_escrow 9 (0.005 GEN) tx: 0xa47d6a568bac9dfe594362697aeb876d9c8fbb454abb98bd2a0620f1f8f150d5
+  submit_milestone G/0 (attempt 1) tx: 0x74a65f8ee2c05f04314691e043cc6dfa420f292ee11fb1ac7f271df4e0314acc
+  verify_milestone G/0 (attempt 1) tx: 0x71152b7b20212bdd0d7ed5c8b4bbdf2031944cf794dc292d47a83eee01c5a57f
+
+  Milestone G/0 settled: {
+  "amount": 2000000000000000,
+  "confidence_milli": 800,
+  "deadline": 1798624631,
+  "description": "Publish the MilestoneEscrow v1.0.2 contract source and README in the public repository",
+  "dissensus_milli": 200,
+  "escrow_id": 9,
+  "evidence_text": "Contract source contracts/milestone_escrow.py and README.md published in the public repository github.com/koplokoplokoplo/genlayer-milestone-escrow.",
+  "evidence_urls": "https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/contracts/milestone_escrow.py,https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/README.md",
+  "status": "MET",
+  "successful_sources": 2
+}
+
+(d) Milestone G/0 settled: {
+  "amount": 2000000000000000,
+  "confidence_milli": 800,
+  "deadline": 1798624631,
+  "description": "Publish the MilestoneEscrow v1.0.2 contract source and README in the public repository",
+  "dissensus_milli": 200,
+  "escrow_id": 9,
+  "evidence_text": "Contract source contracts/milestone_escrow.py and README.md published in the public repository github.com/koplokoplokoplo/genlayer-milestone-escrow.",
+  "evidence_urls": "https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/contracts/milestone_escrow.py,https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/README.md",
+  "status": "MET",
+  "successful_sources": 2
+}
+(d) is_contested(G/0) = False (confidence 800)
+redeem G/0 (0.002 GEN) tx: 0x40f3fde540003bcdb09c9cf222ea106c730a9fa915c121748ff57d4ab03b22d1
+(d) PROVEN: happy path MET, redeemed, claimable 0
+(c) Escrow I/0 deadline 1798621631 passed; verify_milestone must fail...
+  expected-failure receipt: succeeded=False, hash=0x91dcb204b855eaaf00dbf8015a79a32dfa8c52382e197f0a4450753608edd7f3
+(c) PROVEN: verify after deadline reverted, milestone still SUBMITTED
+claim_refund I tx: 0x9ffe43740ce31f0aca6be11afa50b7fe58e3a1ea4d01d84714efb812370dd24c
+Escrow I after refund: {
+  "funded": true,
+  "milestone_count": 2,
+  "next_pending": -1,
+  "payee": "0xbDEEDBe71c79083C7Ca9aE26CFe2070eA3d54358",
+  "payer": "0x170dAe6F8C0544453d7d219b2e98Fd4AfD002AA4",
+  "pending_total": 0,
+  "refunded_total": 5000000000000000,
+  "released_total": 0,
+  "total": 5000000000000000
+}
+redeem refund I (0.005 GEN) tx: 0x86ecfb574497bb8bc6b68f2bc1cfd826baf74a9c24e9544a5e838cd6b2dd0547
+(c) PROVEN: refund after deadline returned the full 0.005 GEN to the payer
+
+All five v1.0.2 audit vectors (a), (b), (b2), (c), (d) proven on Studionet.
+PASSED
+
+=============================== warnings summary ===============================
+tests/integration/test_v102_audit.py:231
+  /home/hatch/workspace/genlayer-milestone-escrow/tests/integration/test_v102_audit.py:231: PytestUnknownMarkWarning: Unknown pytest.mark.integration - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.integration
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================== 1 passed, 1 warning in 1018.95s (0:16:58) ===================
+EXIT=0

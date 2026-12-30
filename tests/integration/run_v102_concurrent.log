@@ -20,374 +20,608 @@ plugins: genlayer-test-0.30.2, anyio-4.16.0
 collecting ... collected 1 item
 
 tests/integration/test_v102_concurrent.py::test_v102_concurrent_setup_regression 
-Payer (deployer): 0x50ed30Abb3968D8717c9Cf658ce05b4Fd9d0E9c9
-Payee: 0x428B1377f6A8bb7EFc0e01e93286F1298adCFde7
-Payer2: 0x550DfFbF0B1BD7caea4c9807001906A8f31EF06d
-Payee2: 0xA70dE57ba5471fEed6FB2ccC9224B703856B7D1d
-Deployed MilestoneEscrow v1.0.2 at 0x37ef715500EC205235632bAB86B41Ac2a3A84a01 on Studionet
-Deploy tx: 0x087cc37fb638fc574351ae36f731d8a2717f1712763a2ff6dca169692d152df8
-Explorer: https://explorer-studio.genlayer.com/address/0x37ef715500EC205235632bAB86B41Ac2a3A84a01
+Payer (deployer): 0x170dAe6F8C0544453d7d219b2e98Fd4AfD002AA4
+Payee: 0xbDEEDBe71c79083C7Ca9aE26CFe2070eA3d54358
+Payer2: 0xfE968BF192A41d339CD55924e57fb75CADd2B3F2
+Payee2: 0x7c59Bd00b1ea6eb46676b406663DFA48CD9beD4e
+Deployed MilestoneEscrow v1.0.2 at 0x77ab432f73CdA92e8D30342c7CDe95D904b6fD15 on Studionet
+Deploy tx: 0xbf14d67de0878a08e7891d9fd0d26228768ac39724fa7e55140f1ada60c31cf4
+Explorer: https://explorer-studio.genlayer.com/address/0x77ab432f73CdA92e8D30342c7CDe95D904b6fD15
 (P2) PROVEN: threshold 700, tolerance 100 readable on-chain
-create_escrow A (id 0) tx: 0x333d616ff2bf5b74f0099f292547a2b4f786b3cf827ba92252ad54eb0073f7c7
-create_escrow B (id 1) tx: 0x69a12d1aa32c488f1163c3ce0540aacacbb1b6b1c11be13fc9a314a52c45eb40
-  expected-failure receipt: succeeded=False, hash=0x86de8aa2a1fc5fd89aeb8a77f7985fc3eb38af4970939e87fe83e3ffa96befab
+create_escrow A (id 0) tx: 0xb9c34a7d21f00a1a00850b18cc65420d915a0c438fcf90501dbdba37ab8c05fb
+create_escrow B (id 1) tx: 0xd70999f36e136f6db810c1aee0adca02fcb067f557bc0ddb068f3093bd6abaaa
+  expected-failure receipt: succeeded=False, hash=0xda4f045fdc9029b53f23a73bdbfef94418fa40e725ffe3801ab4084650595bef
 (P2) PROVEN: zero-address payee reverts
-create_escrow E by payer2 (id 2) tx: 0x2963d71eab299d04fd1607a4aaa551311b79d93bc6d0dcb11a898c964c404ef2
-  add_milestone A/0 (0.001 GEN) tx: 0xe5b18f12cbdb7a4a5f4d5dd34ff80250aa794d6ce4ce3df55dfc2d3a027888d5
-  add_milestone B/0 (0.002 GEN) tx: 0x06fe76b3ecfd39167401d3b5e2a639ce8b3afe320985ce81f7554fb45c32c04c
-  add_milestone A/1 (0.003 GEN) tx: 0x8f521b9575a2f9aaf6d2bf37db9ec5fe2dec9a385591c58aaa45337d531158aa
-  add_milestone B/1 (0.004 GEN) tx: 0xa046ab69b0253377e61315b4aeb67b3d83f7340ce9af31d3f81286f244d0efa5
-  add_milestone E/0 (0.001 GEN, payer2) tx: 0xb69415b98da1b411c1c6e8cb6d685616a496915cb4408c356c1f13381cca3596
-  add_milestone E/1 (0.001 GEN, payer2) tx: 0x7e1e7a30be2d4a881ef5a224e08734bccd781cae22238d16bb6a7b8c675b0727
-create_escrow C (id 3) tx: 0x17967974228c8e5c0223bccea6e62df86737786682474d6a9de6bfee540965db
-create_escrow D (id 4) tx: 0x1a122ca985364d5413b3bbf2abd67e24bebeecda2346f32dda4b6341192a105e
-  add_milestone C/0 (0.001 GEN) tx: 0xa21d909b1452ec72b0e474fc22c0d27275227ebf775baddd40e5e75937c073b9
-  add_milestone D/0 (0.100 GEN) tx: 0x558176d8be206915ba7ee10293c9becb6de27b12ad7deaf7379d095ed1890bea
-  add_milestone C/1 (0.001 GEN) tx: 0xb6de8362f63506cbfd75cf66a4f1180b8c6b9a24082c5a08b4d485bcbf7b26ac
-  add_milestone D/1 (0.001 GEN) tx: 0x9ab3e1f2f3301578dbc2ddfb7818038b3976eee89b418af37c71fb0b720fd15c
+create_escrow E by payer2 (id 2) tx: 0x76f06e8551d0a3877dc79de91923369c4a4dc041b27cb68da33ad901680f4234
+  add_milestone A/0 (0.001 GEN) tx: 0xddc9e51d95cc260754ca141b1289438cdb32ac417ec538a96f328bece1e1937c
+  add_milestone B/0 (0.002 GEN) tx: 0x4e0d1f7ca0d15c850e7c2acdc25dbf395e75b0d2a0f8c91b4f318f53512499bf
+  add_milestone A/1 (0.003 GEN) tx: 0xe3282f9dd5f313fa294c5e55ef64c0da2de31b1486a38475d26ecaac25ffe585
+  add_milestone B/1 (0.004 GEN) tx: 0xce67fb764d5fb711aa52c1cc32d12340065bd228eb30e127efed9323cf950e9f
+  add_milestone E/0 (0.001 GEN, payer2) tx: 0x41c4106eb117742af22433555b2cfccbdb2be586e3c7922058acb35caa4e49ae
+  add_milestone E/1 (0.001 GEN, payer2) tx: 0x8b65754334484463a5e9cd3e0ede1d154dd2fbc96897adcb9b2cf3f74c6ee90e
+create_escrow C (id 3) tx: 0x79420006ca625fede4c0da0feba46593001f6dc6638cc6c13e0cad8554d04235
+create_escrow D (id 4) tx: 0x5a437861a94ba18907e9f9294705f2be3eeb048d90ab10228d28536e8be0fff0
+  add_milestone C/0 (0.001 GEN) tx: 0x5a29383eaae3f82e9fe321ffdf5c8df5b4dc0a14cb8d3a269e5cd7ae19cd1c6d
+  add_milestone D/0 (0.100 GEN) tx: 0x1f647a0c56018538ae8ae722468d18f23d05fd1bb0e5ceb5457d0e6a678f1c54
+  add_milestone C/1 (0.001 GEN) tx: 0x35ad643c6e53ce44aa5415ccad7dd5a0d9a002e6e26d08a07866cfad3cd62c00
+  add_milestone D/1 (0.001 GEN) tx: 0x484dd73eaa76822fec92f86d68d08311ba82895c9a4b065a6a808de660f8e3b0
 (P0) PROVEN: no aliasing - each escrow sees only its own milestones with its own amounts
 (P2) PROVEN: pending_total 0 when unfunded; is_contested False for PENDING instead of reverting
-  fund_escrow A (0.004 GEN) tx: 0xd814386b35b3ce0cd74242bd5752ede8b6396cca95f18daca081902a01f3e467
-  fund_escrow B (0.006 GEN) tx: 0x5dd68233414fd753b76879a12ea2a891614130454566b2b1e48d21e6a1432c32
-  fund_escrow C (0.002 GEN) tx: 0x31df69d1fce89ff37884ad20dd4f4c7576ee5e3e1f2a4f6eb92d3e30b261d4c7
-  fund_escrow D (0.101 GEN) tx: 0x3e2fabc2553c604426472ad986cf3a30b363a566481850b3976448027a5a6d56
-  fund_escrow E (0.002 GEN, payer2) tx: 0x383c63bafd8da6aaf45dfa0f7feda31a98af006c13f551cf7731415622096a07
+  fund_escrow A (0.004 GEN) tx: 0xe3c04ef5871f65ee645946228f693aeab19666c282bfa1d6d83d6df81013f021
+  fund_escrow B (0.006 GEN) tx: 0xb383f01fe2307974caf3b2f86b3401e831c4e4b3fe0ad3b7c45acbe0802b15f6
+  fund_escrow C (0.002 GEN) tx: 0xf53dea19d71e8b3443c070edd212d524c72ae56a7acc5e68878913f14af790b7
+  fund_escrow D (0.101 GEN) tx: 0xcfbe5ed5422df1fd61f97eabe43a13c708ba54e9dd1219ed36f3b71a455fb872
+  fund_escrow E (0.002 GEN, payer2) tx: 0x7b02ffb07d8c7c34c20d2b237bf359c8670d006f079ffdbd9a8789d6be6800f7
 All five escrows funded: A 0.004, B 0.006, C 0.002, D 0.101, E 0.002 GEN (total 0.115 GEN)
 (P1) Submitting A/0 with invalid evidence (each must fail)...
-  expected-failure receipt: succeeded=False, hash=0x143ac00e59cc3ea3acb9dabdd24e34f8e3ec994971d026bf8219103b87d594dd
-  expected-failure receipt: succeeded=False, hash=0x2e3af69f938c3e9139a4168bb339c6e889c8dfa55db5f20baf0d7e7693236cbb
-  expected-failure receipt: succeeded=False, hash=0x4bdd11880a9aa7a92da44ea9891804b0bdc6a632f660dd5e1fe7e7edf0c7a0bb
+  expected-failure receipt: succeeded=False, hash=0xa74d00045fc43a82d3af43fe58a6d00f6ebc8ef274bcdd89627fbbdffcd0aefe
+  expected-failure receipt: succeeded=False, hash=0x5589fd3b79c59adb32887b727a3f5b3a7d2378588922b7fdd07bd2bcdce8e292
+  expected-failure receipt: succeeded=False, hash=0x537cc2ec8546e11f4340eefe45b36346008ab432ce9299a49f4f0e0989491dd0
 (P1) PROVEN: URL validation rejects bare strings, userinfo, and private hosts at submit; milestone still PENDING
-  submit_milestone A/0 tx: 0x4c3ea4db358d49215466a14252fc08bb5c05705cdd7e65978da40f0966e15265
-  verify_milestone A/0 tx: 0xfd27e1f0846a59882028bdf1277df46126f617c4e54a3b95e6da81a11fd1c74a
+  submit_milestone A/0 (attempt 1) tx: 0x6a81e363f6a8a6234bf3e42c9bc76471b6714429c0bd130cbf0fcd3cadfec2a1
+  verify_milestone A/0 (attempt 1) tx: 0x660b523507dc23df46e3966670f3076477f782396eac1e1f1862f4011094d3bf
 
   Milestone A/0 settled: {
   "amount": 1000000000000000,
-  "confidence_milli": 750,
-  "deadline": 1798607429,
+  "confidence_milli": 200,
+  "deadline": 1798619104,
   "description": "Publish the MilestoneEscrow v1.0.2 contract source and README in the public repository",
-  "dissensus_milli": 250,
+  "dissensus_milli": 800,
+  "escrow_id": 0,
+  "evidence_text": "Contract source contracts/milestone_escrow.py and README.md published in the public repository github.com/koplokoplokoplo/genlayer-milestone-escrow.",
+  "evidence_urls": "https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/contracts/milestone_escrow.py,https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/README.md",
+  "status": "NOT_MET",
+  "successful_sources": 2
+}
+  A/0 settled NOT_MET on attempt 1 (confidence 200); resubmitting, as the contract allows after NOT_MET.
+  submit_milestone A/0 (attempt 2) tx: 0x9967b6f5f8a08c501a863b48409bbbe17aea32c5c6cf1ec8b83f5bcabfeadb49
+  verify_milestone A/0 (attempt 2) tx: 0x8680a34f44fa2f16b456fa8d65da8616e0cb1659c6bb6b4966a4531a6ee4b42f
+
+  Milestone A/0 settled: {
+  "amount": 1000000000000000,
+  "confidence_milli": 900,
+  "deadline": 1798619104,
+  "description": "Publish the MilestoneEscrow v1.0.2 contract source and README in the public repository",
+  "dissensus_milli": 100,
   "escrow_id": 0,
   "evidence_text": "Contract source contracts/milestone_escrow.py and README.md published in the public repository github.com/koplokoplokoplo/genlayer-milestone-escrow.",
   "evidence_urls": "https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/contracts/milestone_escrow.py,https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/README.md",
   "status": "MET",
   "successful_sources": 2
 }
-  submit_milestone A/1 (reachable: the v1.0.1 bug made it unreachable) tx: 0xed6b09a7cd56b2e64e117cf60a8835b56e2452e098057913e956e77c9ead478c
-  submit_milestone B/0 tx: 0xd57431c8c96bd0edf7364af966c33716ea866199e1a59c70e7042ab92e6701de
-  verify_milestone B/0 tx: 0xeeed5f6caad86cb0e256548eb728c69c0b04efe1c2e387edb132e2f8f159d8f0
+  submit_milestone A/1 (reachable: the v1.0.1 bug made it unreachable) tx: 0xee885353cf3da2148ee666e5f67169111131341397d156e9fe90058d6a1ecb63
+  submit_milestone B/0 (attempt 1) tx: 0xc458ab27f456c0ce37fd2fc8e7f452861f73b2c803ee5485adac7040e3d7c422
+  verify_milestone B/0 (attempt 1) tx: 0x79abc1966cae1c03409130abdad2b7bd941b33c7f9f1c310ea7362d40ae5da8e
 
   Milestone B/0 settled: {
   "amount": 2000000000000000,
-  "confidence_milli": 200,
-  "deadline": 1798607429,
+  "confidence_milli": 1000,
+  "deadline": 1798619104,
   "description": "Publish the MilestoneEscrow v1.0.2 contract source and README in the public repository",
-  "dissensus_milli": 800,
+  "dissensus_milli": 0,
   "escrow_id": 1,
   "evidence_text": "Contract source contracts/milestone_escrow.py and README.md published in the public repository github.com/koplokoplokoplo/genlayer-milestone-escrow.",
   "evidence_urls": "https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/contracts/milestone_escrow.py,https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/README.md",
-  "status": "NOT_MET",
+  "status": "MET",
   "successful_sources": 2
 }
-FAILED
+  submit_milestone B/1 (reachable: the v1.0.1 bug made it unreachable) tx: 0x7069e291fae5b6cbd642c8992b65229d1c8d793530eccde9839467b826e48f87
+redeem A/0+B/0 (0.003 GEN) tx: 0xcd633b817a5ab92f7814e9faf186c20b3835491a2b47266701e7d5d829a890f7
+(P0-a) PROVEN: A/0 and B/0 settled MET on their own milestones, 0.003 GEN redeemed, A/1 and B/1 reachable
+  submit_milestone C/0 (attempt 1) tx: 0xc0c1c488ddccfe4d76bdf8bdcdb39ffdbe199f32a2a771b3cd659130403f4762
+  verify_milestone C/0 (attempt 1) tx: 0x3a801c9af12610f44ed3095a1a07abef83bbe3434693312ed1f2171b819c9fce
 
-=================================== FAILURES ===================================
-____________________ test_v102_concurrent_setup_regression _____________________
-
-    @pytest.mark.integration
-    def test_v102_concurrent_setup_regression():
-        factory = get_contract_factory("MilestoneEscrow")
-        payer = get_default_account()
-        accounts = get_accounts()
-        assert len(accounts) >= 4, f"need 4 test accounts, got {len(accounts)}"
-        payee = accounts[1]
-        payer2 = accounts[2]
-        payee2 = accounts[3]
-        print(f"\nPayer (deployer): {payer.address}")
-        print(f"Payee: {payee.address}")
-        print(f"Payer2: {payer2.address}")
-        print(f"Payee2: {payee2.address}")
-    
-        # ---- Deploy v1.0.2 fresh, or reuse a deployment named by env.
-        existing = os.environ.get("MILESTONE_ESCROW_V102_ADDRESS")
-        if existing:
-            address = existing
-            deploy_tx = os.environ.get("MILESTONE_ESCROW_V102_DEPLOY_TX", "")
-            contract = factory.build_contract(contract_address=address, account=payer)
-            print(f"Using existing MilestoneEscrow v1.0.2 deployment at {address} on Studionet")
-            print(f"Deploy tx: {deploy_tx}")
-            print(f"Explorer: https://explorer-studio.genlayer.com/address/{address}")
-        else:
-            deploy_receipt = factory.deploy_contract_tx(
-                args=[],
-                account=payer,
-                fees=FEES,
-                wait_interval=10000,
-                wait_retries=150,
-            )
-            assert tx_execution_succeeded(deploy_receipt), f"deploy failed: {deploy_receipt}"
-            from gltest.utils import extract_contract_address
-    
-            address = extract_contract_address(deploy_receipt)
-            deploy_tx = _tx_hash(deploy_receipt)
-            contract = factory.build_contract(contract_address=address, account=payer)
-            print(f"Deployed MilestoneEscrow v1.0.2 at {address} on Studionet")
-            print(f"Deploy tx: {deploy_tx}")
-            print(f"Explorer: https://explorer-studio.genlayer.com/address/{address}")
-        assert contract.count(args=[]).call() == 0
-    
-        # ---- (P2) Config getters, before any escrow exists.
-        assert contract.get_release_threshold_milli(args=[]).call() == 700
-        assert contract.get_tolerance_milli(args=[]).call() == 100
-        print("(P2) PROVEN: threshold 700, tolerance 100 readable on-chain")
-    
-        payee_contract = contract.connect(payee)
-        payer2_contract = contract.connect(payer2)
-        payee2_contract = contract.connect(payee2)
-        now0 = int(time.time())
-    
-        # ---- (P0-a) EXACT REPRO interleaving: create A, create B, then
-        # interleaved adds. Deadlines: first milestones now+5400, second
-        # milestones now+7200 (strictly increasing per escrow).
-        receipt = contract.create_escrow(args=[payee.address]).transact(
-            fees=FEES, wait_interval=10000, wait_retries=30
-        )
-        assert tx_execution_succeeded(receipt)
-        a_id = 0
-        print(f"create_escrow A (id {a_id}) tx: {_tx_hash(receipt)}")
-        receipt = contract.create_escrow(args=[payee.address]).transact(
-            fees=FEES, wait_interval=10000, wait_retries=30
-        )
-        assert tx_execution_succeeded(receipt)
-        b_id = 1
-        print(f"create_escrow B (id {b_id}) tx: {_tx_hash(receipt)}")
-    
-        # (P2) Zero-address payee must revert.
-        assert _attempt(
-            lambda: contract.create_escrow(
-                args=["0x0000000000000000000000000000000000000000"]
-            ).transact(fees=FEES, wait_interval=10000, wait_retries=30)
-        ), "create_escrow for the zero address must fail"
-        print("(P2) PROVEN: zero-address payee reverts")
-    
-        # (P0-c) Different-users escrow E, created mid-setup of A/B.
-        receipt = payer2_contract.create_escrow(args=[payee2.address]).transact(
-            fees=FEES, wait_interval=10000, wait_retries=30
-        )
-        assert tx_execution_succeeded(receipt)
-        e_id = 2
-        print(f"create_escrow E by payer2 (id {e_id}) tx: {_tx_hash(receipt)}")
-    
-        # Interleaved milestone adds: A0, B0, A1, B1, then E0, E1, then the
-        # skewed pair C/D created and added interleaved as well.
-        _transact_ok(
-            lambda: contract.add_milestone(args=[a_id, DESC_SOURCE, A0, now0 + 5400]).transact(
-                fees=FEES, wait_interval=10000, wait_retries=30
-            ),
-            "add_milestone A/0 (0.001 GEN)",
-        )
-        _transact_ok(
-            lambda: contract.add_milestone(args=[b_id, DESC_SOURCE, B0, now0 + 5400]).transact(
-                fees=FEES, wait_interval=10000, wait_retries=30
-            ),
-            "add_milestone B/0 (0.002 GEN)",
-        )
-        _transact_ok(
-            lambda: contract.add_milestone(args=[a_id, DESC_TESTS, A1, now0 + 7200]).transact(
-                fees=FEES, wait_interval=10000, wait_retries=30
-            ),
-            "add_milestone A/1 (0.003 GEN)",
-        )
-        _transact_ok(
-            lambda: contract.add_milestone(args=[b_id, DESC_TESTS, B1, now0 + 7200]).transact(
-                fees=FEES, wait_interval=10000, wait_retries=30
-            ),
-            "add_milestone B/1 (0.004 GEN)",
-        )
-        _transact_ok(
-            lambda: payer2_contract.add_milestone(args=[e_id, DESC_SOURCE, E0, now0 + 5400]).transact(
-                fees=FEES, wait_interval=10000, wait_retries=30
-            ),
-            "add_milestone E/0 (0.001 GEN, payer2)",
-        )
-        _transact_ok(
-            lambda: payer2_contract.add_milestone(args=[e_id, DESC_TESTS, E1, now0 + 7200]).transact(
-                fees=FEES, wait_interval=10000, wait_retries=30
-            ),
-            "add_milestone E/1 (0.001 GEN, payer2)",
-        )
-    
-        # (P0-b) Skewed pair C/D, same interleaving shape.
-        receipt = contract.create_escrow(args=[payee.address]).transact(
-            fees=FEES, wait_interval=10000, wait_retries=30
-        )
-        assert tx_execution_succeeded(receipt)
-        c_id = 3
-        print(f"create_escrow C (id {c_id}) tx: {_tx_hash(receipt)}")
-        receipt = contract.create_escrow(args=[payee.address]).transact(
-            fees=FEES, wait_interval=10000, wait_retries=30
-        )
-        assert tx_execution_succeeded(receipt)
-        d_id = 4
-        print(f"create_escrow D (id {d_id}) tx: {_tx_hash(receipt)}")
-        _transact_ok(
-            lambda: contract.add_milestone(args=[c_id, DESC_SOURCE, C0, now0 + 5400]).transact(
-                fees=FEES, wait_interval=10000, wait_retries=30
-            ),
-            "add_milestone C/0 (0.001 GEN)",
-        )
-        _transact_ok(
-            lambda: contract.add_milestone(args=[d_id, DESC_SOURCE, D0, now0 + 5400]).transact(
-                fees=FEES, wait_interval=10000, wait_retries=30
-            ),
-            "add_milestone D/0 (0.100 GEN)",
-        )
-        _transact_ok(
-            lambda: contract.add_milestone(args=[c_id, DESC_TESTS, C1, now0 + 7200]).transact(
-                fees=FEES, wait_interval=10000, wait_retries=30
-            ),
-            "add_milestone C/1 (0.001 GEN)",
-        )
-        _transact_ok(
-            lambda: contract.add_milestone(args=[d_id, DESC_TESTS, D1, now0 + 7200]).transact(
-                fees=FEES, wait_interval=10000, wait_retries=30
-            ),
-            "add_milestone D/1 (0.001 GEN)",
-        )
-    
-        # ---- No aliasing: each escrow sees only its own milestones,
-        # amounts, and escrow_ids. On v1.0.1 A and B both saw (A0, B0).
-        assert _milestone(contract, a_id, 0)["amount"] == A0
-        assert _milestone(contract, a_id, 0)["escrow_id"] == a_id
-        assert _milestone(contract, a_id, 1)["amount"] == A1
-        assert _milestone(contract, a_id, 1)["escrow_id"] == a_id
-        assert _milestone(contract, b_id, 0)["amount"] == B0
-        assert _milestone(contract, b_id, 0)["escrow_id"] == b_id
-        assert _milestone(contract, b_id, 1)["amount"] == B1
-        assert _milestone(contract, b_id, 1)["escrow_id"] == b_id
-        assert _milestone(contract, c_id, 0)["amount"] == C0
-        assert _milestone(contract, c_id, 1)["amount"] == C1
-        assert _milestone(contract, d_id, 0)["amount"] == D0
-        assert _milestone(contract, d_id, 1)["amount"] == D1
-        assert _milestone(contract, e_id, 0)["amount"] == E0
-        assert _milestone(contract, e_id, 1)["amount"] == E1
-        assert contract.milestone_count(args=[]).call() == 10
-        print("(P0) PROVEN: no aliasing - each escrow sees only its own "
-              "milestones with its own amounts")
-    
-        # (P2) pending_total is 0 before funding, although totals are set.
-        assert _escrow(contract, a_id)["total"] == TOTAL_A
-        assert _escrow(contract, a_id)["pending_total"] == 0
-        assert _escrow(contract, a_id)["funded"] is False
-        # (P2) is_contested returns False for a PENDING milestone instead
-        # of reverting (v1.0.1 reverted here).
-        assert contract.is_contested(args=[a_id, 0]).call() is False
-        print("(P2) PROVEN: pending_total 0 when unfunded; is_contested "
-              "False for PENDING instead of reverting")
-    
-        # ---- Fund everything.
-        _transact_ok(
-            lambda: contract.fund_escrow(args=[a_id]).transact(
-                value=TOTAL_A, fees=FEES, wait_interval=10000, wait_retries=30
-            ),
-            "fund_escrow A (0.004 GEN)",
-        )
-        _transact_ok(
-            lambda: contract.fund_escrow(args=[b_id]).transact(
-                value=TOTAL_B, fees=FEES, wait_interval=10000, wait_retries=30
-            ),
-            "fund_escrow B (0.006 GEN)",
-        )
-        _transact_ok(
-            lambda: contract.fund_escrow(args=[c_id]).transact(
-                value=TOTAL_C, fees=FEES, wait_interval=10000, wait_retries=30
-            ),
-            "fund_escrow C (0.002 GEN)",
-        )
-        _transact_ok(
-            lambda: contract.fund_escrow(args=[d_id]).transact(
-                value=TOTAL_D, fees=FEES, wait_interval=10000, wait_retries=30
-            ),
-            "fund_escrow D (0.101 GEN)",
-        )
-        _transact_ok(
-            lambda: payer2_contract.fund_escrow(args=[e_id]).transact(
-                value=TOTAL_E, fees=FEES, wait_interval=10000, wait_retries=30
-            ),
-            "fund_escrow E (0.002 GEN, payer2)",
-        )
-        assert _escrow(contract, a_id)["pending_total"] == TOTAL_A
-        print("All five escrows funded: A 0.004, B 0.006, C 0.002, D 0.101, "
-              "E 0.002 GEN (total 0.115 GEN)")
-    
-        # ---- (P1) URL validation reverts on A/0, before the real submit.
-        print("(P1) Submitting A/0 with invalid evidence (each must fail)...")
-        assert _attempt(
-            lambda: payee_contract.submit_milestone(
-                args=[a_id, 0, "foo,bar", "done"]
-            ).transact(fees=FEES, wait_interval=10000, wait_retries=30)
-        ), "submit with bare strings 'foo,bar' must fail"
-        assert _attempt(
-            lambda: payee_contract.submit_milestone(
-                args=[a_id, 0, f"https://user:pass@raw.githubusercontent.com/x,{README_RAW}", "done"]
-            ).transact(fees=FEES, wait_interval=10000, wait_retries=30)
-        ), "submit with a userinfo URL must fail"
-        assert _attempt(
-            lambda: payee_contract.submit_milestone(
-                args=[a_id, 0, f"https://127.0.0.1/secret,{README_RAW}", "done"]
-            ).transact(fees=FEES, wait_interval=10000, wait_retries=30)
-        ), "submit with a private-host URL must fail"
-        m_a0 = _milestone(contract, a_id, 0)
-        assert m_a0["status"] == "PENDING", f"A/0 must stay PENDING, got {m_a0}"
-        assert m_a0["evidence_urls"] == "", f"A/0 must store no evidence, got {m_a0}"
-        print("(P1) PROVEN: URL validation rejects bare strings, userinfo, "
-              "and private hosts at submit; milestone still PENDING")
-    
-        # ---- (P0-a) Verify A/0 and B/0 (the report's exact steps 9-10),
-        # submitting each second milestone as soon as its predecessor
-        # settles, so the now+7200 deadlines are never at risk.
-        _verify_met(contract, payee_contract, a_id, 0, "A/0", EVIDENCE_STATEMENT)
-        _transact_ok(
-            lambda: payee_contract.submit_milestone(
-                args=[a_id, 1, f"{CONTRACT_RAW},{README_RAW}", EVIDENCE_STATEMENT]
-            ).transact(fees=FEES, wait_interval=10000, wait_retries=30),
-            "submit_milestone A/1 (reachable: the v1.0.1 bug made it unreachable)",
-        )
-        assert _milestone(contract, a_id, 1)["status"] == "SUBMITTED"
->       _verify_met(contract, payee_contract, b_id, 0, "B/0", EVIDENCE_STATEMENT)
-
-tests/integration/test_v102_concurrent.py:478: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-
-contract = Contract(address='0x37ef715500EC205235632bAB86B41Ac2a3A84a01', account=<eth_account.signers.local.LocalAccount object ...crow_id', 'int'], ['milestone_index', 'int']], 'kwparams': {}, 'readonly': False, 'ret': 'string', 'payable': False}}})
-payee_contract = Contract(address='0x37ef715500EC205235632bAB86B41Ac2a3A84a01', account=<eth_account.signers.local.LocalAccount object ...crow_id', 'int'], ['milestone_index', 'int']], 'kwparams': {}, 'readonly': False, 'ret': 'string', 'payable': False}}})
-escrow_id = 1, index = 0, label = 'B/0'
-statement = 'Contract source contracts/milestone_escrow.py and README.md published in the public repository github.com/koplokoplokoplo/genlayer-milestone-escrow.'
-
-    def _verify_met(contract, payee_contract, escrow_id, index, label, statement):
-        _transact_ok(
-            lambda: payee_contract.submit_milestone(
-                args=[escrow_id, index, f"{CONTRACT_RAW},{README_RAW}", statement]
-            ).transact(fees=FEES, wait_interval=10000, wait_retries=30),
-            f"submit_milestone {label}",
-        )
-        m = _verify_with_retry(contract, escrow_id, index, label)
-        print(f"\n  Milestone {label} settled: {json.dumps(m, indent=2)}")
->       assert m["status"] == "MET", f"{label} must settle MET, got {m}"
-E       AssertionError: B/0 must settle MET, got {'amount': 2000000000000000, 'confidence_milli': 200, 'deadline': 1798607429, 'description': 'Publish the MilestoneEscrow v1.0.2 contract source and README in the public repository', 'dissensus_milli': 800, 'escrow_id': 1, 'evidence_text': 'Contract source contracts/milestone_escrow.py and README.md published in the public repository github.com/koplokoplokoplo/genlayer-milestone-escrow.', 'evidence_urls': 'https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/contracts/milestone_escrow.py,https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/README.md', 'status': 'NOT_MET', 'successful_sources': 2}
-E       assert 'NOT_MET' == 'MET'
-E         
-E         - MET
-E         + NOT_MET
-
-tests/integration/test_v102_concurrent.py:212: AssertionError
-=============================== warnings summary ===============================
-tests/integration/test_v102_concurrent.py:218
-  /home/hatch/workspace/genlayer-milestone-escrow/tests/integration/test_v102_concurrent.py:218: PytestUnknownMarkWarning: Unknown pytest.mark.integration - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
-    @pytest.mark.integration
-
--- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-=========================== short test summary info ============================
-FAILED tests/integration/test_v102_concurrent.py::test_v102_concurrent_setup_regression
-================== 1 failed, 1 warning in 2330.43s (0:38:50) ===================
-EXIT=1
+  Milestone C/0 settled: {
+  "amount": 1000000000000000,
+  "confidence_milli": 950,
+  "deadline": 1798619104,
+  "description": "Publish the MilestoneEscrow v1.0.2 contract source and README in the public repository",
+  "dissensus_milli": 50,
+  "escrow_id": 3,
+  "evidence_text": "Contract source contracts/milestone_escrow.py and README.md published in the public repository github.com/koplokoplokoplo/genlayer-milestone-escrow.",
+  "evidence_urls": "https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/contracts/milestone_escrow.py,https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/README.md",
+  "status": "MET",
+  "successful_sources": 2
+}
+  submit_milestone C/1 (attempt 1) tx: 0x71cc8f66a0b8a4f7aa6561332cee87faab4aa841e706909db6267b624c35312c
+  C/1 (attempt 1): first attempt failed (UNPROVEN C/1 (attempt 1): verify tx raised: Transaction 0x6d25cad1f118d120ce91a191bc165d943738d4feea5c8bf8a48be8496c74098a did not reach 'decided' after 150 attempts (polling every 10000ms for a total of 1500.0s). Last observed lifecycle state: 'processing'. This may indicate the transaction is still processing, or the network is experiencing delays. Consider increasing 'retries' or 'interval' parameters.
+Transaction object simplified: {
+  "hash": "0x6d25cad1f118d120ce91a191bc165d943738d4feea5c8bf8a48be8496c74098a",
+  "from_address": "0x170dAe6F8C0544453d7d219b2e98Fd4AfD002AA4",
+  "to_address": "0x77ab432f73CdA92e8D30342c7CDe95D904b6fD15",
+  "data": {
+    "calldata": {
+      "readable": "{\"\":\"verify_milestone\",\"args\":[3,1]}"
+    },
+    "fee_value": "100000000000010352",
+    "salt_nonce": 0,
+    "user_value": 0,
+    "valid_until": 1798621444,
+    "fee_accounting": {
+      "sender": "0x170dAe6F8C0544453d7d219b2e98Fd4AfD002AA4",
+      "source": "submission",
+      "status": "active",
+      "top_ups": [
+        {
+          "amount": "100000000000010352",
+          "sender": "0x170dAe6F8C0544453d7d219b2e98Fd4AfD002AA4",
+          "messageFees": 0,
+          "primaryAmount": "100000000000010352",
+          "feesDistribution": {
+            "rotations": [
+              3
+            ],
+            "appealRounds": 0,
+            "totalMessageFees": 0,
+            "executionConsumed": 0,
+            "receiptFeeMaxGasPrice": 300000000,
+            "storageFeeMaxGasPrice": 300000000,
+            "maxPriceGenPerTimeUnit": 2,
+            "executionBudgetPerRound": "25000000000000000",
+            "leaderTimeunitsAllocation": 100,
+            "validatorTimeunitsAllocation": 200
+          }
+        }
+      ],
+      "version": 2,
+      "user_value": 0,
+      "contributions": [
+        {
+          "amount": "100000000000010352",
+          "message": 0,
+          "overlay": 1552,
+          "primary": "100000000000008800",
+          "depositor": "0x170dAe6F8C0544453d7d219b2e98Fd4AfD002AA4"
+        }
+      ],
+      "locked_prices": {
+        "genPerTimeUnit": 1,
+        "receiptGasPrice": 250000000,
+        "storageUnitPrice": 250000000
+      },
+      "paid_fee_value": "100000000000010352",
+      "total_refunded": 0,
+      "policy_snapshot": {
+        "intrinsic_gas": 21000,
+        "extra_exec_gas": 210000,
+        "gen_per_time_unit": 1,
+        "receipt_gas_price": 250000000,
+        "storage_unit_price": 250000000,
+        "bootloader_overhead": 60000,
+        "max_messages_per_tx": 0,
+        "gas_per_changed_slot": 1000,
+        "max_commit_timeunits": 600,
+        "max_eq_outputs_bytes": 0,
+        "min_commit_timeunits": 30,
+        "calldata_gas_per_byte": 16,
+        "max_propose_timeunits": 600,
+        "min_propose_timeunits": 30,
+        "receipt_wrapper_bytes": 1024,
+        "time_unit_overlay_bps": 1500,
+        "max_allocated_messages": 20,
+        "min_external_gas_limit": 0,
+        "fixed_message_reveal_gas": 100000,
+        "fixed_propose_receipt_gas": 210000,
+        "max_allocation_tree_depth": 5,
+        "default_external_gas_limit": 500000,
+        "max_submitted_messages_bytes": 0,
+        "enforce_v06_submission_config": 1
+      },
+      "fees_distribution": {
+        "rotations": [
+          3
+        ],
+        "appealRounds": 0,
+        "totalMessageFees": 0,
+        "executionConsumed": 0,
+        "receiptFeeMaxGasPrice": 300000000,
+        "storageFeeMaxGasPrice": 300000000,
+        "maxPriceGenPerTimeUnit": 2,
+        "executionBudgetPerRound": "25000000000000000",
+        "leaderTimeunitsAllocation": 100,
+        "validatorTimeunitsAllocation": 200
+      },
+      "primary_fee_spent": 0,
+      "appeal_bonds_total": 0,
+      "message_fee_budget": 0,
+      "primary_fee_budget": "100000000000010352",
+      "required_fee_value": "100000000000010352",
+      "funding_overlay_bps": 1500,
+      "appeal_funding_total": 0,
+      "message_fee_consumed": 0,
+      "message_fee_refunded": 0,
+      "primary_fee_refunded": 0,
+      "primary_fee_required": "100000000000010352",
+      "selection_pool_count": 20,
+      "execution_budget_total": "100000000000000000",
+      "execution_fee_consumed": 0,
+      "untracked_contributions": 0,
+      "activation_prices_locked": true,
+      "selection_pool_addresses": [
+        "0x5e880d85a70de78ddef86236d57c42e73f560615",
+        "0xbe58b43df1d991e054f743cc5571dd7029f3b888",
+        "0x6dc61b906f74f44612c5545b0b79486133b3556d",
+        "0xe74a9088ad4d6dbf3c8cabcc0b91072d2a8c8afa",
+        "0xee46b9dc4c860149b1d140840284e5374854e746",
+        "0x23a15a452f19d1b616276fedc5b8b51d69082959",
+        "0x813890bc5bedeb4f5437570962379f04738f18cb",
+        "0x6fe9de3d0adc76d6416a13cd8107aae49a3cf98f",
+        "0x88e148da14d45c5a5dd2db25e776ebcbce0df539",
+        "0x725ab89db6a9dd886ba71bc5e63a01070c325be3",
+        "0xe358f855c96d8e7243836cf986eb037175b9467e",
+        "0x21e4f7ba6ec0fbf70c019fbc0f9a797c3ed1f969",
+        "0x240d2d7c8df220110c26cfffc532479319cca0dc",
+        "0x19a02f95418a6c76091cda37c4fc542ca82805c9",
+        "0x1b490819e040562a5fb40cd64b1c70d4419c38d1",
+        "0x5744305308d62592b7de585e1999c4ea51e03c29",
+        "0x534af64ffb6796bc69abf4c26c50788f1ffafe56",
+        "0x62718fbdf0509a398aa525c152d60c1f7a9d33d3",
+        "0x22eda431b7fbc1216bae3b077a78c973a8719c58",
+        "0x4eead269a60bb89c98a23c1bcd0bd101cafd90e0"
+      ],
+      "time_unit_overlay_budget": 1552,
+      "appeal_bonds_payout_total": 0,
+      "message_allocation_policy": "open",
+      "genvm_message_fee_consumed": 0,
+      "appeal_bond_sender_refunded": 0,
+      "external_message_fee_settled": 0,
+      "external_message_fee_reserved": 0,
+      "appeal_charge_surplus_refunded": 0,
+      "external_message_fee_remainder": 0,
+      "message_allocations_restricted": false,
+      "external_message_fee_reimbursed": 0
+    },
+    "fees_distribution": {
+      "rotations": [
+        3
+      ],
+      "appealRounds": 0,
+      "totalMessageFees": 0,
+      "executionConsumed": 0,
+      "receiptFeeMaxGasPrice": 300000000,
+      "storageFeeMaxGasPrice": 300000000,
+      "maxPriceGenPerTimeUnit": 2,
+      "executionBudgetPerRound": "25000000000000000",
+      "leaderTimeunitsAllocation": 100,
+      "validatorTimeunitsAllocation": 200
+    },
+    "message_allocations_count": 0
+  },
+  "value": 0,
+  "type": 2,
+  "txExecutionResult": 1,
+  "txExecutionResultName": "FINISHED_WITH_RETURN",
+  "fees": {
+    "deposit": "100000000000010352",
+    "userValue": "0",
+    "distribution": {
+      "leaderTimeunitsAllocation": "100",
+      "validatorTimeunitsAllocation": "200",
+      "appealRounds": "0",
+      "executionBudgetPerRound": "25000000000000000",
+      "totalMessageFees": "0",
+      "rotations": [
+        "3"
+      ],
+      "maxPriceGenPerTimeUnit": "2",
+      "storageFeeMaxGasPrice": "300000000",
+      "receiptFeeMaxGasPrice": "300000000"
+    },
+    "locked": {
+      "genPerTimeUnit": "1",
+      "storageUnitPrice": "250000000",
+      "receiptGasPrice": "250000000"
+    },
+    "consumed": {
+      "executionConsumed": "0",
+      "storageFeeUsed": "0",
+      "messageFeesConsumed": "0",
+      "messageFeesBudgetTotal": "0",
+      "leaderTimeunitsUsed": "6",
+      "validatorTimeunitsUsed": "0",
+      "perRound": [
+        {
+          "round": 0,
+          "consensusRound": "",
+          "leaderTimeunits": "6",
+          "validatorTimeunits": "0",
+          "maxValidatorTimeunits": "0"
+        }
+      ]
+    }
+  },
+  "result": 5,
+  "consensus_data": {
+    "votes": {},
+    "leader_receipt": [
+      {
+        "execution_result": "SUCCESS",
+        "genvm_result": {
+          "stderr": "",
+          "stdout": "",
+          "raw_error": null,
+          "error_code": null,
+          "error_description": null,
+          "data_fees_consumed": {
+            "message_fee": 0,
+            "nondet_outputs": 0,
+            "execution_data_gas": 0,
+            "submitted_messages": 0,
+            "submitted_messages_count": 0
+          },
+          "data_fees_remaining": {
+            "message_fee": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+            "nondet_outputs": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+            "execution_data_gas": "25000000000000000",
+            "submitted_messages": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+            "submitted_messages_count": 20
+          },
+          "fee_policy_snapshot": {
+            "intrinsic_gas": 21000,
+            "extra_exec_gas": 210000,
+            "gen_per_time_unit": 1,
+            "receipt_gas_price": 250000000,
+            "storage_unit_price": 250000000,
+            "bootloader_overhead": 60000,
+            "max_messages_per_tx": 0,
+            "gas_per_changed_slot": 1000,
+            "max_commit_timeunits": 600,
+            "max_eq_outputs_bytes": 0,
+            "min_commit_timeunits": 30,
+            "calldata_gas_per_byte": 16,
+            "max_propose_timeunits": 600,
+            "min_propose_timeunits": 30,
+            "receipt_wrapper_bytes": 1024,
+            "time_unit_overlay_bps": 1500,
+            "max_allocated_messages": 20,
+            "min_external_gas_limit": 0,
+            "fixed_message_reveal_gas": 100000,
+            "fixed_propose_receipt_gas": 210000,
+            "max_allocation_tree_depth": 5,
+            "default_external_gas_limit": 500000,
+            "max_submitted_messages_bytes": 0,
+            "enforce_v06_submission_config": 1
+          },
+          "data_fee_bucket_totals": {
+            "message_fee": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+            "nondet_outputs": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+            "execution_data_gas": "25000000000000000",
+            "submitted_messages": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+            "submitted_messages_count": 20
+          }
+        },
+        "mode": "leader",
+        "vote": null,
+        "node_config": {
+          "stake": 100,
+          "address": "0x5e880d85a70De78dDEf86236d57c42e73F560615",
+          "primary_model": {
+            "model": "policy:prd-gpt-6.1-sol",
+            "config": {
+              "policy_ir": [
+                "policy",
+                [
+                  "and",
+                  [
+                    "meets_req"
+                  ],
+                  [
+                    "not",
+                    [
+                      "is",
+                      "disabled"
+                    ]
+                  ],
+                  [
+                    "cmp",
+                    "success_rate",
+                    "ge",
+                    0.2
+                  ],
+                  [
+                    "or",
+                    [
+                      "family_eq",
+                      "gpt-6.1-sol"
+                    ],
+                    [
+                      "family_eq",
+                      "gemini-3.5-flash-lite"
+                    ],
+                    [
+                      "family_eq",
+                      "gpt-oss-120b"
+                    ]
+                  ]
+                ],
+                [
+                  "add",
+                  [
+                    "scale",
+                    100,
+                    [
+                      "gate",
+                      [
+                        "family_eq",
+                        "gpt-6.1-sol"
+                      ],
+                      [
+                        "lit",
+                        1
+                      ]
+                    ]
+                  ],
+                  [
+                    "scale",
+                    10,
+                    [
+                      "gate",
+                      [
+                        "family_eq",
+                        "gemini-3.5-flash-lite"
+                      ],
+                      [
+                        "lit",
+                        1
+                      ]
+                    ]
+                  ],
+                  [
+                    "scale",
+                    1,
+                    [
+                      "gate",
+                      [
+                        "family_eq",
+                        "gpt-oss-120b"
+                      ],
+                      [
+                        "lit",
+                        1
+                      ]
+                    ]
+                  ],
+                  [
+                    "scale",
+                    0.25,
+                    [
+                      "neg",
+                      [
+                        "normalize",
+                        [
+                          "field",
+                          "price_in"
+                        ]
+                      ]
+                    ]
+                  ],
+                  [
+                    "scale",
+                    0.45,
+                    [
+                      "neg",
+                      [
+                        "normalize",
+                        [
+                          "field",
+                          "price_out"
+                        ]
+                      ]
+                    ]
+                  ],
+                  [
+                    "scale",
+                    0.2,
+                    [
+                      "field",
+                      "success_rate"
+                    ]
+                  ],
+                  [
+                    "scale",
+                    0.1,
+                    [
+                      "neg",
+                      [
+                        "normalize",
+                        [
+                          "field",
+                          "latency_ms"
+                        ]
+                      ]
+                    ]
+                  ]
+                ],
+                [
+                  "argmax"
+                ],
+                [
+                  "id"
+                ],
+                [
+                  "always",
+                  {
+                    "action": "next_candidate"
+                  }
+                ]
+              ],
+              "timeout_ms": 22000,
+              "first_token_timeout_ms": 7000
+            },
+            "plugin": "openai-compatible",
+            "provider": "llm-router",
+            "plugin_config": {
+              "api_url": "https://router.ygr.ai",
+              "api_key_env_var": "LLM_ROUTER_API_KEY"
+            },
+            "fallback_validator": "0x22Eda431B7fBC1216baE3b077a78c973a8719c58"
+          },
+          "secondary_model": {
+            "model": "anthropic/claude-sonnet-5.5",
+            "config": {
+              "models": [
+                "anthropic/claude-sonnet-5.5",
+                "openai/gpt-6.1-sol",
+                "google/gemini-3.5-flash-lite"
+              ]
+            },
+            "plugin": "openai-compatible",
+            "address": "0x22Eda431B7fBC1216baE3b077a78c973a8719c58",
+            "provider": "openrouter",
+            "plugin_config": {
+              "api_url": "https://openrouter.ai/api",
+              "api_key_env_var": "OPENROUTERAPIKEY"
+            }
+          }
+        },
+        "calldata": {
+          "readable": "{\"\":\"verify_milestone\",\"args\":[3,1]}"
+        },
+        "eq_outputs": {
+          "0": {
+            "status": "return",
+            "payload": {
+              "readable": "\"{\\\"confidence_milli\\\":200,\\\"has_two_sources\\\":true,\\\"settlement\\\":\\\"NOT_MET\\\",\\\"successful_sources\\\":3,\\\"verdict\\\":\\\"NOT_MET\\\"}\""
+            }
+          }
+        },
+        "result": {
+          "status": "return",
+          "payload": {
+            "readable": "\"NOT_MET\""
+          }
+        }
+      }
+    ]
+  },
+  "gaslimit": 23,
+  "nonce": 23,
+  "created_at": "2026-12-30T08:04:06.433202+00:00",
+  "leader_only": false,
+  "execution_mode": "NORMAL",
+  "origin_address": "0x170dAe6F8C0544453d7d219b2e98Fd4AfD002AA4",
+  "triggered_on": null,
+  "appeal_validators_timeout": false,
+  "sim_config": null,
+  "value_credited": false,
+  "sender": "0x170dAe6F8C0544453d7d219b2e98Fd4AfD002AA4",
+  "recipient": "0x77ab432f73CdA92e8D30342c7CDe95D904b6fD15",
+  "tx_id": "0x6d25cad1f118d120ce91a191bc165d943738d4feea5c8bf8a48be8496c74098a",
+  "activator": "",
+  "last_leader": "0x5e880d85a70De78dDEf86236d57c42e73F560615",
+  "result_name": "NO_MAJORITY",
+  "num_of_rounds": "0",
+  "last_round": {
+    "round": "0",
+    "leader_index": "0",
+    "votes_committed": "0",
+    "votes_revealed": "0",
+    "appeal_bond": "0",
+    "rotations_left": "3",
+    "result": 5
+  },
+  "lifecycle": {
+    "state": "processing",
+    "phase": "committing"
+  }
+}); retrying once...

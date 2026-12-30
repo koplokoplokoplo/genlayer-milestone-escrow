@@ -297,7 +297,10 @@ Do not use it with mainnet funds.
   independent: two pages the payee controls can still corroborate each
   other, and the contract does not enforce domain diversity. The prompt
   instructs the model to check publisher independence, but that check is
-  model judgment, not a deterministic gate.
+  model judgment, not a deterministic gate. The heuristic itself was
+  proven live on Studionet Dec 30: the README raw URL plus the README
+  blob URL (two renderings of the same page) counted as one source
+  (successful_sources 1) and settled NOT_MET at confidence 0.
 - A NOT_MET milestone can be resubmitted and re-verified without limit
   until its deadline. There is no attempt cap or cooldown, and anyone
   can call `verify_milestone()`. Because the verdict is stochastic, a
