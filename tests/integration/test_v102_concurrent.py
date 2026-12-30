@@ -76,6 +76,18 @@ CONTRACT_RAW = (
     "https://raw.githubusercontent.com/koplokoplokoplo/"
     "genlayer-milestone-escrow/main/contracts/milestone_escrow.py"
 )
+TESTS_RAW = (
+    "https://raw.githubusercontent.com/koplokoplokoplo/"
+    "genlayer-milestone-escrow/main/tests/test_verification_gate.py"
+)
+# Evidence must match the milestone description: the /0 milestones
+# claim the contract source and README are published (contract +
+# README), the /1 milestones claim the offline test suite is published
+# (contract + README + the test file itself). Runs 3 and 5 showed the
+# /1 claim settling NOT_MET repeatedly when the test file was missing
+# from the evidence: validators correctly demand the file itself.
+EVIDENCE_SOURCE = f"{CONTRACT_RAW},{README_RAW}"
+EVIDENCE_TESTS = f"{CONTRACT_RAW},{README_RAW},{TESTS_RAW}"
 
 A0 = 1 * 10**15  # 0.001 GEN
 B0 = 2 * 10**15  # 0.002 GEN
@@ -105,6 +117,12 @@ EVIDENCE_STATEMENT = (
     "Contract source contracts/milestone_escrow.py and README.md "
     "published in the public repository "
     "github.com/koplokoplokoplo/genlayer-milestone-escrow."
+)
+EVIDENCE_STATEMENT_TESTS = (
+    "Contract source contracts/milestone_escrow.py, README.md, and "
+    "the offline verification-gate test suite "
+    "tests/test_verification_gate.py published in the public "
+    "repository github.com/koplokoplokoplo/genlayer-milestone-escrow."
 )
 
 MAX_WAIT_SECONDS = 900
@@ -204,7 +222,7 @@ def _verify_with_retry(contract, escrow_id, index, label):
         return _verify_once(contract, escrow_id, index, label + " (retry)")
 
 
-def _verify_met(contract, payee_contract, escrow_id, index, label, statement):
+def _verify_met(contract, payee_contract, escrow_id, index, label, statement, urls):
     # Submit + verify, expecting MET. The verdict is stochastic: the
     # same evidence that settled MET for A/0 settled NOT_MET 200 for
     # B/0 in the first run of this file, and C/1 settled NOT_MET 1000
@@ -214,7 +232,7 @@ def _verify_met(contract, payee_contract, escrow_id, index, label, statement):
     for attempt_no in (1, 2, 3):
         _transact_ok(
             lambda: payee_contract.submit_milestone(
-                args=[escrow_id, index, f"{CONTRACT_RAW},{README_RAW}", statement]
+                args=[escrow_id, index, urls, statement]
             ).transact(fees=FEES, wait_interval=10000, wait_retries=30),
             f"submit_milestone {label} (attempt {attempt_no})",
         )
@@ -490,18 +508,18 @@ def test_v102_concurrent_setup_regression():
     # ---- (P0-a) Verify A/0 and B/0 (the report's exact steps 9-10),
     # submitting each second milestone as soon as its predecessor
     # settles, so the now+4800 deadlines are never at risk.
-    _verify_met(contract, payee_contract, a_id, 0, "A/0", EVIDENCE_STATEMENT)
+    _verify_met(contract, payee_contract, a_id, 0, "A/0", EVIDENCE_STATEMENT, EVIDENCE_SOURCE)
     _transact_ok(
         lambda: payee_contract.submit_milestone(
-            args=[a_id, 1, f"{CONTRACT_RAW},{README_RAW}", EVIDENCE_STATEMENT]
+            args=[a_id, 1, EVIDENCE_TESTS, EVIDENCE_STATEMENT_TESTS]
         ).transact(fees=FEES, wait_interval=10000, wait_retries=30),
         "submit_milestone A/1 (reachable: the v1.0.1 bug made it unreachable)",
     )
     assert _milestone(contract, a_id, 1)["status"] == "SUBMITTED"
-    _verify_met(contract, payee_contract, b_id, 0, "B/0", EVIDENCE_STATEMENT)
+    _verify_met(contract, payee_contract, b_id, 0, "B/0", EVIDENCE_STATEMENT, EVIDENCE_SOURCE)
     _transact_ok(
         lambda: payee_contract.submit_milestone(
-            args=[b_id, 1, f"{CONTRACT_RAW},{README_RAW}", EVIDENCE_STATEMENT]
+            args=[b_id, 1, EVIDENCE_TESTS, EVIDENCE_STATEMENT_TESTS]
         ).transact(fees=FEES, wait_interval=10000, wait_retries=30),
         "submit_milestone B/1 (reachable: the v1.0.1 bug made it unreachable)",
     )
@@ -524,8 +542,8 @@ def test_v102_concurrent_setup_regression():
 
     # ---- (P0-b) Skewed pair: verify C/0 and C/1. C must release
     # exactly its own 0.002 GEN, never D's 0.100 GEN.
-    _verify_met(contract, payee_contract, c_id, 0, "C/0", EVIDENCE_STATEMENT)
-    _verify_met(contract, payee_contract, c_id, 1, "C/1", EVIDENCE_STATEMENT)
+    _verify_met(contract, payee_contract, c_id, 0, "C/0", EVIDENCE_STATEMENT, EVIDENCE_SOURCE)
+    _verify_met(contract, payee_contract, c_id, 1, "C/1", EVIDENCE_STATEMENT_TESTS, EVIDENCE_TESTS)
     assert _escrow(contract, c_id)["released_total"] == TOTAL_C
     assert _escrow(contract, c_id)["pending_total"] == 0
     assert _escrow(contract, d_id)["released_total"] == 0
