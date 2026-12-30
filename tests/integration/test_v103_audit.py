@@ -42,7 +42,12 @@ is violated FAILS the test):
       source + README raw URLs), verify MET >= 700 with
       successful_sources 2, redeem the milestone amount, claimable 0
       after. Also reads is_contested() on the MET milestone (must
-      return a bool, not revert).
+      return a bool, not revert). Then (d2) SECOND-MILESTONE SUBMIT
+      REACHABILITY: with G/0 MET, submit G/1 with the test-suite
+      evidence; it must accept the submit (on v1.0.1 the second
+      milestone of an interleaved escrow was unreachable). G/1 is
+      left SUBMITTED and refunded by the close-out after its
+      deadline.
   (c) VERIFY-AFTER-DEADLINE: fresh escrow, short deadline (now+600s),
       submit real evidence promptly, wait until the deadline passes,
       then verify_milestone MUST REVERT. Then claim_refund MUST succeed
@@ -92,6 +97,10 @@ README_RAW_RESPELLED = (
 CONTRACT_RAW = (
     "https://raw.githubusercontent.com/koplokoplokoplo/"
     "genlayer-milestone-escrow/main/contracts/milestone_escrow.py"
+)
+TESTS_RAW = (
+    "https://raw.githubusercontent.com/koplokoplokoplo/"
+    "genlayer-milestone-escrow/main/tests/test_verification_gate.py"
 )
 
 M1_AMOUNT = 2 * 10**15  # 0.002 GEN
@@ -299,7 +308,7 @@ def test_v103_audit_vectors_on_studionet():
 
     # ---- Escrow H: (a) normalized dedup at submit.
     h_id = base_id + 1
-    _make_escrow(contract, payee, h_id, now0, now0 + 3600, now0 + 7200,
+    _make_escrow(contract, payee, h_id, now0, now0 + 5400, now0 + 9000,
                  desc_source, desc_tests)
     print("(a) Submitting H/0 with the same README under two spellings "
           "(must fail)...")
@@ -316,7 +325,7 @@ def test_v103_audit_vectors_on_studionet():
 
     # ---- Escrow F: (b2) raw-vs-blob similarity at verify.
     f_id = base_id + 2
-    _make_escrow(contract, payee, f_id, now0, now0 + 3600, now0 + 7200,
+    _make_escrow(contract, payee, f_id, now0, now0 + 5400, now0 + 9000,
                  desc_source, desc_tests)
     print("(b2) Submitting F/0 with README raw + README blob "
           "(submit must succeed)...")
@@ -349,7 +358,7 @@ def test_v103_audit_vectors_on_studionet():
         "github.com/koplokoplokoplo/genlayer-milestone-escrow."
     )
     j_id = base_id + 5
-    _make_escrow(contract, payee, j_id, now0, now0 + 3600, now0 + 7200,
+    _make_escrow(contract, payee, j_id, now0, now0 + 5400, now0 + 9000,
                  fixture_desc, desc_tests)
     print("(b3) Submitting J/0 with two fixtures identical in the "
           "first 3000 chars, different in the tail...")
@@ -371,7 +380,7 @@ def test_v103_audit_vectors_on_studionet():
           "once, NOT_MET 0, funds locked")
 
     k_id = base_id + 6
-    _make_escrow(contract, payee, k_id, now0, now0 + 3600, now0 + 7200,
+    _make_escrow(contract, payee, k_id, now0, now0 + 5400, now0 + 9000,
                  fixture_desc, desc_tests)
     print("(b4) Submitting K/0 with two short fixtures that differ by "
           "one word...")
@@ -398,7 +407,7 @@ def test_v103_audit_vectors_on_studionet():
         "Publish the CertiK audit report for MilestoneEscrow and link "
         "it from the README"
     )
-    _make_escrow(contract, payee, e_id, now0, now0 + 3600, now0 + 7200,
+    _make_escrow(contract, payee, e_id, now0, now0 + 5400, now0 + 9000,
                  false_desc, desc_tests)
     false_statement = (
         "CertiK audit report published and linked from the README in "
@@ -440,7 +449,7 @@ def test_v103_audit_vectors_on_studionet():
     # ---- Escrow G: (d) happy-path regression, with the same
     # stochastic-NOT_MET resubmit retries as the concurrent run.
     g_id = base_id + 4
-    _make_escrow(contract, payee, g_id, now0, now0 + 3600, now0 + 7200,
+    _make_escrow(contract, payee, g_id, now0, now0 + 5400, now0 + 9000,
                  desc_source, desc_tests)
     mg0 = _verify_met(contract, payee_contract, g_id, 0, "G/0",
                       f"{CONTRACT_RAW},{README_RAW}", real_statement)
@@ -461,6 +470,24 @@ def test_v103_audit_vectors_on_studionet():
     print(f"redeem G/0 (0.002 GEN) tx: {_tx_hash(receipt)}")
     assert contract.claimable_of(args=[payee.address]).call() == 0
     print("(d) PROVEN: happy path MET, redeemed, claimable 0")
+
+    # ---- (d2) Second-milestone submit reachability on v1.0.3.
+    tests_statement = (
+        "Contract source contracts/milestone_escrow.py, README.md, and "
+        "the offline verification-gate test suite "
+        "tests/test_verification_gate.py published in the public "
+        "repository github.com/koplokoplokoplo/genlayer-milestone-escrow."
+    )
+    _transact_ok(
+        lambda: payee_contract.submit_milestone(
+            args=[g_id, 1, f"{CONTRACT_RAW},{README_RAW},{TESTS_RAW}",
+                  tests_statement]
+        ).transact(fees=FEES, wait_interval=10000, wait_retries=30),
+        "submit_milestone G/1 (second-milestone reachability)",
+    )
+    assert _milestone(contract, g_id, 1)["status"] == "SUBMITTED"
+    print("(d2) PROVEN: second milestone accepts a submit once the "
+          "first is MET; G/1 left SUBMITTED for the close-out refund")
 
     # ---- (c) VERIFY-AFTER-DEADLINE: escrow I/0 was submitted before
     # its deadline; the deadline has now passed (or wait until it does).
@@ -500,5 +527,5 @@ def test_v103_audit_vectors_on_studionet():
     print("(c) PROVEN: refund after deadline returned the full 0.005 GEN "
           "to the payer")
 
-    print("\nAll seven v1.0.3 audit vectors (a), (b), (b2), (b3), (b4), "
-          "(c), (d) proven on Studionet.")
+    print("\nAll eight v1.0.3 audit vectors (a), (b), (b2), (b3), (b4), "
+          "(c), (d), (d2) proven on Studionet.")
