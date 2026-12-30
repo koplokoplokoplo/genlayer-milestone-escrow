@@ -1,0 +1,53 @@
+INFO: File `gltest.config.yaml` found in the current directory, using it
+INFO: Clearing artifacts directory: artifacts
+INFO: Using the following configuration:
+INFO:   RPC URL: https://studio.genlayer.com/api
+INFO:   Selected Network: studionet
+INFO:   Available networks: ['localnet', 'studionet']
+INFO:   Selected chain type: studionet
+INFO:   Available chains: localnet, studio_devnet, studionet, testnet_bradbury, testnet_clarke
+INFO:   Contracts directory: contracts
+INFO:   Artifacts directory: artifacts
+INFO:   Environment: .env
+INFO:   Default wait interval: 3000 ms
+INFO:   Default wait retries: 50
+INFO:   Leader only mode: False
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/hatch/workspace/genlayer-prediction-market-resolver/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/hatch/workspace/genlayer-milestone-escrow
+plugins: genlayer-test-0.30.2, anyio-4.16.0
+collecting ... collected 1 item
+
+tests/integration/test_probe_v102.py::test_probe_v102_stranded 
+Probing MilestoneEscrow v1.0.2 at 0x7af83FC602bCC5708a5285a0C2360E82887066AD on Studionet
+Explorer: https://explorer-studio.genlayer.com/address/0x7af83FC602bCC5708a5285a0C2360E82887066AD
+Escrow count: 5
+Milestone count: 10
+Threshold: 700, tolerance: 100
+Escrow 0: {"funded": true, "milestone_count": 2, "next_pending": 1, "payee": "0x5348c6F26aFab16719779D6D79c0681A5372852a", "payer": "0xaf883229Cbd62456e51266081d999462fc95a727", "pending_total": 3000000000000000, "refunded_total": 0, "released_total": 1000000000000000, "total": 4000000000000000}
+  milestone 0: status=MET amount=1000000000000000 escrow_id=0 conf=1000 sources=2
+  milestone 1: status=SUBMITTED amount=3000000000000000 escrow_id=0 conf=0 sources=0
+Escrow 1: {"funded": true, "milestone_count": 2, "next_pending": 1, "payee": "0x5348c6F26aFab16719779D6D79c0681A5372852a", "payer": "0xaf883229Cbd62456e51266081d999462fc95a727", "pending_total": 4000000000000000, "refunded_total": 0, "released_total": 2000000000000000, "total": 6000000000000000}
+  milestone 0: status=MET amount=2000000000000000 escrow_id=1 conf=950 sources=2
+  milestone 1: status=SUBMITTED amount=4000000000000000 escrow_id=1 conf=0 sources=0
+Escrow 2: {"funded": true, "milestone_count": 2, "next_pending": 0, "payee": "0xb4858A3d3b020f79d54596494eac20D9fE317B1c", "payer": "0x1ec81E28217795607adC9df5b6DFA2AccD37db52", "pending_total": 2000000000000000, "refunded_total": 0, "released_total": 0, "total": 2000000000000000}
+  milestone 0: status=PENDING amount=1000000000000000 escrow_id=2 conf=0 sources=0
+  milestone 1: status=PENDING amount=1000000000000000 escrow_id=2 conf=0 sources=0
+Escrow 3: {"funded": true, "milestone_count": 2, "next_pending": -1, "payee": "0x5348c6F26aFab16719779D6D79c0681A5372852a", "payer": "0xaf883229Cbd62456e51266081d999462fc95a727", "pending_total": 0, "refunded_total": 0, "released_total": 2000000000000000, "total": 2000000000000000}
+  milestone 0: status=MET amount=1000000000000000 escrow_id=3 conf=900 sources=2
+  milestone 1: status=MET amount=1000000000000000 escrow_id=3 conf=900 sources=2
+Escrow 4: {"funded": true, "milestone_count": 2, "next_pending": 0, "payee": "0x5348c6F26aFab16719779D6D79c0681A5372852a", "payer": "0xaf883229Cbd62456e51266081d999462fc95a727", "pending_total": 101000000000000000, "refunded_total": 0, "released_total": 0, "total": 101000000000000000}
+  milestone 0: status=PENDING amount=100000000000000000 escrow_id=4 conf=0 sources=0
+  milestone 1: status=PENDING amount=1000000000000000 escrow_id=4 conf=0 sources=0
+Probe done: read-only, no transactions sent.
+PASSED
+
+=============================== warnings summary ===============================
+tests/integration/test_probe_v102.py:29
+  /home/hatch/workspace/genlayer-milestone-escrow/tests/integration/test_probe_v102.py:29: PytestUnknownMarkWarning: Unknown pytest.mark.integration - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.integration
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 1 passed, 1 warning in 21.03s =========================
+EXIT=0
