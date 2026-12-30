@@ -42,10 +42,11 @@ Vectors in this file (amounts are the exact Dec 30 ones):
       URL, and with a private-host URL must all revert, and the
       milestone must stay PENDING with no evidence stored.
 
-Deadlines: first milestones now+3600, second milestones now+1800, so
-the refunds can close out about 30 minutes after setup. Each second
-milestone is submitted as soon as its predecessor settles MET, well
-before its deadline.
+Deadlines must be strictly increasing per escrow, so first milestones
+are now+5400 (90 min, covering the ~30 min setup plus four verify
+rounds) and second milestones are now+7200 (120 min); the refunds
+wait for the second deadlines. Each second milestone is submitted as
+soon as its predecessor settles MET, well before its deadline.
 
 A live test blocked by Studio infra (RPC 502, consensus stall >15 min)
 retries once, then fails the test labelled UNPROVEN with the exact
@@ -267,8 +268,8 @@ def test_v102_concurrent_setup_regression():
     now0 = int(time.time())
 
     # ---- (P0-a) EXACT REPRO interleaving: create A, create B, then
-    # interleaved adds. Deadlines: first milestones now+3600, second
-    # milestones now+1800.
+    # interleaved adds. Deadlines: first milestones now+5400, second
+    # milestones now+7200 (strictly increasing per escrow).
     receipt = contract.create_escrow(args=[payee.address]).transact(
         fees=FEES, wait_interval=10000, wait_retries=30
     )
@@ -301,37 +302,37 @@ def test_v102_concurrent_setup_regression():
     # Interleaved milestone adds: A0, B0, A1, B1, then E0, E1, then the
     # skewed pair C/D created and added interleaved as well.
     _transact_ok(
-        lambda: contract.add_milestone(args=[a_id, DESC_SOURCE, A0, now0 + 3600]).transact(
+        lambda: contract.add_milestone(args=[a_id, DESC_SOURCE, A0, now0 + 5400]).transact(
             fees=FEES, wait_interval=10000, wait_retries=30
         ),
         "add_milestone A/0 (0.001 GEN)",
     )
     _transact_ok(
-        lambda: contract.add_milestone(args=[b_id, DESC_SOURCE, B0, now0 + 3600]).transact(
+        lambda: contract.add_milestone(args=[b_id, DESC_SOURCE, B0, now0 + 5400]).transact(
             fees=FEES, wait_interval=10000, wait_retries=30
         ),
         "add_milestone B/0 (0.002 GEN)",
     )
     _transact_ok(
-        lambda: contract.add_milestone(args=[a_id, DESC_TESTS, A1, now0 + 1800]).transact(
+        lambda: contract.add_milestone(args=[a_id, DESC_TESTS, A1, now0 + 7200]).transact(
             fees=FEES, wait_interval=10000, wait_retries=30
         ),
         "add_milestone A/1 (0.003 GEN)",
     )
     _transact_ok(
-        lambda: contract.add_milestone(args=[b_id, DESC_TESTS, B1, now0 + 1800]).transact(
+        lambda: contract.add_milestone(args=[b_id, DESC_TESTS, B1, now0 + 7200]).transact(
             fees=FEES, wait_interval=10000, wait_retries=30
         ),
         "add_milestone B/1 (0.004 GEN)",
     )
     _transact_ok(
-        lambda: payer2_contract.add_milestone(args=[e_id, DESC_SOURCE, E0, now0 + 1200]).transact(
+        lambda: payer2_contract.add_milestone(args=[e_id, DESC_SOURCE, E0, now0 + 5400]).transact(
             fees=FEES, wait_interval=10000, wait_retries=30
         ),
         "add_milestone E/0 (0.001 GEN, payer2)",
     )
     _transact_ok(
-        lambda: payer2_contract.add_milestone(args=[e_id, DESC_TESTS, E1, now0 + 1800]).transact(
+        lambda: payer2_contract.add_milestone(args=[e_id, DESC_TESTS, E1, now0 + 7200]).transact(
             fees=FEES, wait_interval=10000, wait_retries=30
         ),
         "add_milestone E/1 (0.001 GEN, payer2)",
@@ -351,25 +352,25 @@ def test_v102_concurrent_setup_regression():
     d_id = 4
     print(f"create_escrow D (id {d_id}) tx: {_tx_hash(receipt)}")
     _transact_ok(
-        lambda: contract.add_milestone(args=[c_id, DESC_SOURCE, C0, now0 + 3600]).transact(
+        lambda: contract.add_milestone(args=[c_id, DESC_SOURCE, C0, now0 + 5400]).transact(
             fees=FEES, wait_interval=10000, wait_retries=30
         ),
         "add_milestone C/0 (0.001 GEN)",
     )
     _transact_ok(
-        lambda: contract.add_milestone(args=[d_id, DESC_SOURCE, D0, now0 + 1500]).transact(
+        lambda: contract.add_milestone(args=[d_id, DESC_SOURCE, D0, now0 + 5400]).transact(
             fees=FEES, wait_interval=10000, wait_retries=30
         ),
         "add_milestone D/0 (0.100 GEN)",
     )
     _transact_ok(
-        lambda: contract.add_milestone(args=[c_id, DESC_TESTS, C1, now0 + 1800]).transact(
+        lambda: contract.add_milestone(args=[c_id, DESC_TESTS, C1, now0 + 7200]).transact(
             fees=FEES, wait_interval=10000, wait_retries=30
         ),
         "add_milestone C/1 (0.001 GEN)",
     )
     _transact_ok(
-        lambda: contract.add_milestone(args=[d_id, DESC_TESTS, D1, now0 + 1800]).transact(
+        lambda: contract.add_milestone(args=[d_id, DESC_TESTS, D1, now0 + 7200]).transact(
             fees=FEES, wait_interval=10000, wait_retries=30
         ),
         "add_milestone D/1 (0.001 GEN)",
@@ -465,7 +466,7 @@ def test_v102_concurrent_setup_regression():
 
     # ---- (P0-a) Verify A/0 and B/0 (the report's exact steps 9-10),
     # submitting each second milestone as soon as its predecessor
-    # settles, so the now+1800 deadlines are never at risk.
+    # settles, so the now+7200 deadlines are never at risk.
     _verify_met(contract, payee_contract, a_id, 0, "A/0", EVIDENCE_STATEMENT)
     _transact_ok(
         lambda: payee_contract.submit_milestone(
@@ -519,7 +520,7 @@ def test_v102_concurrent_setup_regression():
     # ---- Close-out: wait until the second-milestone deadlines pass,
     # then refund A/1, B/1, D (whole), and E (whole, by payer2).
     # payer1 must not be able to refund payer2's escrow E.
-    refund_after = now0 + 1800
+    refund_after = now0 + 7200
     _wait_until(refund_after, margin=10)
     print("Second-milestone deadlines passed; refunding...")
     assert _attempt(
