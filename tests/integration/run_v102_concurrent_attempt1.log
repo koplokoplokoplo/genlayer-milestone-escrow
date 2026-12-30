@@ -1,0 +1,393 @@
+INFO: File `gltest.config.yaml` found in the current directory, using it
+INFO: Clearing artifacts directory: artifacts
+INFO: Using the following configuration:
+INFO:   RPC URL: https://studio.genlayer.com/api
+INFO:   Selected Network: studionet
+INFO:   Available networks: ['localnet', 'studionet']
+INFO:   Selected chain type: studionet
+INFO:   Available chains: localnet, studio_devnet, studionet, testnet_bradbury, testnet_clarke
+INFO:   Contracts directory: contracts
+INFO:   Artifacts directory: artifacts
+INFO:   Environment: .env
+INFO:   Default wait interval: 3000 ms
+INFO:   Default wait retries: 50
+INFO:   Leader only mode: False
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/hatch/workspace/genlayer-prediction-market-resolver/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/hatch/workspace/genlayer-milestone-escrow
+plugins: genlayer-test-0.30.2, anyio-4.16.0
+collecting ... collected 1 item
+
+tests/integration/test_v102_concurrent.py::test_v102_concurrent_setup_regression 
+Payer (deployer): 0x50ed30Abb3968D8717c9Cf658ce05b4Fd9d0E9c9
+Payee: 0x428B1377f6A8bb7EFc0e01e93286F1298adCFde7
+Payer2: 0x550DfFbF0B1BD7caea4c9807001906A8f31EF06d
+Payee2: 0xA70dE57ba5471fEed6FB2ccC9224B703856B7D1d
+Deployed MilestoneEscrow v1.0.2 at 0x37ef715500EC205235632bAB86B41Ac2a3A84a01 on Studionet
+Deploy tx: 0x087cc37fb638fc574351ae36f731d8a2717f1712763a2ff6dca169692d152df8
+Explorer: https://explorer-studio.genlayer.com/address/0x37ef715500EC205235632bAB86B41Ac2a3A84a01
+(P2) PROVEN: threshold 700, tolerance 100 readable on-chain
+create_escrow A (id 0) tx: 0x333d616ff2bf5b74f0099f292547a2b4f786b3cf827ba92252ad54eb0073f7c7
+create_escrow B (id 1) tx: 0x69a12d1aa32c488f1163c3ce0540aacacbb1b6b1c11be13fc9a314a52c45eb40
+  expected-failure receipt: succeeded=False, hash=0x86de8aa2a1fc5fd89aeb8a77f7985fc3eb38af4970939e87fe83e3ffa96befab
+(P2) PROVEN: zero-address payee reverts
+create_escrow E by payer2 (id 2) tx: 0x2963d71eab299d04fd1607a4aaa551311b79d93bc6d0dcb11a898c964c404ef2
+  add_milestone A/0 (0.001 GEN) tx: 0xe5b18f12cbdb7a4a5f4d5dd34ff80250aa794d6ce4ce3df55dfc2d3a027888d5
+  add_milestone B/0 (0.002 GEN) tx: 0x06fe76b3ecfd39167401d3b5e2a639ce8b3afe320985ce81f7554fb45c32c04c
+  add_milestone A/1 (0.003 GEN) tx: 0x8f521b9575a2f9aaf6d2bf37db9ec5fe2dec9a385591c58aaa45337d531158aa
+  add_milestone B/1 (0.004 GEN) tx: 0xa046ab69b0253377e61315b4aeb67b3d83f7340ce9af31d3f81286f244d0efa5
+  add_milestone E/0 (0.001 GEN, payer2) tx: 0xb69415b98da1b411c1c6e8cb6d685616a496915cb4408c356c1f13381cca3596
+  add_milestone E/1 (0.001 GEN, payer2) tx: 0x7e1e7a30be2d4a881ef5a224e08734bccd781cae22238d16bb6a7b8c675b0727
+create_escrow C (id 3) tx: 0x17967974228c8e5c0223bccea6e62df86737786682474d6a9de6bfee540965db
+create_escrow D (id 4) tx: 0x1a122ca985364d5413b3bbf2abd67e24bebeecda2346f32dda4b6341192a105e
+  add_milestone C/0 (0.001 GEN) tx: 0xa21d909b1452ec72b0e474fc22c0d27275227ebf775baddd40e5e75937c073b9
+  add_milestone D/0 (0.100 GEN) tx: 0x558176d8be206915ba7ee10293c9becb6de27b12ad7deaf7379d095ed1890bea
+  add_milestone C/1 (0.001 GEN) tx: 0xb6de8362f63506cbfd75cf66a4f1180b8c6b9a24082c5a08b4d485bcbf7b26ac
+  add_milestone D/1 (0.001 GEN) tx: 0x9ab3e1f2f3301578dbc2ddfb7818038b3976eee89b418af37c71fb0b720fd15c
+(P0) PROVEN: no aliasing - each escrow sees only its own milestones with its own amounts
+(P2) PROVEN: pending_total 0 when unfunded; is_contested False for PENDING instead of reverting
+  fund_escrow A (0.004 GEN) tx: 0xd814386b35b3ce0cd74242bd5752ede8b6396cca95f18daca081902a01f3e467
+  fund_escrow B (0.006 GEN) tx: 0x5dd68233414fd753b76879a12ea2a891614130454566b2b1e48d21e6a1432c32
+  fund_escrow C (0.002 GEN) tx: 0x31df69d1fce89ff37884ad20dd4f4c7576ee5e3e1f2a4f6eb92d3e30b261d4c7
+  fund_escrow D (0.101 GEN) tx: 0x3e2fabc2553c604426472ad986cf3a30b363a566481850b3976448027a5a6d56
+  fund_escrow E (0.002 GEN, payer2) tx: 0x383c63bafd8da6aaf45dfa0f7feda31a98af006c13f551cf7731415622096a07
+All five escrows funded: A 0.004, B 0.006, C 0.002, D 0.101, E 0.002 GEN (total 0.115 GEN)
+(P1) Submitting A/0 with invalid evidence (each must fail)...
+  expected-failure receipt: succeeded=False, hash=0x143ac00e59cc3ea3acb9dabdd24e34f8e3ec994971d026bf8219103b87d594dd
+  expected-failure receipt: succeeded=False, hash=0x2e3af69f938c3e9139a4168bb339c6e889c8dfa55db5f20baf0d7e7693236cbb
+  expected-failure receipt: succeeded=False, hash=0x4bdd11880a9aa7a92da44ea9891804b0bdc6a632f660dd5e1fe7e7edf0c7a0bb
+(P1) PROVEN: URL validation rejects bare strings, userinfo, and private hosts at submit; milestone still PENDING
+  submit_milestone A/0 tx: 0x4c3ea4db358d49215466a14252fc08bb5c05705cdd7e65978da40f0966e15265
+  verify_milestone A/0 tx: 0xfd27e1f0846a59882028bdf1277df46126f617c4e54a3b95e6da81a11fd1c74a
+
+  Milestone A/0 settled: {
+  "amount": 1000000000000000,
+  "confidence_milli": 750,
+  "deadline": 1798607429,
+  "description": "Publish the MilestoneEscrow v1.0.2 contract source and README in the public repository",
+  "dissensus_milli": 250,
+  "escrow_id": 0,
+  "evidence_text": "Contract source contracts/milestone_escrow.py and README.md published in the public repository github.com/koplokoplokoplo/genlayer-milestone-escrow.",
+  "evidence_urls": "https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/contracts/milestone_escrow.py,https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/README.md",
+  "status": "MET",
+  "successful_sources": 2
+}
+  submit_milestone A/1 (reachable: the v1.0.1 bug made it unreachable) tx: 0xed6b09a7cd56b2e64e117cf60a8835b56e2452e098057913e956e77c9ead478c
+  submit_milestone B/0 tx: 0xd57431c8c96bd0edf7364af966c33716ea866199e1a59c70e7042ab92e6701de
+  verify_milestone B/0 tx: 0xeeed5f6caad86cb0e256548eb728c69c0b04efe1c2e387edb132e2f8f159d8f0
+
+  Milestone B/0 settled: {
+  "amount": 2000000000000000,
+  "confidence_milli": 200,
+  "deadline": 1798607429,
+  "description": "Publish the MilestoneEscrow v1.0.2 contract source and README in the public repository",
+  "dissensus_milli": 800,
+  "escrow_id": 1,
+  "evidence_text": "Contract source contracts/milestone_escrow.py and README.md published in the public repository github.com/koplokoplokoplo/genlayer-milestone-escrow.",
+  "evidence_urls": "https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/contracts/milestone_escrow.py,https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/README.md",
+  "status": "NOT_MET",
+  "successful_sources": 2
+}
+FAILED
+
+=================================== FAILURES ===================================
+____________________ test_v102_concurrent_setup_regression _____________________
+
+    @pytest.mark.integration
+    def test_v102_concurrent_setup_regression():
+        factory = get_contract_factory("MilestoneEscrow")
+        payer = get_default_account()
+        accounts = get_accounts()
+        assert len(accounts) >= 4, f"need 4 test accounts, got {len(accounts)}"
+        payee = accounts[1]
+        payer2 = accounts[2]
+        payee2 = accounts[3]
+        print(f"\nPayer (deployer): {payer.address}")
+        print(f"Payee: {payee.address}")
+        print(f"Payer2: {payer2.address}")
+        print(f"Payee2: {payee2.address}")
+    
+        # ---- Deploy v1.0.2 fresh, or reuse a deployment named by env.
+        existing = os.environ.get("MILESTONE_ESCROW_V102_ADDRESS")
+        if existing:
+            address = existing
+            deploy_tx = os.environ.get("MILESTONE_ESCROW_V102_DEPLOY_TX", "")
+            contract = factory.build_contract(contract_address=address, account=payer)
+            print(f"Using existing MilestoneEscrow v1.0.2 deployment at {address} on Studionet")
+            print(f"Deploy tx: {deploy_tx}")
+            print(f"Explorer: https://explorer-studio.genlayer.com/address/{address}")
+        else:
+            deploy_receipt = factory.deploy_contract_tx(
+                args=[],
+                account=payer,
+                fees=FEES,
+                wait_interval=10000,
+                wait_retries=150,
+            )
+            assert tx_execution_succeeded(deploy_receipt), f"deploy failed: {deploy_receipt}"
+            from gltest.utils import extract_contract_address
+    
+            address = extract_contract_address(deploy_receipt)
+            deploy_tx = _tx_hash(deploy_receipt)
+            contract = factory.build_contract(contract_address=address, account=payer)
+            print(f"Deployed MilestoneEscrow v1.0.2 at {address} on Studionet")
+            print(f"Deploy tx: {deploy_tx}")
+            print(f"Explorer: https://explorer-studio.genlayer.com/address/{address}")
+        assert contract.count(args=[]).call() == 0
+    
+        # ---- (P2) Config getters, before any escrow exists.
+        assert contract.get_release_threshold_milli(args=[]).call() == 700
+        assert contract.get_tolerance_milli(args=[]).call() == 100
+        print("(P2) PROVEN: threshold 700, tolerance 100 readable on-chain")
+    
+        payee_contract = contract.connect(payee)
+        payer2_contract = contract.connect(payer2)
+        payee2_contract = contract.connect(payee2)
+        now0 = int(time.time())
+    
+        # ---- (P0-a) EXACT REPRO interleaving: create A, create B, then
+        # interleaved adds. Deadlines: first milestones now+5400, second
+        # milestones now+7200 (strictly increasing per escrow).
+        receipt = contract.create_escrow(args=[payee.address]).transact(
+            fees=FEES, wait_interval=10000, wait_retries=30
+        )
+        assert tx_execution_succeeded(receipt)
+        a_id = 0
+        print(f"create_escrow A (id {a_id}) tx: {_tx_hash(receipt)}")
+        receipt = contract.create_escrow(args=[payee.address]).transact(
+            fees=FEES, wait_interval=10000, wait_retries=30
+        )
+        assert tx_execution_succeeded(receipt)
+        b_id = 1
+        print(f"create_escrow B (id {b_id}) tx: {_tx_hash(receipt)}")
+    
+        # (P2) Zero-address payee must revert.
+        assert _attempt(
+            lambda: contract.create_escrow(
+                args=["0x0000000000000000000000000000000000000000"]
+            ).transact(fees=FEES, wait_interval=10000, wait_retries=30)
+        ), "create_escrow for the zero address must fail"
+        print("(P2) PROVEN: zero-address payee reverts")
+    
+        # (P0-c) Different-users escrow E, created mid-setup of A/B.
+        receipt = payer2_contract.create_escrow(args=[payee2.address]).transact(
+            fees=FEES, wait_interval=10000, wait_retries=30
+        )
+        assert tx_execution_succeeded(receipt)
+        e_id = 2
+        print(f"create_escrow E by payer2 (id {e_id}) tx: {_tx_hash(receipt)}")
+    
+        # Interleaved milestone adds: A0, B0, A1, B1, then E0, E1, then the
+        # skewed pair C/D created and added interleaved as well.
+        _transact_ok(
+            lambda: contract.add_milestone(args=[a_id, DESC_SOURCE, A0, now0 + 5400]).transact(
+                fees=FEES, wait_interval=10000, wait_retries=30
+            ),
+            "add_milestone A/0 (0.001 GEN)",
+        )
+        _transact_ok(
+            lambda: contract.add_milestone(args=[b_id, DESC_SOURCE, B0, now0 + 5400]).transact(
+                fees=FEES, wait_interval=10000, wait_retries=30
+            ),
+            "add_milestone B/0 (0.002 GEN)",
+        )
+        _transact_ok(
+            lambda: contract.add_milestone(args=[a_id, DESC_TESTS, A1, now0 + 7200]).transact(
+                fees=FEES, wait_interval=10000, wait_retries=30
+            ),
+            "add_milestone A/1 (0.003 GEN)",
+        )
+        _transact_ok(
+            lambda: contract.add_milestone(args=[b_id, DESC_TESTS, B1, now0 + 7200]).transact(
+                fees=FEES, wait_interval=10000, wait_retries=30
+            ),
+            "add_milestone B/1 (0.004 GEN)",
+        )
+        _transact_ok(
+            lambda: payer2_contract.add_milestone(args=[e_id, DESC_SOURCE, E0, now0 + 5400]).transact(
+                fees=FEES, wait_interval=10000, wait_retries=30
+            ),
+            "add_milestone E/0 (0.001 GEN, payer2)",
+        )
+        _transact_ok(
+            lambda: payer2_contract.add_milestone(args=[e_id, DESC_TESTS, E1, now0 + 7200]).transact(
+                fees=FEES, wait_interval=10000, wait_retries=30
+            ),
+            "add_milestone E/1 (0.001 GEN, payer2)",
+        )
+    
+        # (P0-b) Skewed pair C/D, same interleaving shape.
+        receipt = contract.create_escrow(args=[payee.address]).transact(
+            fees=FEES, wait_interval=10000, wait_retries=30
+        )
+        assert tx_execution_succeeded(receipt)
+        c_id = 3
+        print(f"create_escrow C (id {c_id}) tx: {_tx_hash(receipt)}")
+        receipt = contract.create_escrow(args=[payee.address]).transact(
+            fees=FEES, wait_interval=10000, wait_retries=30
+        )
+        assert tx_execution_succeeded(receipt)
+        d_id = 4
+        print(f"create_escrow D (id {d_id}) tx: {_tx_hash(receipt)}")
+        _transact_ok(
+            lambda: contract.add_milestone(args=[c_id, DESC_SOURCE, C0, now0 + 5400]).transact(
+                fees=FEES, wait_interval=10000, wait_retries=30
+            ),
+            "add_milestone C/0 (0.001 GEN)",
+        )
+        _transact_ok(
+            lambda: contract.add_milestone(args=[d_id, DESC_SOURCE, D0, now0 + 5400]).transact(
+                fees=FEES, wait_interval=10000, wait_retries=30
+            ),
+            "add_milestone D/0 (0.100 GEN)",
+        )
+        _transact_ok(
+            lambda: contract.add_milestone(args=[c_id, DESC_TESTS, C1, now0 + 7200]).transact(
+                fees=FEES, wait_interval=10000, wait_retries=30
+            ),
+            "add_milestone C/1 (0.001 GEN)",
+        )
+        _transact_ok(
+            lambda: contract.add_milestone(args=[d_id, DESC_TESTS, D1, now0 + 7200]).transact(
+                fees=FEES, wait_interval=10000, wait_retries=30
+            ),
+            "add_milestone D/1 (0.001 GEN)",
+        )
+    
+        # ---- No aliasing: each escrow sees only its own milestones,
+        # amounts, and escrow_ids. On v1.0.1 A and B both saw (A0, B0).
+        assert _milestone(contract, a_id, 0)["amount"] == A0
+        assert _milestone(contract, a_id, 0)["escrow_id"] == a_id
+        assert _milestone(contract, a_id, 1)["amount"] == A1
+        assert _milestone(contract, a_id, 1)["escrow_id"] == a_id
+        assert _milestone(contract, b_id, 0)["amount"] == B0
+        assert _milestone(contract, b_id, 0)["escrow_id"] == b_id
+        assert _milestone(contract, b_id, 1)["amount"] == B1
+        assert _milestone(contract, b_id, 1)["escrow_id"] == b_id
+        assert _milestone(contract, c_id, 0)["amount"] == C0
+        assert _milestone(contract, c_id, 1)["amount"] == C1
+        assert _milestone(contract, d_id, 0)["amount"] == D0
+        assert _milestone(contract, d_id, 1)["amount"] == D1
+        assert _milestone(contract, e_id, 0)["amount"] == E0
+        assert _milestone(contract, e_id, 1)["amount"] == E1
+        assert contract.milestone_count(args=[]).call() == 10
+        print("(P0) PROVEN: no aliasing - each escrow sees only its own "
+              "milestones with its own amounts")
+    
+        # (P2) pending_total is 0 before funding, although totals are set.
+        assert _escrow(contract, a_id)["total"] == TOTAL_A
+        assert _escrow(contract, a_id)["pending_total"] == 0
+        assert _escrow(contract, a_id)["funded"] is False
+        # (P2) is_contested returns False for a PENDING milestone instead
+        # of reverting (v1.0.1 reverted here).
+        assert contract.is_contested(args=[a_id, 0]).call() is False
+        print("(P2) PROVEN: pending_total 0 when unfunded; is_contested "
+              "False for PENDING instead of reverting")
+    
+        # ---- Fund everything.
+        _transact_ok(
+            lambda: contract.fund_escrow(args=[a_id]).transact(
+                value=TOTAL_A, fees=FEES, wait_interval=10000, wait_retries=30
+            ),
+            "fund_escrow A (0.004 GEN)",
+        )
+        _transact_ok(
+            lambda: contract.fund_escrow(args=[b_id]).transact(
+                value=TOTAL_B, fees=FEES, wait_interval=10000, wait_retries=30
+            ),
+            "fund_escrow B (0.006 GEN)",
+        )
+        _transact_ok(
+            lambda: contract.fund_escrow(args=[c_id]).transact(
+                value=TOTAL_C, fees=FEES, wait_interval=10000, wait_retries=30
+            ),
+            "fund_escrow C (0.002 GEN)",
+        )
+        _transact_ok(
+            lambda: contract.fund_escrow(args=[d_id]).transact(
+                value=TOTAL_D, fees=FEES, wait_interval=10000, wait_retries=30
+            ),
+            "fund_escrow D (0.101 GEN)",
+        )
+        _transact_ok(
+            lambda: payer2_contract.fund_escrow(args=[e_id]).transact(
+                value=TOTAL_E, fees=FEES, wait_interval=10000, wait_retries=30
+            ),
+            "fund_escrow E (0.002 GEN, payer2)",
+        )
+        assert _escrow(contract, a_id)["pending_total"] == TOTAL_A
+        print("All five escrows funded: A 0.004, B 0.006, C 0.002, D 0.101, "
+              "E 0.002 GEN (total 0.115 GEN)")
+    
+        # ---- (P1) URL validation reverts on A/0, before the real submit.
+        print("(P1) Submitting A/0 with invalid evidence (each must fail)...")
+        assert _attempt(
+            lambda: payee_contract.submit_milestone(
+                args=[a_id, 0, "foo,bar", "done"]
+            ).transact(fees=FEES, wait_interval=10000, wait_retries=30)
+        ), "submit with bare strings 'foo,bar' must fail"
+        assert _attempt(
+            lambda: payee_contract.submit_milestone(
+                args=[a_id, 0, f"https://user:pass@raw.githubusercontent.com/x,{README_RAW}", "done"]
+            ).transact(fees=FEES, wait_interval=10000, wait_retries=30)
+        ), "submit with a userinfo URL must fail"
+        assert _attempt(
+            lambda: payee_contract.submit_milestone(
+                args=[a_id, 0, f"https://127.0.0.1/secret,{README_RAW}", "done"]
+            ).transact(fees=FEES, wait_interval=10000, wait_retries=30)
+        ), "submit with a private-host URL must fail"
+        m_a0 = _milestone(contract, a_id, 0)
+        assert m_a0["status"] == "PENDING", f"A/0 must stay PENDING, got {m_a0}"
+        assert m_a0["evidence_urls"] == "", f"A/0 must store no evidence, got {m_a0}"
+        print("(P1) PROVEN: URL validation rejects bare strings, userinfo, "
+              "and private hosts at submit; milestone still PENDING")
+    
+        # ---- (P0-a) Verify A/0 and B/0 (the report's exact steps 9-10),
+        # submitting each second milestone as soon as its predecessor
+        # settles, so the now+7200 deadlines are never at risk.
+        _verify_met(contract, payee_contract, a_id, 0, "A/0", EVIDENCE_STATEMENT)
+        _transact_ok(
+            lambda: payee_contract.submit_milestone(
+                args=[a_id, 1, f"{CONTRACT_RAW},{README_RAW}", EVIDENCE_STATEMENT]
+            ).transact(fees=FEES, wait_interval=10000, wait_retries=30),
+            "submit_milestone A/1 (reachable: the v1.0.1 bug made it unreachable)",
+        )
+        assert _milestone(contract, a_id, 1)["status"] == "SUBMITTED"
+>       _verify_met(contract, payee_contract, b_id, 0, "B/0", EVIDENCE_STATEMENT)
+
+tests/integration/test_v102_concurrent.py:478: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+contract = Contract(address='0x37ef715500EC205235632bAB86B41Ac2a3A84a01', account=<eth_account.signers.local.LocalAccount object ...crow_id', 'int'], ['milestone_index', 'int']], 'kwparams': {}, 'readonly': False, 'ret': 'string', 'payable': False}}})
+payee_contract = Contract(address='0x37ef715500EC205235632bAB86B41Ac2a3A84a01', account=<eth_account.signers.local.LocalAccount object ...crow_id', 'int'], ['milestone_index', 'int']], 'kwparams': {}, 'readonly': False, 'ret': 'string', 'payable': False}}})
+escrow_id = 1, index = 0, label = 'B/0'
+statement = 'Contract source contracts/milestone_escrow.py and README.md published in the public repository github.com/koplokoplokoplo/genlayer-milestone-escrow.'
+
+    def _verify_met(contract, payee_contract, escrow_id, index, label, statement):
+        _transact_ok(
+            lambda: payee_contract.submit_milestone(
+                args=[escrow_id, index, f"{CONTRACT_RAW},{README_RAW}", statement]
+            ).transact(fees=FEES, wait_interval=10000, wait_retries=30),
+            f"submit_milestone {label}",
+        )
+        m = _verify_with_retry(contract, escrow_id, index, label)
+        print(f"\n  Milestone {label} settled: {json.dumps(m, indent=2)}")
+>       assert m["status"] == "MET", f"{label} must settle MET, got {m}"
+E       AssertionError: B/0 must settle MET, got {'amount': 2000000000000000, 'confidence_milli': 200, 'deadline': 1798607429, 'description': 'Publish the MilestoneEscrow v1.0.2 contract source and README in the public repository', 'dissensus_milli': 800, 'escrow_id': 1, 'evidence_text': 'Contract source contracts/milestone_escrow.py and README.md published in the public repository github.com/koplokoplokoplo/genlayer-milestone-escrow.', 'evidence_urls': 'https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/contracts/milestone_escrow.py,https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/README.md', 'status': 'NOT_MET', 'successful_sources': 2}
+E       assert 'NOT_MET' == 'MET'
+E         
+E         - MET
+E         + NOT_MET
+
+tests/integration/test_v102_concurrent.py:212: AssertionError
+=============================== warnings summary ===============================
+tests/integration/test_v102_concurrent.py:218
+  /home/hatch/workspace/genlayer-milestone-escrow/tests/integration/test_v102_concurrent.py:218: PytestUnknownMarkWarning: Unknown pytest.mark.integration - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.integration
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/integration/test_v102_concurrent.py::test_v102_concurrent_setup_regression
+================== 1 failed, 1 warning in 2330.43s (0:38:50) ===================
+EXIT=1
