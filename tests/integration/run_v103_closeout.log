@@ -1,0 +1,42 @@
+INFO: File `gltest.config.yaml` found in the current directory, using it
+INFO: Clearing artifacts directory: artifacts
+INFO: Using the following configuration:
+INFO:   RPC URL: https://studio.genlayer.com/api
+INFO:   Selected Network: studionet
+INFO:   Available networks: ['localnet', 'studionet']
+INFO:   Selected chain type: studionet
+INFO:   Available chains: localnet, studio_devnet, studionet, testnet_bradbury, testnet_clarke
+INFO:   Contracts directory: contracts
+INFO:   Artifacts directory: artifacts
+INFO:   Environment: .env
+INFO:   Default wait interval: 3000 ms
+INFO:   Default wait retries: 50
+INFO:   Leader only mode: False
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/hatch/workspace/genlayer-prediction-market-resolver/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/hatch/workspace/genlayer-milestone-escrow
+plugins: genlayer-test-0.30.2, anyio-4.16.0
+collecting ... collected 1 item
+
+tests/integration/test_v103_closeout.py::test_v103_closeout_on_studionet Using MilestoneEscrow v1.0.3 at 0x6A615D5C7d175e93d354Ef67d78607d1fc452C40 on Studionet
+Payer: 0x170dAe6F8C0544453d7d219b2e98Fd4AfD002AA4
+Payee: 0xbDEEDBe71c79083C7Ca9aE26CFe2070eA3d54358
+Escrow count: 16
+Escrow 0: already closed out, nothing pending
+Escrow 1: already closed out, nothing pending
+Escrow 2: already closed out, nothing pending
+Escrow 3: already closed out, nothing pending
+Escrow 4: already closed out, nothing pending
+Escrow 5: refund from index 0 (deadline 1798651226, pending 5000000000000000)
+Escrow 6: refund from index 0 (deadline 1798656026, pending 5000000000000000)
+Escrow 7: refund from index 0 (deadline 1798656026, pending 5000000000000000)
+Escrow 8: unfunded empty escrow (orphan), nothing to do
+Escrow 9: already closed out, nothing pending
+Escrow 10: refund from index 0 (deadline 1798656984, pending 5000000000000000)
+Escrow 11: refund from index 0 (deadline 1798656984, pending 5000000000000000)
+Escrow 12: refund from index 0 (deadline 1798656984, pending 5000000000000000)
+Escrow 13: refund from index 1 (deadline 1798660584, pending 3000000000000000)
+Escrow 14: refund from index 0 (deadline 1798656984, pending 5000000000000000)
+Escrow 15: refund from index 0 (deadline 1798656984, pending 5000000000000000)
+Waiting 5542s until latest refund deadline + 10s (1798660594)...

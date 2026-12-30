@@ -1,0 +1,47 @@
+INFO: File `gltest.config.yaml` found in the current directory, using it
+INFO: Clearing artifacts directory: artifacts
+INFO: Using the following configuration:
+INFO:   RPC URL: https://studio.genlayer.com/api
+INFO:   Selected Network: studionet
+INFO:   Available networks: ['localnet', 'studionet']
+INFO:   Selected chain type: studionet
+INFO:   Available chains: localnet, studio_devnet, studionet, testnet_bradbury, testnet_clarke
+INFO:   Contracts directory: contracts
+INFO:   Artifacts directory: artifacts
+INFO:   Environment: .env
+INFO:   Default wait interval: 3000 ms
+INFO:   Default wait retries: 50
+INFO:   Leader only mode: False
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/hatch/workspace/genlayer-prediction-market-resolver/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/hatch/workspace/genlayer-milestone-escrow
+plugins: genlayer-test-0.30.2, anyio-4.16.0
+collecting ... collected 1 item
+
+tests/integration/test_v103_url_reproof.py::test_v103_url_reproofs 
+Payer: 0x170dAe6F8C0544453d7d219b2e98Fd4AfD002AA4
+Payee: 0xbDEEDBe71c79083C7Ca9aE26CFe2070eA3d54358
+Using MilestoneEscrow v1.0.3 at 0x6A615D5C7d175e93d354Ef67d78607d1fc452C40 on Studionet
+Explorer: https://explorer-studio.genlayer.com/address/0x6A615D5C7d175e93d354Ef67d78607d1fc452C40
+D/0 before reproofs: {"amount": 100000000000000000, "confidence_milli": 0, "deadline": 1798648134, "description": "Publish the MilestoneEscrow v1.0.3 contract source and README in the public repository", "dissensus_milli": 1000, "escrow_id": 4, "evidence_text": "", "evidence_urls": "", "status": "PENDING", "successful_sources": 0}
+  (P1) bypass rejected: https://2130706433/report tx: 0x399ec8120f91bce2677abd873039f8a2eab4e2ac3e7dbf285995594c4130c42e
+  (P1) bypass rejected: https://metadata.google.com/computeMetadata/v1/ tx: 0xb7ebebc9ecc222c03806e1378f2ca507b5bf731673860cd525e083c7b876f9e9
+  (P1) bypass rejected: https://127.0.0.1.nip.io/report tx: 0xa76778c9d9d99980fd1a226f76396383bcf09615275d584bc1aef004be73255d
+  (P1) bypass rejected: https://foo.sslip.io/report tx: 0x5068d293ded7588325b9788278c40f9f9d94ed9cf5d66b84527e994faa0a3b52
+  (P1) bypass rejected: https://lvh.me/report tx: 0x22b11ce5b4edbfd886d9775965e1b2e8c99d67aaa693ace8f0211935bd8d98ac
+  (P1) bypass rejected: https://localtest.me/report tx: 0xc1642b8bcaee1ccfcb19dcee1b64bb5952a417f950ce52b66d4874e8d69c9422
+  (P1) bypass rejected: https://example.123/report tx: 0xb7a07aa7bec1864e1d32c9abe04260ce6d6bc7a02837f8ab9f1585adca4d662f
+  (P1) bypass rejected: foo,bar tx: 0x19b4b2908229a05809b8510cf44248288f32d21c219ca8d4ec38e026577aa13f
+  (P1) bypass rejected: userinfo URL tx: 0xc048f98f8b97a5951e4241497301dd6118e6e97c0d8ff85f09083f75805737f6
+  (P1) bypass rejected: private-host URL tx: 0xde81854c5dd39fb441a797bab0f61e1e8ba2fc2b61e0543bda42d6dc4bc11ed4
+(P1) PROVEN: all 10 re-proved forms reverted on-chain with real receipts; D/0 still PENDING with no evidence stored
+PASSED
+
+=============================== warnings summary ===============================
+tests/integration/test_v103_url_reproof.py:114
+  /home/hatch/workspace/genlayer-milestone-escrow/tests/integration/test_v103_url_reproof.py:114: PytestUnknownMarkWarning: Unknown pytest.mark.integration - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.integration
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=================== 1 passed, 1 warning in 436.50s (0:07:16) ===================

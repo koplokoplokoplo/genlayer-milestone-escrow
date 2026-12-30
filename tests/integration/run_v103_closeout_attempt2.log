@@ -1,0 +1,74 @@
+INFO: File `gltest.config.yaml` found in the current directory, using it
+INFO: Clearing artifacts directory: artifacts
+INFO: Using the following configuration:
+INFO:   RPC URL: https://studio.genlayer.com/api
+INFO:   Selected Network: studionet
+INFO:   Available networks: ['localnet', 'studionet']
+INFO:   Selected chain type: studionet
+INFO:   Available chains: localnet, studio_devnet, studionet, testnet_bradbury, testnet_clarke
+INFO:   Contracts directory: contracts
+INFO:   Artifacts directory: artifacts
+INFO:   Environment: .env
+INFO:   Default wait interval: 3000 ms
+INFO:   Default wait retries: 50
+INFO:   Leader only mode: False
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/hatch/workspace/genlayer-prediction-market-resolver/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/hatch/workspace/genlayer-milestone-escrow
+plugins: genlayer-test-0.30.2, anyio-4.16.0
+collecting ... collected 1 item
+
+tests/integration/test_v103_closeout.py::test_v103_closeout_on_studionet Using MilestoneEscrow v1.0.3 at 0x6A615D5C7d175e93d354Ef67d78607d1fc452C40 on Studionet
+Payer: 0x170dAe6F8C0544453d7d219b2e98Fd4AfD002AA4
+Payee: 0xbDEEDBe71c79083C7Ca9aE26CFe2070eA3d54358
+Escrow count: 16
+Escrow 0: already closed out, nothing pending
+Escrow 1: already closed out, nothing pending
+Escrow 2: already closed out, nothing pending
+Escrow 3: already closed out, nothing pending
+Escrow 4: already closed out, nothing pending
+Escrow 5: refund from index 0 (deadline 1798651226, pending 5000000000000000)
+Escrow 6: refund from index 0 (deadline 1798656026, pending 5000000000000000)
+Escrow 7: refund from index 0 (deadline 1798656026, pending 5000000000000000)
+Escrow 8: unfunded empty escrow (orphan), nothing to do
+Escrow 9: already closed out, nothing pending
+Escrow 10: refund from index 0 (deadline 1798656984, pending 5000000000000000)
+Escrow 11: refund from index 0 (deadline 1798656984, pending 5000000000000000)
+Escrow 12: refund from index 0 (deadline 1798656984, pending 5000000000000000)
+Escrow 13: refund from index 1 (deadline 1798660584, pending 3000000000000000)
+Escrow 14: refund from index 0 (deadline 1798656984, pending 5000000000000000)
+Escrow 15: refund from index 0 (deadline 1798656984, pending 5000000000000000)
+Waiting 1845s until latest refund deadline + 10s (1798660594)...
+All refund deadlines passed; refunding...
+  claim_refund 5/0 tx: 0x7e671ffe501a77b47071a47b3b50a76d95f0dac2eb81c5fc8c5cdc69dcf95918
+  escrow 5 refunded 0.005 GEN
+  claim_refund 6/0 tx: 0x7984bcf7292e448d8ab94285220874053538c2e95b34125fdd8fe19d2e17a5bb
+  escrow 6 refunded 0.005 GEN
+  claim_refund 7/0 tx: 0xd1cfab5a1d9f78eae5ab9687c0bd9862799e4be32331cc8977e60e8ec951e4e6
+  escrow 7 refunded 0.005 GEN
+  claim_refund 10/0 tx: 0x81b72f4ac7a43322b3693c5ade49a3104dddd51b720740208b5e801465c95726
+  escrow 10 refunded 0.005 GEN
+  claim_refund 11/0 tx: 0x10eb805617fd7f8b4c1df43a737063995226c7c8b45602118b4830cda3c09096
+  escrow 11 refunded 0.005 GEN
+  claim_refund 12/0 tx: 0xe74a242c9c52640884127c6fe78ade70f3fc6ed521633c592bf387c3727acdcc
+  escrow 12 refunded 0.005 GEN
+  claim_refund 13/1 tx: 0x73bc5740717ec4a7f5180ad92b989efc58e8d813892419e3c6561405d5457758
+  escrow 13 refunded 0.003 GEN
+  claim_refund 14/0 tx: 0x9546114f488683d5d918ce6f8947b7053f8f81d8100ec444bd05961d00071c7b
+  escrow 14 refunded 0.005 GEN
+  claim_refund 15/0 tx: 0xb5e76492963f9460f009d44ab0f9c14547b440aa2ffef0e9b70ddd8548862e8f
+  escrow 15 refunded 0.005 GEN
+Refunded in this run: 0.043 GEN
+redeem payer (0.043 GEN) tx: 0xcdae0964fe808351df1b68abf8eef9387f1bdfaa1582e315535a9459bc9aad41
+FINAL: funded 0.165 GEN, released 0.007, refunded 0.158, pending 0.000
+CLOSEOUT COMPLETE: nothing locked anywhere on the deployment
+PASSED
+
+=============================== warnings summary ===============================
+tests/integration/test_v103_closeout.py:64
+  /home/hatch/workspace/genlayer-milestone-escrow/tests/integration/test_v103_closeout.py:64: PytestUnknownMarkWarning: Unknown pytest.mark.integration - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.integration
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================== 1 passed, 1 warning in 2366.40s (0:39:26) ===================

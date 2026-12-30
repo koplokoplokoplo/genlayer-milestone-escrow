@@ -1,0 +1,391 @@
+INFO: File `gltest.config.yaml` found in the current directory, using it
+INFO: Clearing artifacts directory: artifacts
+INFO: Using the following configuration:
+INFO:   RPC URL: https://studio.genlayer.com/api
+INFO:   Selected Network: studionet
+INFO:   Available networks: ['localnet', 'studionet']
+INFO:   Selected chain type: studionet
+INFO:   Available chains: localnet, studio_devnet, studionet, testnet_bradbury, testnet_clarke
+INFO:   Contracts directory: contracts
+INFO:   Artifacts directory: artifacts
+INFO:   Environment: .env
+INFO:   Default wait interval: 3000 ms
+INFO:   Default wait retries: 50
+INFO:   Leader only mode: False
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/hatch/workspace/genlayer-prediction-market-resolver/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/hatch/workspace/genlayer-milestone-escrow
+plugins: genlayer-test-0.30.2, anyio-4.16.0
+collecting ... collected 1 item
+
+tests/integration/test_v103_resume.py::test_v103_resume 
+Resuming MilestoneEscrow v1.0.3 at 0x6A615D5C7d175e93d354Ef67d78607d1fc452C40 on Studionet
+Explorer: https://explorer-studio.genlayer.com/address/0x6A615D5C7d175e93d354Ef67d78607d1fc452C40
+Payer: 0x170dAe6F8C0544453d7d219b2e98Fd4AfD002AA4
+Payee: 0xbDEEDBe71c79083C7Ca9aE26CFe2070eA3d54358
+Payer2: 0xfE968BF192A41d339CD55924e57fb75CADd2B3F2
+Shape OK: 5 escrows, 10 milestones, amounts and ownership correct
+Escrow 0 already funded (0.004 GEN)
+Escrow 1 already funded (0.006 GEN)
+Escrow 2 already funded (0.002 GEN)
+Escrow 3 already funded (0.002 GEN)
+Escrow 4 already funded (0.101 GEN)
+A/0 already MET (confidence 1000)
+B/0 already MET (confidence 800)
+C/0 already MET (confidence 780)
+C/1 already MET (confidence 740)
+(resume) Verified milestones settled MET
+All milestone deadlines passed; refunding...
+  expected-failure receipt: succeeded=False, hash=0xad85df5329e6e3e347d58eb5a8fee9d7e10a59f43612694e2df63f1dfb932719
+(P0-c) PROVEN: payer1 cannot refund payer2's escrow
+claim_refund 0/1 tx: 0x226b678f010569cfff17477ed9d18987566e30f63e397554a5703cd7d62ab958
+FAILED
+
+=================================== FAILURES ===================================
+_______________________________ test_v103_resume _______________________________
+
+self = <Response [502]>, kwargs = {}
+
+    def json(self, **kwargs: Any) -> Any:
+        r"""Decodes the JSON response body (if any) as a Python object.
+    
+        This may return a dictionary, list, etc. depending on what is in the response.
+    
+        :param \*\*kwargs: Optional arguments that ``json.loads`` takes.
+        :raises requests.exceptions.JSONDecodeError: If the response body does not
+            contain valid json.
+        """
+    
+        if not self.encoding and self.content and len(self.content) > 3:
+            # No encoding set. JSON RFC 4627 section 3 states we should expect
+            # UTF-8, -16 or -32. Detect which one to use; If the detection or
+            # decoding fails, fall back to `self.text` (using charset_normalizer to make
+            # a best guess).
+            encoding = guess_json_utf(self.content)
+            if encoding is not None:
+                try:
+                    return complexjson.loads(self.content.decode(encoding), **kwargs)
+                except UnicodeDecodeError:
+                    # Wrong UTF codec detected; usually because it's not UTF-8
+                    # but some other 8-bit codec.  This is an RFC violation,
+                    # and the server didn't bother to tell us what codec *was*
+                    # used.
+                    pass
+                except JSONDecodeError as e:
+                    raise RequestsJSONDecodeError(e.msg, e.doc, e.pos)
+    
+        try:
+>           return complexjson.loads(self.text, **kwargs)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/requests/models.py:1116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/lib/python3.12/json/__init__.py:346: in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/lib/python3.12/json/decoder.py:337: in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <json.decoder.JSONDecoder object at 0x705b5269cec0>
+s = '<!DOCTYPE html>\n<!--[if lt IE 7]> <html class="no-js ie6 oldie" lang="en-US"> <![endif]-->\n<!--[if IE 7]>    <html ...tListener("DOMContentLoaded",d)})();</script>\n  </div><!-- /.error-footer -->\n\n    </div>\n</div>\n</body>\n</html>'
+idx = 0
+
+    def raw_decode(self, s, idx=0):
+        """Decode a JSON document from ``s`` (a ``str`` beginning with
+        a JSON document) and return a 2-tuple of the Python
+        representation and the index in ``s`` where the document ended.
+    
+        This can be used to decode a JSON document from a string that may
+        have extraneous data at the end.
+    
+        """
+        try:
+            obj, end = self.scan_once(s, idx)
+        except StopIteration as err:
+>           raise JSONDecodeError("Expecting value", s, err.value) from None
+E           json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+/usr/lib/python3.12/json/decoder.py:355: JSONDecodeError
+
+During handling of the above exception, another exception occurred:
+
+self = <genlayer_py.provider.provider.GenLayerProvider object at 0x705b4ede7bc0>
+method = 'eth_getTransactionReceipt'
+params = ['0x8ba19661693bb0ec7dd2b7a57c77b1f5a68837148710b97f281454c522a6bf0d']
+
+    def make_request(
+        self,
+        method: Union[RPCEndpoint, str],
+        params: List[Any],
+    ) -> RPCResponse:
+        payload = {
+            "jsonrpc": "2.0",
+            "id": int(time.time() * 1000),
+            "method": method,
+            "params": params,
+        }
+        try:
+            response = requests.post(
+                self.url,
+                json=payload,
+                headers={
+                    "Content-Type": "application/json",
+                    "User-Agent": "genlayer-py",
+                },
+            )
+        except requests.exceptions.RequestException as err:
+            raise GenLayerError(f"Request to {self.url} failed: {str(err)}") from err
+        try:
+>           resp = response.json()
+                   ^^^^^^^^^^^^^^^
+
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/genlayer_py/provider/provider.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Response [502]>, kwargs = {}
+
+    def json(self, **kwargs: Any) -> Any:
+        r"""Decodes the JSON response body (if any) as a Python object.
+    
+        This may return a dictionary, list, etc. depending on what is in the response.
+    
+        :param \*\*kwargs: Optional arguments that ``json.loads`` takes.
+        :raises requests.exceptions.JSONDecodeError: If the response body does not
+            contain valid json.
+        """
+    
+        if not self.encoding and self.content and len(self.content) > 3:
+            # No encoding set. JSON RFC 4627 section 3 states we should expect
+            # UTF-8, -16 or -32. Detect which one to use; If the detection or
+            # decoding fails, fall back to `self.text` (using charset_normalizer to make
+            # a best guess).
+            encoding = guess_json_utf(self.content)
+            if encoding is not None:
+                try:
+                    return complexjson.loads(self.content.decode(encoding), **kwargs)
+                except UnicodeDecodeError:
+                    # Wrong UTF codec detected; usually because it's not UTF-8
+                    # but some other 8-bit codec.  This is an RFC violation,
+                    # and the server didn't bother to tell us what codec *was*
+                    # used.
+                    pass
+                except JSONDecodeError as e:
+                    raise RequestsJSONDecodeError(e.msg, e.doc, e.pos)
+    
+        try:
+            return complexjson.loads(self.text, **kwargs)
+        except JSONDecodeError as e:
+            # Catch JSON-related errors and raise as requests.JSONDecodeError
+            # This aliases json.JSONDecodeError and simplejson.JSONDecodeError
+>           raise RequestsJSONDecodeError(e.msg, e.doc, e.pos)
+E           requests.exceptions.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/requests/models.py:1120: JSONDecodeError
+
+The above exception was the direct cause of the following exception:
+
+    @pytest.mark.integration
+    def test_v103_resume():
+        address = os.environ.get("MILESTONE_ESCROW_V103_ADDRESS")
+        assert address, "MILESTONE_ESCROW_V103_ADDRESS is required"
+        factory = get_contract_factory("MilestoneEscrow")
+        payer = get_default_account()
+        accounts = get_accounts()
+        assert len(accounts) >= 4, f"need 4 fixed accounts, got {len(accounts)}"
+        payee = accounts[1]
+        payer2 = accounts[2]
+        print(f"\nResuming MilestoneEscrow v1.0.3 at {address} on Studionet")
+        print(f"Explorer: https://explorer-studio.genlayer.com/address/{address}")
+        print(f"Payer: {payer.address}")
+        print(f"Payee: {payee.address}")
+        print(f"Payer2: {payer2.address}")
+        contract = factory.build_contract(contract_address=address, account=payer)
+        payee_contract = contract.connect(payee)
+        payer2_contract = contract.connect(payer2)
+    
+        # ---- 1. Shape check: the concurrent deployment, fully set up.
+        assert contract.count(args=[]).call() == 5, "expected 5 escrows"
+        assert contract.milestone_count(args=[]).call() == 10, "expected 10 milestones"
+        for eid, (total, amounts) in EXPECTED.items():
+            e = _escrow(contract, eid)
+            assert e["total"] == total, f"escrow {eid} total mismatch: {e}"
+            for i, amount in enumerate(amounts):
+                m = _milestone(contract, eid, i)
+                assert m["amount"] == amount, f"escrow {eid}/{i} amount mismatch: {m}"
+                assert int(m["escrow_id"]) == eid, f"escrow {eid}/{i} aliasing: {m}"
+        print("Shape OK: 5 escrows, 10 milestones, amounts and ownership correct")
+    
+        # ---- 2. Fund any unfunded escrow.
+        for eid, (total, _) in EXPECTED.items():
+            e = _escrow(contract, eid)
+            if e["funded"]:
+                print(f"Escrow {eid} already funded ({e['total'] / 1e18} GEN)")
+                continue
+            owner = payer2_contract if eid == 2 else contract
+            _transact_ok(
+                lambda: owner.fund_escrow(args=[eid]).transact(
+                    value=total, fees=FEES, wait_interval=10000, wait_retries=30
+                ),
+                f"fund_escrow {eid} ({total / 1e18} GEN)",
+            )
+    
+        # ---- 3. Settle the verified milestones to MET, while their
+        # deadlines are still in the future.
+        # NOTE: escrow ids are A=0, B=1, E=2, C=3, D=4 (E was created
+        # mid-setup of A/B, before C/D).
+        labels = {0: "A", 1: "B", 2: "E", 3: "C", 4: "D"}
+        for (eid, index) in sorted(VERIFY):
+            m = _milestone(contract, eid, index)
+            label = f"{labels[eid]}/{index}"
+            if m["status"] == "MET":
+                print(f"{label} already MET (confidence {m['confidence_milli']})")
+                continue
+            if int(time.time()) > int(m["deadline"]) - 120:
+                print(f"{label} deadline {m['deadline']} too close/past; "
+                      "leaving it for refund instead of verifying")
+                continue
+            _settle_met(contract, payee_contract, eid, index, label)
+        print("(resume) Verified milestones settled MET")
+    
+        # ---- 4. Redeem the payee ledger if non-zero.
+        claimable = contract.claimable_of(args=[payee.address]).call()
+        if claimable:
+            receipt = payee_contract.redeem(args=[]).transact(
+                fees=FEES, wait_interval=10000, wait_retries=30
+            )
+            assert tx_execution_succeeded(receipt), f"redeem payee failed: {receipt}"
+            print(f"redeem payee ({claimable / 1e18} GEN) tx: {_tx_hash(receipt)}")
+        assert contract.claimable_of(args=[payee.address]).call() == 0
+    
+        # ---- 5. Wait until the latest second-milestone deadline + 10s.
+        latest = 0
+        for eid in range(5):
+            for i in range(2):
+                latest = max(latest, int(_milestone(contract, eid, i)["deadline"]))
+        _wait_until(latest, margin=10)
+        print("All milestone deadlines passed; refunding...")
+    
+        # ---- 6. Refunds. payer1 must not refund payer2's escrow E.
+        assert _attempt(
+            lambda: contract.claim_refund(args=[2, 0]).transact(
+                fees=FEES, wait_interval=10000, wait_retries=30
+            )
+        ), "payer1 must not refund payer2's escrow E"
+        print("(P0-c) PROVEN: payer1 cannot refund payer2's escrow")
+        for eid in range(5):
+            owner = payer2_contract if eid == 2 else contract
+            e = _escrow(contract, eid)
+            if e["pending_total"] == 0:
+                print(f"Escrow {eid}: nothing pending, no refund needed")
+                continue
+            first = None
+            for i in range(2):
+                if _milestone(contract, eid, i)["status"] in (
+                    "PENDING", "SUBMITTED", "NOT_MET",
+                ):
+                    first = i
+                    break
+            assert first is not None, f"escrow {eid} pending but no refundable milestone"
+>           receipt = owner.claim_refund(args=[eid, first]).transact(
+                fees=FEES, wait_interval=10000, wait_retries=30
+            )
+
+tests/integration/test_v103_resume.py:342: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/gltest/contracts/contract_functions.py:48: in transact
+    return self.transact_method(
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/gltest/contracts/contract.py:126: in transact_method
+    tx_hash = client.write_contract(
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/genlayer_py/client/genlayer_client.py:176: in write_contract
+    return write_contract(
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/genlayer_py/contracts/actions.py:170: in write_contract
+    return _send_transaction(
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/genlayer_py/contracts/actions.py:1314: in _send_transaction
+    tx_receipt = self.w3.eth.wait_for_transaction_receipt(tx_hash)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/web3/eth/eth.py:489: in wait_for_transaction_receipt
+    tx_receipt = self._transaction_receipt(transaction_hash)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/web3/module.py:106: in caller
+    result = w3.manager.request_blocking(
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/web3/manager.py:225: in request_blocking
+    response = self._make_request(method, params)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/web3/manager.py:156: in _make_request
+    return request_func(method, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/web3/middleware/base.py:53: in middleware
+    return self.response_processor(method, make_request(method, params))
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/web3/middleware/base.py:53: in middleware
+    return self.response_processor(method, make_request(method, params))
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/web3/middleware/base.py:53: in middleware
+    return self.response_processor(method, make_request(method, params))
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/web3/middleware/base.py:53: in middleware
+    return self.response_processor(method, make_request(method, params))
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/web3/middleware/base.py:53: in middleware
+    return self.response_processor(method, make_request(method, params))
+                                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <genlayer_py.provider.provider.GenLayerProvider object at 0x705b4ede7bc0>
+method = 'eth_getTransactionReceipt'
+params = ['0x8ba19661693bb0ec7dd2b7a57c77b1f5a68837148710b97f281454c522a6bf0d']
+
+    def make_request(
+        self,
+        method: Union[RPCEndpoint, str],
+        params: List[Any],
+    ) -> RPCResponse:
+        payload = {
+            "jsonrpc": "2.0",
+            "id": int(time.time() * 1000),
+            "method": method,
+            "params": params,
+        }
+        try:
+            response = requests.post(
+                self.url,
+                json=payload,
+                headers={
+                    "Content-Type": "application/json",
+                    "User-Agent": "genlayer-py",
+                },
+            )
+        except requests.exceptions.RequestException as err:
+            raise GenLayerError(f"Request to {self.url} failed: {str(err)}") from err
+        try:
+            resp = response.json()
+        except ValueError as err:
+            response_preview = response.text[:500] if len(response.text) <= 500 else f"{response.text[:500]}..."
+>           raise GenLayerError(
+                f"{method} returned invalid JSON: {err}. Response content: {response_preview}"
+            ) from err
+E           genlayer_py.exceptions.GenLayerError: eth_getTransactionReceipt returned invalid JSON: Expecting value: line 1 column 1 (char 0). Response content: <!DOCTYPE html>
+E           <!--[if lt IE 7]> <html class="no-js ie6 oldie" lang="en-US"> <![endif]-->
+E           <!--[if IE 7]>    <html class="no-js ie7 oldie" lang="en-US"> <![endif]-->
+E           <!--[if IE 8]>    <html class="no-js ie8 oldie" lang="en-US"> <![endif]-->
+E           <!--[if gt IE 8]><!--> <html class="no-js" lang="en-US"> <!--<![endif]-->
+E           <head>
+E           
+E           <title>genlayer.com | 502: Bad gateway</title>
+E           <meta charset="UTF-8" />
+E           <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+E           <meta http-equiv="X-UA-Compatible" ...
+
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/genlayer_py/provider/provider.py:45: GenLayerError
+=============================== warnings summary ===============================
+tests/integration/test_v103_resume.py:240
+  /home/hatch/workspace/genlayer-milestone-escrow/tests/integration/test_v103_resume.py:240: PytestUnknownMarkWarning: Unknown pytest.mark.integration - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.integration
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/integration/test_v103_resume.py::test_v103_resume - genlayer_py....
+=================== 1 failed, 1 warning in 273.00s (0:04:32) ===================

@@ -1,0 +1,38 @@
+INFO: File `gltest.config.yaml` found in the current directory, using it
+INFO: Clearing artifacts directory: artifacts
+INFO: Using the following configuration:
+INFO:   RPC URL: https://studio.genlayer.com/api
+INFO:   Selected Network: studionet
+INFO:   Available networks: ['localnet', 'studionet']
+INFO:   Selected chain type: studionet
+INFO:   Available chains: localnet, studio_devnet, studionet, testnet_bradbury, testnet_clarke
+INFO:   Contracts directory: contracts
+INFO:   Artifacts directory: artifacts
+INFO:   Environment: .env
+INFO:   Default wait interval: 3000 ms
+INFO:   Default wait retries: 50
+INFO:   Leader only mode: False
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/hatch/workspace/genlayer-prediction-market-resolver/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/hatch/workspace/genlayer-milestone-escrow
+plugins: genlayer-test-0.30.2, anyio-4.16.0
+collecting ... collected 1 item
+
+tests/integration/test_v103_resume.py::test_v103_resume 
+Resuming MilestoneEscrow v1.0.3 at 0x6A615D5C7d175e93d354Ef67d78607d1fc452C40 on Studionet
+Explorer: https://explorer-studio.genlayer.com/address/0x6A615D5C7d175e93d354Ef67d78607d1fc452C40
+Payer: 0x170dAe6F8C0544453d7d219b2e98Fd4AfD002AA4
+Payee: 0xbDEEDBe71c79083C7Ca9aE26CFe2070eA3d54358
+Payer2: 0xfE968BF192A41d339CD55924e57fb75CADd2B3F2
+Shape OK: 5 escrows, 10 milestones, amounts and ownership correct
+Escrow 0 already funded (0.004 GEN)
+Escrow 1 already funded (0.006 GEN)
+Escrow 2 already funded (0.002 GEN)
+Escrow 3 already funded (0.002 GEN)
+Escrow 4 already funded (0.101 GEN)
+A/0 already MET (confidence 1000)
+B/0 already MET (confidence 800)
+C/0 already MET (confidence 780)
+C/1 already MET (confidence 740)
+(resume) Verified milestones settled MET

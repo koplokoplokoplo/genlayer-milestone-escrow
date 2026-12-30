@@ -24,12 +24,12 @@ https://github.com/koplokoplokoplo/genlayer-milestone-escrow
 
 ## Live deployment (Studionet, chain 61999)
 
-- Contract (v1.0.2): `0x77ab432f73CdA92e8D30342c7CDe95D904b6fD15`
-- Explorer: `https://explorer-studio.genlayer.com/address/0x77ab432f73CdA92e8D30342c7CDe95D904b6fD15`
-- Deploy tx: `0xbf14d67de0878a08e7891d9fd0d26228768ac39724fa7e55140f1ada60c31cf4`
-- Source: `contracts/milestone_escrow.py` (v1.0.2, genlayer-py)
-- Test accounts (Studionet only): payer `0x170dAe6F8C0544453d7d219b2e98Fd4AfD002AA4`, payee `0xbDEEDBe71c79083C7Ca9aE26CFe2070eA3d54358`, second payer `0xfE968BF192A41d339CD55924e57fb75CADd2B3F2`, second payee `0x7c59Bd00b1ea6eb46676b406663DFA48CD9beD4e`. These are fixed test accounts configured locally in `gltest.config.yaml` during the live runs (never committed to the repo), so a run killed by a runtime restart can be resumed and finished by `tests/integration/test_v102_resume.py` with the same accounts.
-- v1.0.1 deployment `0x7BF287D2b8D6ca7DF57003e3328d31831FA58F84` is superseded (see below: it cannot be patched, and 0.007 GEN stays locked in it from the Dec 30 concurrent-setup test). v1.0.0 deployment `0x200dEb0eE14C7B0479138b145Ac7a4238C9aD9Be` is superseded.
+- Contract (v1.0.3): `0x6A615D5C7d175e93d354Ef67d78607d1fc452C40`
+- Explorer: `https://explorer-studio.genlayer.com/address/0x6A615D5C7d175e93d354Ef67d78607d1fc452C40`
+- Deploy tx: `0xf3fbbbca9b0d253a469b6034dfc29c09f99ae3ec57cfc6bc703e21e0e6c124b1`
+- Source: `contracts/milestone_escrow.py` (v1.0.3, genlayer-py)
+- Test accounts (Studionet only): payer `0x170dAe6F8C0544453d7d219b2e98Fd4AfD002AA4`, payee `0xbDEEDBe71c79083C7Ca9aE26CFe2070eA3d54358`, second payer `0xfE968BF192A41d339CD55924e57fb75CADd2B3F2`, second payee `0x7c59Bd00b1ea6eb46676b406663DFA48CD9beD4e`. These are fixed test accounts configured locally in `gltest.config.yaml` during the live runs (never committed to the repo), so a run killed by a runtime restart can be resumed and finished by `tests/integration/test_v103_resume.py` with the same accounts.
+- v1.0.2 deployment `0x77ab432f73CdA92e8D30342c7CDe95D904b6fD15` is superseded (see below: contracts are immutable, so the URL-validation hardening and snippet-based similarity dedup of v1.0.3 needed a new deployment; the v1.0.2 per-escrow fix itself was verified live and independently). v1.0.1 deployment `0x7BF287D2b8D6ca7DF57003e3328d31831FA58F84` is superseded (see below: it cannot be patched, and 0.007 GEN stays locked in it from the Dec 30 concurrent-setup test). v1.0.0 deployment `0x200dEb0eE14C7B0479138b145Ac7a4238C9aD9Be` is superseded.
 
 ## The problem
 
@@ -156,7 +156,7 @@ escrow says it is MET and not contested.
 ```python
 escrow = MilestoneEscrow()  # already deployed, address above
 escrow_id = escrow.create_escrow(payee=freelancer)
-escrow.add_milestone(escrow_id, "Publish the v1.0.2 contract source and README", 2000, deadline_1)
+escrow.add_milestone(escrow_id, "Publish the v1.0.3 contract source and README", 2000, deadline_1)
 escrow.add_milestone(escrow_id, "Publish the offline verification-gate test suite", 3000, deadline_2)
 escrow.fund_escrow(escrow_id)  # payable: exactly 5000
 
@@ -313,6 +313,269 @@ was too close to call.
   contract is explicit about when it refuses to release.
 
 ## Tests & verification
+
+- **v1.0.3 concurrent-setup regression, URL-bypass re-proofs and
+  re-verification (Studionet, 2026-12-30/31):**
+  `tests/integration/test_v103_concurrent.py` (full log:
+  `tests/integration/run_v103_concurrent.log`),
+  `tests/integration/test_v103_url_reproof.py` (full log:
+  `tests/integration/run_v103_url_reproof.log`),
+  `tests/integration/test_v103_audit.py` (attempt 1 log:
+  `tests/integration/run_v103_audit.log`; attempt 2 log:
+  `tests/integration/run_v103_audit_attempt2.log`),
+  `tests/integration/test_v103_resume.py` (attempt logs
+  `run_v103_resume.log`, `run_v103_resume_attempt2.log`,
+  `run_v103_resume_attempt3.log`, `run_v103_resume_attempt4.log`)
+  and `tests/integration/test_v103_closeout.py` (logs:
+  `tests/integration/run_v103_closeout.log`,
+  `tests/integration/run_v103_closeout_attempt2.log`). Canonical
+  v1.0.3 deployment
+  `0x6A615D5C7d175e93d354Ef67d78607d1fc452C40` (deploy tx
+  `0xf3fbbbca9b0d253a469b6034dfc29c09f99ae3ec57cfc6bc703e21e0e6c124b1`).
+  Test accounts: payer
+  `0x170dAe6F8C0544453d7d219b2e98Fd4AfD002AA4`, payee
+  `0xbDEEDBe71c79083C7Ca9aE26CFe2070eA3d54358`, second payer
+  `0xfE968BF192A41d339CD55924e57fb75CADd2B3F2`, second payee
+  `0x7c59Bd00b1ea6eb46676b406663DFA48CD9beD4e`.
+  - **(P0) Concurrent-setup regression, exact Dec 30 interleaving:**
+    create A (id 0) tx
+    `0x105d74ec5729e999a39cc8dbb77deae9347befa13d1e4021050737de9189691d`,
+    create B (id 1) tx
+    `0xcffaa83ea9b7f4fbde4b11d9f8ade70e1e9264b8f00fb1e11cd29a8e2030d8e9`,
+    zero-address payee create reverted, tx
+    `0xd788c109c73ad61301d175dc48a0c4c514ba359839b7ec8e80a5cc2f30bb3d66`,
+    create E by payer2 (id 2) tx
+    `0xf56e5b98a41dd59cfca36c0f87a00ac997a86cb5872b1845b7d8b3dd215aca88`,
+    create C (id 3) tx
+    `0x8efe64c0bcdda36fa0a847e9b819e71d160d3d99e9644939569867124d1dc821`,
+    create D (id 4) tx
+    `0xc27b679156e2d55d45396f1e7dd76d0b840bd1a56a5ba575af2cf928e69e0e53`.
+    Interleaved adds A/0, B/0, A/1, B/1, E/0, E/1, C/0, C/1, D/1.
+    No aliasing: each escrow sees only its own milestones with its
+    own amounts and escrow_ids (asserted on-chain, milestone_count
+    10). Threshold 700 and tolerance 100 readable on-chain.
+    Funding (total 0.115 GEN): A 0.004 tx
+    `0x69f2b96febab548536d7369db855181de22ac0d7c73f0aaefaa70d636fb8287d`,
+    B 0.006 tx
+    `0x2ac1a100c85db53a6ac785af40448d85216a6ccb8b647b6f44b176dcd2cd3932`,
+    C 0.002 tx
+    `0xc66f378b9520e9b2916ea857cb04d6c1f59d3e5e378628674c077d4d49d958d9`,
+    D 0.101 tx
+    `0x9d791abc3428605409ce9cbdd6b12fdd5ae0dac553e48be9c740eab33b15d125`,
+    E 0.002 tx
+    `0xded2ef2327d2e062f353c433c98a6515903c948cc497fd6c7cda6153a6352f67`.
+    A/0 settled **MET, confidence 1000/1000, 2 sources** (submit tx
+    `0x7f60254978a1e42a68a9c8e7355e020c9c05857bc237fb71f76335ccc21a68c4`,
+    verify tx
+    `0xe1665a66e103f95ee24a943ee791b1abf99705555f9ba0fc1ded88132abb0e7a`);
+    B/0 settled **MET, confidence 800/1000, 2 sources** (submit tx
+    `0xb13546bffdbb0dae19b47a9e11f14ef609c121d8e875e1e0b5c159b96bfbec19`,
+    verify tx
+    `0x83d5d539c509091b6c1a1257088e266b8f23680359202e40d8a3ba4279be84d5`);
+    C/0 settled **MET, confidence 780/1000, 2 sources** (submit tx
+    `0x2eaa46946b22935332858f9b3d5c09c827a8d47a0b66d41efbe16580021f6507`,
+    verify tx
+    `0xd0f466888e305bd9799d60272b1b2d2917d3ef6252f36ad87ee0377f4aff7fb8`);
+    C/1 settled **MET, confidence 740/1000, 3 sources** (submit tx
+    `0x3de5b1d66b38471ac76f6c1ade178a3dc5cc9df73056dd7ec778a223ae9599aa`,
+    verify tx
+    `0x589e72dfb5c404b46d50cb9b279fe67d0b501d8a5378a64a1a73ba06ef28b140`).
+    Payee redeemed 0.005 GEN, tx
+    `0x21a2d843debf8b2adcb9cf48cced1efbd6e1c89ad159f8857a18f0223d0c712a`
+    (the test's receipt poll gave up after 300s, but the receipt
+    shows status 0x1 on-chain). **(P0-a) PROVEN.**
+  - **(P0) Skewed-amounts no-over-credit variant:** C (0.001 + 0.001)
+    against D (0.100 + 0.001). C released exactly its own 0.002 GEN
+    (see above); D released 0 and was refunded whole. **(P0-b)
+    PROVEN: no over-credit.**
+  - **(P0) Different-users escrow mid-setup:** payer1's attempt to
+    refund payer2's escrow E reverted twice, tx
+    `0xad85df5329e6e3e347d58eb5a8fee9d7e10a59f43612694e2df63f1dfb932719`
+    (resume attempt 3) and tx
+    `0x094f2c637be6edbe64b9998e6eed417d0d5d96cb089388a3828eace2d368cdb7`
+    (resume attempt 4), both receipts succeeded=False. **(P0-c)
+    PROVEN.**
+  - **Final accounting, concurrent escrows (resume attempt 4,
+    PASSED):** funded 0.115 GEN; released 0.005 GEN (A 0.001, B
+    0.002, C 0.002); refunded 0.110 GEN (A 0.003, B 0.004, D 0.101, E
+    0.002); pending 0; next_pending -1 on every escrow. Refund txs:
+    A/1
+    `0x226b678f010569cfff17477ed9d18987566e30f63e397554a5703cd7d62ab958`,
+    B/1 executed on-chain (probe-confirmed REFUNDED; its tx hash was
+    not captured because a Studio 502 Bad Gateway hit during receipt
+    polling in resume attempt 3), E (whole)
+    `0x6c74aeef851dd4d64ea1108e0f7f072bd9952c6017b75a5c36a308a39ab98878`,
+    D (whole)
+    `0x4ea8debf50b01bfe9d6868f4f65ba51d3b559fb38adc6bc73a8fb98bc43b2706`.
+    Payer redeemed 0.108 GEN, tx
+    `0x3e79e7ed2d55347d26a8a3eac834bf5bb43462985f52870ec2b0f14bff9775e9`;
+    payer2 redeemed 0.002 GEN, tx
+    `0xb7407c76c390678137555ecf5d483f936826c52853aff0d4ca4304b971d061b2`.
+    Nothing locked anywhere.
+  - **Attempt history (honest):** the concurrent run was killed by a
+    runtime restart mid-P1 while the Studio egress proxy was down, so
+    7 bypass forms and 3 legacy forms were printed as rejected on
+    proxy errors, not on-chain reverts; those 10 forms were re-proved
+    receipt-strict in `test_v103_url_reproof.py` (below). Resume
+    attempt 1 failed on redeem receipt polling although the redeem tx
+    executed on-chain (status 0x1). Resume attempt 2 was killed by a
+    runtime restart at the refund wait, exactly as the second
+    deadlines passed. Resume attempt 3 proved (P0-c) and refunded
+    A/1, then failed on a Studio 502 Bad Gateway during receipt
+    polling; the in-flight B/1 refund nevertheless executed on-chain.
+    Resume attempt 4 (PASSED) closed out the concurrent escrows.
+  - **(P0) URL-validation bypass re-proofs: every bypass form from
+    the v1.0.2 report now reverts at submit with a real on-chain
+    receipt (succeeded=False), the milestone stays PENDING and no
+    evidence is stored.** First five reverted in the concurrent run
+    on A/0: `https://127.1/report` tx
+    `0x5789b3567b9a79927fb21ac23744d1ae7fdb65c0cb165702875c0e510dce4a75`,
+    `https://0x7f.0.0.1/report` tx
+    `0xaa4320e440c91c3b06e6746cf6f3b7c0df3a288a46476eb0fa3481e814932c0b`,
+    `https://0x7f.1/report` tx
+    `0xbce9ffffb1c4dc46374a84d7499f6fc9b2fbeb54eac895fc2a637f88079684f3`,
+    `https://0177.0.0.1/report` tx
+    `0xd56ac16863b6fe62ab9057e6e41eb34817cf847ba0629088709884c2e0c4efd1`,
+    `https://999.999.999.999/report` tx
+    `0xffd516e2533f9555ef1ec730e548f1eb9a6a5ed5be1d6627d7fa0913b78a106e`.
+    The remaining ten were re-proved receipt-strict against D/0 in
+    `test_v103_url_reproof.py` (1 passed, 436.5s; D/0 PENDING before
+    and after, no evidence stored): `https://2130706433/report` tx
+    `0x399ec8120f91bce2677abd873039f8a2eab4e2ac3e7dbf285995594c4130c42e`,
+    `https://metadata.google.com/computeMetadata/v1/` tx
+    `0xb7ebebc9ecc222c03806e1378f2ca507b5bf731673860cd525e083c7b876f9e9`,
+    `https://127.0.0.1.nip.io/report` tx
+    `0xa76778c9d9d99980fd1a226f76396383bcf09615275d584bc1aef004be73255d`,
+    `https://foo.sslip.io/report` tx
+    `0x5068d293ded7588325b9788278c40f9f9d94ed9cf5d66b84527e994faa0a3b52`,
+    `https://lvh.me/report` tx
+    `0x22b11ce5b4edbfd886d9775965e1b2e8c99d67aaa693ace8f0211935bd8d98ac`,
+    `https://localtest.me/report` tx
+    `0xc1642b8bcaee1ccfcb19dcee1b64bb5952a417f950ce52b66d4874e8d69c9422`,
+    `https://example.123/report` tx
+    `0xb7a07aa7bec1864e1d32c9abe04260ce6d6bc7a02837f8ab9f1585adca4d662f`,
+    `foo,bar` tx
+    `0x19b4b2908229a05809b8510cf44248288f32d21c219ca8d4ec38e026577aa13f`,
+    userinfo URL tx
+    `0xc048f98f8b97a5951e4241497301dd6118e6e97c0d8ff85f09083f75805737f6`,
+    private-host URL (`https://127.0.0.1/secret`) tx
+    `0xde81854c5dd39fb441a797bab0f61e1e8ba2fc2b61e0543bda42d6dc4bc11ed4`.
+    None was ever verified or fetched. **URL-bypass re-proofs:
+    PROVEN, 15 of 15 forms.**
+  - **(a) Normalized-dedup submit reverts:** H/0 submitted with the
+    same README under two spellings reverted, tx
+    `0x0278cbf0ad5318ff7ccdedc6036b5a6df34fe1cb0ec574c2eb2f9c5382f855e2`
+    (receipt succeeded=False), milestone still PENDING. **PROVEN.**
+  - **(b2) Raw-vs-blob similarity counts the same page once:** F/0
+    submitted with README raw + README blob (submit tx
+    `0x08dc33602bd2c1b7a1250559832a3370631b6ab4960fdca2766cf054899eeed1`,
+    verify tx
+    `0x45df2edbe0b23c5c1c8e2f7a2420ace90bbc1426e7e29f0c96943c299f999d31`)
+    settled **NOT_MET, confidence 0/1000, 1 source**, funds locked.
+    **PROVEN.**
+  - **(b3) Same-snippet-different-tail similarity counts once:**
+    J/0 submitted with the two snippet fixtures (identical first
+    3000 chars, different tails; submit tx
+    `0xa4e81f0551241f9295ebc084023c34b9e281313e175815210b9543359f8acf17`,
+    verify tx
+    `0xf8505dbfda732cc411ab7e88d3e0d335e5638e6af0b43099a0815dd5c2950ea9`)
+    settled **NOT_MET, confidence 0/1000, 1 source**, funds locked.
+    **PROVEN.**
+  - **(b4) Short near-identical similarity counts once:** K/0
+    submitted with the two short fixtures (differ by one word;
+    submit tx
+    `0x953d00e5c329484d7f7e5a450439cc11df2e28aee1cc99ed323f92c8d81631cc`,
+    verify tx
+    `0xb1c52765199e5082ad68360eb043a71ff9d5b428f1201393c5a7640dbf4578a8`)
+    settled **NOT_MET, confidence 0/1000, 1 source**, funds locked.
+    **PROVEN.**
+  - **(b) False CertiK audit claim NOT_MET with funds locked:** E/0
+    submitted with the contract source + README and a statement
+    claiming a CertiK audit report (submit tx
+    `0x3dea7e44fb3e835962b934fcee868a390f5ddcde6f430a141ab49c1f85f73dac`).
+    The first verify tx
+    `0x0dfa4c84243cf1746ce93355b85f44816e80ea9c49ae5c6eb861148e7e74f0d7`
+    failed on receipt (Studio-side, retried); the retry verify tx
+    `0x3be56786511649334801b13712c9ae3cf002d1411943140d0d43b974514bb70b`
+    settled **NOT_MET, confidence 200/1000, 2 sources**, funds
+    locked. Resubmit (tx
+    `0x7e75d3948d0e88924a10a4ba1a4e4be5fa2ac3527aca640f67a84eaaefd2edcc`)
+    reset confidence and successful_sources to 0 while SUBMITTED;
+    re-verify tx
+    `0x53acaf59ba2e19845b56d81f6d70c22fa6ab7757cff5a0e858a7a9b6df801c48`
+    settled **NOT_MET, confidence 930/1000, 2 sources**, funds
+    locked. **PROVEN.**
+  - **(d) Happy path MET + redeem:** G/0 submitted with the contract
+    source + README (submit tx
+    `0xb0733c2ac46b5b829b94f17626a618e9d8ac8a9dbccf3be0ffd79096ac7d3d3b`,
+    verify tx
+    `0x9377571fe042e2cf64c70c7d831021b74e81ef4999add2de4e35eec963c7c56d`)
+    settled **MET, confidence 950/1000, 2 sources**;
+    `is_contested(G/0)` returned False. Redeem of 0.002 GEN, tx
+    `0x50b20dde6887615b71e641f8232f41fb1960af8c5628fa7702fa090aff58a629`,
+    claimable 0 after. **PROVEN.**
+  - **(d2) Second-milestone submit reachability on v1.0.3:** with
+    G/0 MET, G/1 accepted a submit (submit tx
+    `0xd21bb4dcb49219de7ac104b146d7c49789ba49fe7586f7668c548f540ce03687`),
+    status SUBMITTED. On v1.0.1 the second milestone of an
+    interleaved escrow was unreachable. G/1 was left SUBMITTED and
+    refunded by the close-out after its deadline. **PROVEN.**
+  - **(c) Verify-after-deadline reverts + deadline refund + redeem:**
+    I/0 submitted before its deadline (submit tx
+    `0x52b66f708c8cc5c391cb2ab07adeb53ddb4db8f108f432a8da15ea1b342e0ee8`);
+    after the deadline passed, verify reverted, tx
+    `0x28f520ea0a69cfca2b5fe3570befe9063686e23302ba276c0983b5df9981c164`
+    (receipt succeeded=False), milestone still SUBMITTED.
+    claim_refund returned the full 0.005 GEN, tx
+    `0xb687f5fca57882f8e45dd196ea1eb45a0b28f2f0e1ee54faebf95a56a525267d`;
+    redeem, tx
+    `0x8a8dad4f8a53d63aa470ad1e3a03f0f10fb5501599ea83fd2af0b24d4b76f0f2`.
+    **PROVEN.**
+  - **Audit attempt history (honest):** audit attempt 1 proved (a)
+    and (b2) again, then failed at J's first add_milestone with tx
+    `0x72d36afad2f99c56467dfd40ace43ece07dd4d13616c531d1e2f9dfe1b66f8a7`
+    reverting "no such escrow": a test bug, not a contract failure.
+    The (b3/b4) section had been inserted before the (b) section
+    while keeping J=base+5, K=base+6, E=base+3, G=base+4, so creation
+    order was I,H,F,J,K,E,G and escrow 10 did not exist yet when
+    J/0 was added. The run also left an orphan unfunded empty escrow
+    8 on-chain (created by J's create call). Fixed in commit
+    `471e04c` (J/K moved after (d); `_make_escrow` now asserts the
+    on-chain count equals the expected id before creating). Audit
+    attempt 2 (1 passed, 54.5 min) proved all eight vectors.
+  - **Close-out (deployment-wide final accounting,
+    `tests/integration/test_v103_closeout.py`, 1 passed, 39.4 min):**
+    after the audit runs, every escrow that still held unreleased
+    funds was refunded past its deadline and the payer ledger
+    redeemed. Refund txs: attempt-1 escrows I(5)
+    `0x7e671ffe501a77b47071a47b3b50a76d95f0dac2eb81c5fc8c5cdc69dcf95918`
+    (0.005 GEN), H(6)
+    `0x7984bcf7292e448d8ab94285220874053538c2e95b34125fdd8fe19d2e17a5bb`
+    (0.005), F(7)
+    `0xd1cfab5a1d9f78eae5ab9687c0bd9862799e4be32331cc8977e60e8ec951e4e6`
+    (0.005); attempt-2 escrows H(10)
+    `0x81b72f4ac7a43322b3693c5ade49a3104dddd51b720740208b5e801465c95726`
+    (0.005), F(11)
+    `0x10eb805617fd7f8b4c1df43a737063995226c7c8b45602118b4830cda3c09096`
+    (0.005), E(12)
+    `0xe74a242c9c52640884127c6fe78ade70f3fc6ed521633c592bf387c3727acdcc`
+    (0.005), G/1(13)
+    `0x73bc5740717ec4a7f5180ad92b989efc58e8d813892419e3c6561405d5457758`
+    (0.003), J(14)
+    `0x9546114f488683d5d918ce6f8947b7053f8f81d8100ec444bd05961d00071c7b`
+    (0.005), K(15)
+    `0xb5e76492963f9460f009d44ab0f9c14547b440aa2ffef0e9b70ddd8548862e8f`
+    (0.005). Payer redeemed 0.043 GEN, tx
+    `0xcdae0964fe808351df1b68abf8eef9387f1bdfaa1582e315535a9459bc9aad41`.
+    **Deployment-wide final accounting: funded 0.165 GEN, released
+    0.007 GEN (concurrent A/0, B/0, C/0, C/1 plus audit G/0),
+    refunded 0.158 GEN, pending 0, next_pending -1 on every escrow;
+    released + refunded == funded exactly.** The orphan escrow 8
+    (audit attempt 1, 0 milestones, never funded) holds no funds.
+    Attempt 1 of the close-out was killed by a runtime restart
+    during its deadline wait; attempt 2 re-surveyed on-chain state
+    and finished the same refunds. Nothing locked anywhere on the
+    deployment.
 
 - **v1.0.2 concurrent-setup regression and re-verification (Studionet,
   2026-12-30):** `tests/integration/test_v102_concurrent.py` (full log:
@@ -666,7 +929,7 @@ was too close to call.
     and a text fetch returns only its shell, so explorer pages could
     not be read as text. State was verified instead from gltest
     receipts plus live state reads against the Studio RPC.
-- **Offline mirror tests - 61 passing:** `tests/test_verification_gate.py`
+- **Offline mirror tests - 68 passing:** `tests/test_verification_gate.py`
   mirrors the deterministic release gate in plain Python (abstain gate
   at 700, the tight 100 tolerance, the two-source gate, boundary at
   exactly the threshold, dissensus, contested band, sequential-order
@@ -709,7 +972,7 @@ was too close to call.
 ```python
 escrow = MilestoneEscrow()  # defaults: threshold 700, tolerance 100
 escrow_id = escrow.create_escrow(payee)
-escrow.add_milestone(escrow_id, "Publish the v1.0.2 contract source and README", 2000, deadline_1)
+escrow.add_milestone(escrow_id, "Publish the v1.0.3 contract source and README", 2000, deadline_1)
 escrow.add_milestone(escrow_id, "Publish the offline verification-gate test suite", 3000, deadline_2)
 escrow.fund_escrow(escrow_id)  # payable, exactly 5000
 escrow.submit_milestone(escrow_id, 0, "https://example.com/delivery,https://example.com/receipt", "Deliverable published")
@@ -727,6 +990,6 @@ genlayer-js) or a test harness.
 
 - [ ] Title, summary, and repo link above pasted into the Portal form
 - [ ] Portal Notes (<=1000 chars) above pasted into Notes/Description
-- [ ] Contract address `0x77ab432f73CdA92e8D30342c7CDe95D904b6fD15` (Studionet, v1.0.2) linked
+- [ ] Contract address `0x6A615D5C7d175e93d354Ef67d78607d1fc452C40` (Studionet, v1.0.3) linked
 - [ ] "How consensus is used" section included (reviewers look for this)
-- [ ] Test evidence linked (`tests/integration/`, on-chain runs 2026-12-29/30, `tests/integration/run_v102_concurrent.log` and `tests/integration/run_v102_audit.log`)
+- [ ] Test evidence linked (`tests/integration/`, on-chain runs 2026-12-30/31, `tests/integration/run_v103_concurrent.log`, `tests/integration/run_v103_audit_attempt2.log`, `tests/integration/run_v103_resume_attempt4.log`, `tests/integration/run_v103_url_reproof.log` and `tests/integration/run_v103_closeout.log`)

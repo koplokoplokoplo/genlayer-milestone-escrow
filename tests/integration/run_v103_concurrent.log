@@ -1,0 +1,83 @@
+INFO: File `gltest.config.yaml` found in the current directory, using it
+INFO: Clearing artifacts directory: artifacts
+INFO: Using the following configuration:
+INFO:   RPC URL: https://studio.genlayer.com/api
+INFO:   Selected Network: studionet
+INFO:   Available networks: ['localnet', 'studionet']
+INFO:   Selected chain type: studionet
+INFO:   Available chains: localnet, studio_devnet, studionet, testnet_bradbury, testnet_clarke
+INFO:   Contracts directory: contracts
+INFO:   Artifacts directory: artifacts
+INFO:   Environment: .env
+INFO:   Default wait interval: 3000 ms
+INFO:   Default wait retries: 50
+INFO:   Leader only mode: False
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/hatch/workspace/genlayer-prediction-market-resolver/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/hatch/workspace/genlayer-milestone-escrow
+plugins: genlayer-test-0.30.2, anyio-4.16.0
+collecting ... collected 1 item
+
+tests/integration/test_v103_concurrent.py::test_v103_concurrent_setup_regression 
+Payer (deployer): 0x170dAe6F8C0544453d7d219b2e98Fd4AfD002AA4
+Payee: 0xbDEEDBe71c79083C7Ca9aE26CFe2070eA3d54358
+Payer2: 0xfE968BF192A41d339CD55924e57fb75CADd2B3F2
+Payee2: 0x7c59Bd00b1ea6eb46676b406663DFA48CD9beD4e
+Deployed MilestoneEscrow v1.0.3 at 0x6A615D5C7d175e93d354Ef67d78607d1fc452C40 on Studionet
+Deploy tx: 0xf3fbbbca9b0d253a469b6034dfc29c09f99ae3ec57cfc6bc703e21e0e6c124b1
+Explorer: https://explorer-studio.genlayer.com/address/0x6A615D5C7d175e93d354Ef67d78607d1fc452C40
+(P2) PROVEN: threshold 700, tolerance 100 readable on-chain
+create_escrow A (id 0) tx: 0x105d74ec5729e999a39cc8dbb77deae9347befa13d1e4021050737de9189691d
+create_escrow B (id 1) tx: 0xcffaa83ea9b7f4fbde4b11d9f8ade70e1e9264b8f00fb1e11cd29a8e2030d8e9
+  expected-failure receipt: succeeded=False, hash=0xd788c109c73ad61301d175dc48a0c4c514ba359839b7ec8e80a5cc2f30bb3d66
+(P2) PROVEN: zero-address payee reverts
+create_escrow E by payer2 (id 2) tx: 0xf56e5b98a41dd59cfca36c0f87a00ac997a86cb5872b1845b7d8b3dd215aca88
+  add_milestone A/0 (0.001 GEN) tx: 0xc06dd05d9fe1fc2d21ee47ed13676348a53c18fbc4244129937fb0d2977dc337
+  add_milestone B/0 (0.002 GEN) tx: 0x5ce857b6cec7af64eccf7c9590184e932c9c8f1ce71e9564f9c89b099cd99430
+  add_milestone A/1 (0.003 GEN) tx: 0x6f1862312fe35ca9a21f838c396cfdefe844e526cc1001a9c9c84393978ec689
+  add_milestone B/1 (0.004 GEN) tx: 0x736f2ca03af438447af819bd50d6245979c4da30445b0e41992b35b1a4ba8446
+  add_milestone E/0 (0.001 GEN, payer2) tx: 0xfbf59dd0fb9230168683a5dd2c2d0ca9be1ef76030e74e5bbb8161206a3e01f2
+  add_milestone E/1 (0.001 GEN, payer2) tx: 0x06a153ccd1a0367df6448ebed3e6a4cc90e3e19db06a9c136fa2c76f34cd5b46
+create_escrow C (id 3) tx: 0x8efe64c0bcdda36fa0a847e9b819e71d160d3d99e9644939569867124d1dc821
+create_escrow D (id 4) tx: 0xc27b679156e2d55d45396f1e7dd76d0b840bd1a56a5ba575af2cf928e69e0e53
+  add_milestone C/0 (0.001 GEN) tx: 0x8e4808fb046094cd52387a657d8edb66808597103351cb7a8393831dc499baf0
+  add_milestone D/0 (0.100 GEN) tx: 0xd08d7d57a2bc1cfee363f1370c2c0e1c7a9e1b5a70cf0d56c3de7bf70e059875
+  add_milestone C/1 (0.001 GEN) tx: 0x625a982db87d23149d2e7c102d4a5e308db6a4e33be75b9678900aa41504ccfc
+  add_milestone D/1 (0.001 GEN) tx: 0x03106c174f3df10a3500e10eabe0aa3eeae6154899e8b5f75113a226c12bafb1
+(P0) PROVEN: no aliasing - each escrow sees only its own milestones with its own amounts
+(P2) PROVEN: pending_total 0 when unfunded; is_contested False for PENDING instead of reverting
+  fund_escrow A (0.004 GEN) tx: 0x69f2b96febab548536d7369db855181de22ac0d7c73f0aaefaa70d636fb8287d
+  fund_escrow B (0.006 GEN) tx: 0x2ac1a100c85db53a6ac785af40448d85216a6ccb8b647b6f44b176dcd2cd3932
+  fund_escrow C (0.002 GEN) tx: 0xc66f378b9520e9b2916ea857cb04d6c1f59d3e5e378628674c077d4d49d958d9
+  fund_escrow D (0.101 GEN) tx: 0x9d791abc3428605409ce9cbdd6b12fdd5ae0dac553e48be9c740eab33b15d125
+  fund_escrow E (0.002 GEN, payer2) tx: 0xded2ef2327d2e062f353c433c98a6515903c948cc497fd6c7cda6153a6352f67
+All five escrows funded: A 0.004, B 0.006, C 0.002, D 0.101, E 0.002 GEN (total 0.115 GEN)
+(P1) Submitting A/0 with invalid evidence (each must fail)...
+  expected-failure receipt: succeeded=False, hash=0x5789b3567b9a79927fb21ac23744d1ae7fdb65c0cb165702875c0e510dce4a75
+  (P1) bypass rejected: https://127.1/report
+  expected-failure receipt: succeeded=False, hash=0xaa4320e440c91c3b06e6746cf6f3b7c0df3a288a46476eb0fa3481e814932c0b
+  (P1) bypass rejected: https://0x7f.0.0.1/report
+  expected-failure receipt: succeeded=False, hash=0xbce9ffffb1c4dc46374a84d7499f6fc9b2fbeb54eac895fc2a637f88079684f3
+  (P1) bypass rejected: https://0x7f.1/report
+  expected-failure receipt: succeeded=False, hash=0xd56ac16863b6fe62ab9057e6e41eb34817cf847ba0629088709884c2e0c4efd1
+  (P1) bypass rejected: https://0177.0.0.1/report
+  expected-failure receipt: succeeded=False, hash=0xffd516e2533f9555ef1ec730e548f1eb9a6a5ed5be1d6627d7fa0913b78a106e
+  (P1) bypass rejected: https://999.999.999.999/report
+  expected-failure raised: Request to https://studio.genlayer.com/api failed: HTTPSConnectionPool(host='studio.genlayer.com', port=443): Max retries exceeded with url: /api (Caused by ProxyError('Unable to connect to proxy', NewConnectionError("HTTPSConnection(host='hatch-egress-proxy', port=3128): Failed to establish a new c
+  (P1) bypass rejected: https://2130706433/report
+  expected-failure raised: Transaction failed: Request to https://studio.genlayer.com/api failed: HTTPSConnectionPool(host='studio.genlayer.com', port=443): Max retries exceeded with url: /api (Caused by ProxyError('Unable to connect to proxy', NewConnectionError("HTTPSConnection(host='hatch-egress-proxy', port=3128): Failed 
+  (P1) bypass rejected: https://metadata.google.com/computeMetadata/v1/
+  expected-failure raised: Transaction failed: Request to https://studio.genlayer.com/api failed: HTTPSConnectionPool(host='studio.genlayer.com', port=443): Max retries exceeded with url: /api (Caused by ProxyError('Unable to connect to proxy', NewConnectionError("HTTPSConnection(host='hatch-egress-proxy', port=3128): Failed 
+  (P1) bypass rejected: https://127.0.0.1.nip.io/report
+  expected-failure raised: Transaction failed: Request to https://studio.genlayer.com/api failed: HTTPSConnectionPool(host='studio.genlayer.com', port=443): Max retries exceeded with url: /api (Caused by ProxyError('Unable to connect to proxy', NewConnectionError("HTTPSConnection(host='hatch-egress-proxy', port=3128): Failed 
+  (P1) bypass rejected: https://foo.sslip.io/report
+  expected-failure raised: Transaction failed: Request to https://studio.genlayer.com/api failed: HTTPSConnectionPool(host='studio.genlayer.com', port=443): Max retries exceeded with url: /api (Caused by ProxyError('Unable to connect to proxy', NewConnectionError("HTTPSConnection(host='hatch-egress-proxy', port=3128): Failed 
+  (P1) bypass rejected: https://lvh.me/report
+  expected-failure raised: Transaction failed: Request to https://studio.genlayer.com/api failed: HTTPSConnectionPool(host='studio.genlayer.com', port=443): Max retries exceeded with url: /api (Caused by ProxyError('Unable to connect to proxy', NewConnectionError("HTTPSConnection(host='hatch-egress-proxy', port=3128): Failed 
+  (P1) bypass rejected: https://localtest.me/report
+  expected-failure raised: Transaction failed: Request to https://studio.genlayer.com/api failed: HTTPSConnectionPool(host='studio.genlayer.com', port=443): Max retries exceeded with url: /api (Caused by ProxyError('Unable to connect to proxy', NewConnectionError("HTTPSConnection(host='hatch-egress-proxy', port=3128): Failed 
+  (P1) bypass rejected: https://example.123/report
+  expected-failure raised: Transaction failed: Request to https://studio.genlayer.com/api failed: HTTPSConnectionPool(host='studio.genlayer.com', port=443): Max retries exceeded with url: /api (Caused by ProxyError('Unable to connect to proxy', NewConnectionError("HTTPSConnection(host='hatch-egress-proxy', port=3128): Failed 
+  expected-failure raised: Transaction failed: Request to https://studio.genlayer.com/api failed: HTTPSConnectionPool(host='studio.genlayer.com', port=443): Max retries exceeded with url: /api (Caused by ProxyError('Unable to connect to proxy', NewConnectionError("HTTPSConnection(host='hatch-egress-proxy', port=3128): Failed 
+  expected-failure raised: Transaction failed: Request to https://studio.genlayer.com/api failed: HTTPSConnectionPool(host='studio.genlayer.com', port=443): Max retries exceeded with url: /api (Caused by ProxyError('Unable to connect to proxy', NewConnectionError("HTTPSConnection(host='hatch-egress-proxy', port=3128): Failed 

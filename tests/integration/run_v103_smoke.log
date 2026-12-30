@@ -1,0 +1,39 @@
+INFO: File `gltest.config.yaml` found in the current directory, using it
+INFO: Clearing artifacts directory: artifacts
+INFO: Using the following configuration:
+INFO:   RPC URL: https://studio.genlayer.com/api
+INFO:   Selected Network: studionet
+INFO:   Available networks: ['localnet', 'studionet']
+INFO:   Selected chain type: studionet
+INFO:   Available chains: localnet, studio_devnet, studionet, testnet_bradbury, testnet_clarke
+INFO:   Contracts directory: contracts
+INFO:   Artifacts directory: artifacts
+INFO:   Environment: .env
+INFO:   Default wait interval: 3000 ms
+INFO:   Default wait retries: 50
+INFO:   Leader only mode: False
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/hatch/workspace/genlayer-prediction-market-resolver/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/hatch/workspace/genlayer-milestone-escrow
+plugins: genlayer-test-0.30.2, anyio-4.16.0
+collecting ... collected 1 item
+
+tests/integration/test_fixed_accounts_smoke.py::test_fixed_accounts_smoke 
+Payer (deployer): 0x170dAe6F8C0544453d7d219b2e98Fd4AfD002AA4
+Account 0: 0x170dAe6F8C0544453d7d219b2e98Fd4AfD002AA4
+Account 1: 0xbDEEDBe71c79083C7Ca9aE26CFe2070eA3d54358
+Account 2: 0xfE968BF192A41d339CD55924e57fb75CADd2B3F2
+Account 3: 0x7c59Bd00b1ea6eb46676b406663DFA48CD9beD4e
+Deployed MilestoneEscrow v1.0.2 at 0xA3C99cc2017998A911B8fAC2Cef41656273a807A on Studionet
+Explorer: https://explorer-studio.genlayer.com/address/0xA3C99cc2017998A911B8fAC2Cef41656273a807A
+SMOKE PASSED: fixed accounts deploy and transact.
+PASSED
+
+=============================== warnings summary ===============================
+tests/integration/test_fixed_accounts_smoke.py:16
+  /home/hatch/workspace/genlayer-milestone-escrow/tests/integration/test_fixed_accounts_smoke.py:16: PytestUnknownMarkWarning: Unknown pytest.mark.integration - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.integration
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=================== 1 passed, 1 warning in 96.90s (0:01:36) ====================

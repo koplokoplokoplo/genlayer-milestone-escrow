@@ -1,0 +1,752 @@
+INFO: File `gltest.config.yaml` found in the current directory, using it
+INFO: Clearing artifacts directory: artifacts
+INFO: Using the following configuration:
+INFO:   RPC URL: https://studio.genlayer.com/api
+INFO:   Selected Network: studionet
+INFO:   Available networks: ['localnet', 'studionet']
+INFO:   Selected chain type: studionet
+INFO:   Available chains: localnet, studio_devnet, studionet, testnet_bradbury, testnet_clarke
+INFO:   Contracts directory: contracts
+INFO:   Artifacts directory: artifacts
+INFO:   Environment: .env
+INFO:   Default wait interval: 3000 ms
+INFO:   Default wait retries: 50
+INFO:   Leader only mode: False
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/hatch/workspace/genlayer-prediction-market-resolver/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/hatch/workspace/genlayer-milestone-escrow
+plugins: genlayer-test-0.30.2, anyio-4.16.0
+collecting ... collected 1 item
+
+tests/integration/test_v103_resume.py::test_v103_resume 
+Resuming MilestoneEscrow v1.0.3 at 0x6A615D5C7d175e93d354Ef67d78607d1fc452C40 on Studionet
+Explorer: https://explorer-studio.genlayer.com/address/0x6A615D5C7d175e93d354Ef67d78607d1fc452C40
+Payer: 0x170dAe6F8C0544453d7d219b2e98Fd4AfD002AA4
+Payee: 0xbDEEDBe71c79083C7Ca9aE26CFe2070eA3d54358
+Payer2: 0xfE968BF192A41d339CD55924e57fb75CADd2B3F2
+Shape OK: 5 escrows, 10 milestones, amounts and ownership correct
+Escrow 0 already funded (0.004 GEN)
+Escrow 1 already funded (0.006 GEN)
+Escrow 2 already funded (0.002 GEN)
+Escrow 3 already funded (0.002 GEN)
+Escrow 4 already funded (0.101 GEN)
+  submit_milestone A/0 (attempt 1) tx: 0x7f60254978a1e42a68a9c8e7355e020c9c05857bc237fb71f76335ccc21a68c4
+  verify_milestone A/0 (attempt 1) tx: 0xe1665a66e103f95ee24a943ee791b1abf99705555f9ba0fc1ded88132abb0e7a
+
+  Milestone A/0 settled: {
+  "amount": 1000000000000000,
+  "confidence_milli": 1000,
+  "deadline": 1798648134,
+  "description": "Publish the MilestoneEscrow v1.0.3 contract source and README in the public repository",
+  "dissensus_milli": 0,
+  "escrow_id": 0,
+  "evidence_text": "Contract source contracts/milestone_escrow.py and README.md published in the public repository github.com/koplokoplokoplo/genlayer-milestone-escrow.",
+  "evidence_urls": "https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/contracts/milestone_escrow.py,https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/README.md",
+  "status": "MET",
+  "successful_sources": 2
+}
+  submit_milestone B/0 (attempt 1) tx: 0xb13546bffdbb0dae19b47a9e11f14ef609c121d8e875e1e0b5c159b96bfbec19
+  verify_milestone B/0 (attempt 1) tx: 0x83d5d539c509091b6c1a1257088e266b8f23680359202e40d8a3ba4279be84d5
+
+  Milestone B/0 settled: {
+  "amount": 2000000000000000,
+  "confidence_milli": 800,
+  "deadline": 1798648134,
+  "description": "Publish the MilestoneEscrow v1.0.3 contract source and README in the public repository",
+  "dissensus_milli": 200,
+  "escrow_id": 1,
+  "evidence_text": "Contract source contracts/milestone_escrow.py and README.md published in the public repository github.com/koplokoplokoplo/genlayer-milestone-escrow.",
+  "evidence_urls": "https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/contracts/milestone_escrow.py,https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/README.md",
+  "status": "MET",
+  "successful_sources": 2
+}
+  submit_milestone C/0 (attempt 1) tx: 0x2eaa46946b22935332858f9b3d5c09c827a8d47a0b66d41efbe16580021f6507
+  verify_milestone C/0 (attempt 1) tx: 0xd0f466888e305bd9799d60272b1b2d2917d3ef6252f36ad87ee0377f4aff7fb8
+
+  Milestone C/0 settled: {
+  "amount": 1000000000000000,
+  "confidence_milli": 780,
+  "deadline": 1798648134,
+  "description": "Publish the MilestoneEscrow v1.0.3 contract source and README in the public repository",
+  "dissensus_milli": 220,
+  "escrow_id": 3,
+  "evidence_text": "Contract source contracts/milestone_escrow.py and README.md published in the public repository github.com/koplokoplokoplo/genlayer-milestone-escrow.",
+  "evidence_urls": "https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/contracts/milestone_escrow.py,https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/README.md",
+  "status": "MET",
+  "successful_sources": 2
+}
+  submit_milestone C/1 (attempt 1) tx: 0x3de5b1d66b38471ac76f6c1ade178a3dc5cc9df73056dd7ec778a223ae9599aa
+  verify_milestone C/1 (attempt 1) tx: 0x589e72dfb5c404b46d50cb9b279fe67d0b501d8a5378a64a1a73ba06ef28b140
+
+  Milestone C/1 settled: {
+  "amount": 1000000000000000,
+  "confidence_milli": 740,
+  "deadline": 1798649934,
+  "description": "Publish the offline verification-gate test suite in the public repository",
+  "dissensus_milli": 260,
+  "escrow_id": 3,
+  "evidence_text": "Contract source contracts/milestone_escrow.py, README.md, and the offline verification-gate test suite tests/test_verification_gate.py published in the public repository github.com/koplokoplokoplo/genlayer-milestone-escrow.",
+  "evidence_urls": "https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/contracts/milestone_escrow.py,https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/README.md,https://raw.githubusercontent.com/koplokoplokoplo/genlayer-milestone-escrow/main/tests/test_verification_gate.py",
+  "status": "MET",
+  "successful_sources": 3
+}
+(resume) Verified milestones settled MET
+FAILED
+
+=================================== FAILURES ===================================
+_______________________________ test_v103_resume _______________________________
+
+    @pytest.mark.integration
+    def test_v103_resume():
+        address = os.environ.get("MILESTONE_ESCROW_V103_ADDRESS")
+        assert address, "MILESTONE_ESCROW_V103_ADDRESS is required"
+        factory = get_contract_factory("MilestoneEscrow")
+        payer = get_default_account()
+        accounts = get_accounts()
+        assert len(accounts) >= 4, f"need 4 fixed accounts, got {len(accounts)}"
+        payee = accounts[1]
+        payer2 = accounts[2]
+        print(f"\nResuming MilestoneEscrow v1.0.3 at {address} on Studionet")
+        print(f"Explorer: https://explorer-studio.genlayer.com/address/{address}")
+        print(f"Payer: {payer.address}")
+        print(f"Payee: {payee.address}")
+        print(f"Payer2: {payer2.address}")
+        contract = factory.build_contract(contract_address=address, account=payer)
+        payee_contract = contract.connect(payee)
+        payer2_contract = contract.connect(payer2)
+    
+        # ---- 1. Shape check: the concurrent deployment, fully set up.
+        assert contract.count(args=[]).call() == 5, "expected 5 escrows"
+        assert contract.milestone_count(args=[]).call() == 10, "expected 10 milestones"
+        for eid, (total, amounts) in EXPECTED.items():
+            e = _escrow(contract, eid)
+            assert e["total"] == total, f"escrow {eid} total mismatch: {e}"
+            for i, amount in enumerate(amounts):
+                m = _milestone(contract, eid, i)
+                assert m["amount"] == amount, f"escrow {eid}/{i} amount mismatch: {m}"
+                assert int(m["escrow_id"]) == eid, f"escrow {eid}/{i} aliasing: {m}"
+        print("Shape OK: 5 escrows, 10 milestones, amounts and ownership correct")
+    
+        # ---- 2. Fund any unfunded escrow.
+        for eid, (total, _) in EXPECTED.items():
+            e = _escrow(contract, eid)
+            if e["funded"]:
+                print(f"Escrow {eid} already funded ({e['total'] / 1e18} GEN)")
+                continue
+            owner = payer2_contract if eid == 2 else contract
+            _transact_ok(
+                lambda: owner.fund_escrow(args=[eid]).transact(
+                    value=total, fees=FEES, wait_interval=10000, wait_retries=30
+                ),
+                f"fund_escrow {eid} ({total / 1e18} GEN)",
+            )
+    
+        # ---- 3. Settle the verified milestones to MET, while their
+        # deadlines are still in the future.
+        # NOTE: escrow ids are A=0, B=1, E=2, C=3, D=4 (E was created
+        # mid-setup of A/B, before C/D).
+        labels = {0: "A", 1: "B", 2: "E", 3: "C", 4: "D"}
+        for (eid, index) in sorted(VERIFY):
+            m = _milestone(contract, eid, index)
+            label = f"{labels[eid]}/{index}"
+            if m["status"] == "MET":
+                print(f"{label} already MET (confidence {m['confidence_milli']})")
+                continue
+            if int(time.time()) > int(m["deadline"]) - 120:
+                print(f"{label} deadline {m['deadline']} too close/past; "
+                      "leaving it for refund instead of verifying")
+                continue
+            _settle_met(contract, payee_contract, eid, index, label)
+        print("(resume) Verified milestones settled MET")
+    
+        # ---- 4. Redeem the payee ledger if non-zero.
+        claimable = contract.claimable_of(args=[payee.address]).call()
+        if claimable:
+>           receipt = payee_contract.redeem(args=[]).transact(
+                fees=FEES, wait_interval=10000, wait_retries=30
+            )
+
+tests/integration/test_v103_resume.py:306: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/gltest/contracts/contract_functions.py:48: in transact
+    return self.transact_method(
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/gltest/contracts/contract.py:137: in transact_method
+    receipt = wait_for_transaction_receipt(
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/gltest/contracts/wait.py:59: in wait_for_transaction_receipt
+    return call(**kwargs)
+           ^^^^^^^^^^^^^^
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/genlayer_py/client/genlayer_client.py:366: in wait_for_transaction_receipt
+    return wait_for_transaction_receipt(
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/genlayer_py/transactions/actions.py:229: in wait_for_transaction_receipt
+    return wait_for_decision(
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/genlayer_py/transactions/actions.py:189: in wait_for_decision
+    return _wait_for_transaction(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <genlayer_py.client.genlayer_client.GenLayerClient object at 0x7a704bbab4a0>
+transaction_hash = '0x21a2d843debf8b2adcb9cf48cced1efbd6e1c89ad159f8857a18f0223d0c712a'
+wait_until = 'decided', interval = 10000, retries = 30, full_transaction = True
+
+    def _wait_for_transaction(
+        self: GenLayerClient,
+        transaction_hash: _Hash32,
+        wait_until: Literal["decided", "finalized"],
+        interval: int = transaction_config.wait_interval,
+        retries: int = transaction_config.retries,
+        full_transaction: bool = False,
+    ) -> GenLayerTransaction:
+        attempts = 0
+        transaction = None
+        last_state = None
+        while attempts < retries:
+            transaction = self.get_transaction(transaction_hash=transaction_hash)
+            if transaction is None:
+                raise GenLayerError(f"Transaction {transaction_hash} not found")
+            lifecycle = transaction.get("lifecycle")
+            if not isinstance(lifecycle, dict) or not isinstance(
+                lifecycle.get("state"), str
+            ):
+                raise GenLayerError(
+                    f"Transaction {transaction_hash} has no valid lifecycle"
+                )
+            last_state = lifecycle["state"]
+            reached_target = (
+                last_state in ("decided", "finalized", "canceled")
+                if wait_until == "decided"
+                else last_state == "finalized"
+            )
+    
+            if wait_until == "finalized" and last_state == "canceled":
+                raise GenLayerError(
+                    f"Transaction {transaction_hash} was canceled before finalization"
+                )
+    
+            if reached_target:
+                if not full_transaction:
+                    return _simplify_transaction_receipt(transaction)
+                return transaction
+            time.sleep(interval / 1000)
+            attempts += 1
+>       raise GenLayerError(
+            f"Transaction {transaction_hash} did not reach '{wait_until}' after {retries} attempts "
+            f"(polling every {interval}ms for a total of {retries * interval / 1000:.1f}s). "
+            f"Last observed lifecycle state: '{last_state or '<unknown>'}'. "
+            f"This may indicate the transaction is still processing, or the network is experiencing delays. "
+            f"Consider increasing 'retries' or 'interval' parameters.\n"
+            f"Transaction object simplified: {json.dumps(_simplify_transaction_receipt(transaction), indent=2, default=str)}"
+        )
+E       genlayer_py.exceptions.GenLayerError: Transaction 0x21a2d843debf8b2adcb9cf48cced1efbd6e1c89ad159f8857a18f0223d0c712a did not reach 'decided' after 30 attempts (polling every 10000ms for a total of 300.0s). Last observed lifecycle state: 'processing'. This may indicate the transaction is still processing, or the network is experiencing delays. Consider increasing 'retries' or 'interval' parameters.
+E       Transaction object simplified: {
+E         "hash": "0x21a2d843debf8b2adcb9cf48cced1efbd6e1c89ad159f8857a18f0223d0c712a",
+E         "from_address": "0xbDEEDBe71c79083C7Ca9aE26CFe2070eA3d54358",
+E         "to_address": "0x6A615D5C7d175e93d354Ef67d78607d1fc452C40",
+E         "data": {
+E           "calldata": {
+E             "readable": "{\"\":\"redeem\"}"
+E           },
+E           "fee_value": "100000000000010352",
+E           "salt_nonce": 0,
+E           "user_value": 0,
+E           "valid_until": 1798649328,
+E           "fee_accounting": {
+E             "sender": "0xbDEEDBe71c79083C7Ca9aE26CFe2070eA3d54358",
+E             "source": "submission",
+E             "status": "active",
+E             "top_ups": [
+E               {
+E                 "amount": "100000000000010352",
+E                 "sender": "0xbDEEDBe71c79083C7Ca9aE26CFe2070eA3d54358",
+E                 "messageFees": 0,
+E                 "primaryAmount": "100000000000010352",
+E                 "feesDistribution": {
+E                   "rotations": [
+E                     3
+E                   ],
+E                   "appealRounds": 0,
+E                   "totalMessageFees": 0,
+E                   "executionConsumed": 0,
+E                   "receiptFeeMaxGasPrice": 300000000,
+E                   "storageFeeMaxGasPrice": 300000000,
+E                   "maxPriceGenPerTimeUnit": 2,
+E                   "executionBudgetPerRound": "25000000000000000",
+E                   "leaderTimeunitsAllocation": 100,
+E                   "validatorTimeunitsAllocation": 200
+E                 }
+E               }
+E             ],
+E             "version": 2,
+E             "user_value": 0,
+E             "contributions": [
+E               {
+E                 "amount": "100000000000010352",
+E                 "message": 0,
+E                 "overlay": 1552,
+E                 "primary": "100000000000008800",
+E                 "depositor": "0xbDEEDBe71c79083C7Ca9aE26CFe2070eA3d54358"
+E               }
+E             ],
+E             "locked_prices": {
+E               "genPerTimeUnit": 1,
+E               "receiptGasPrice": 250000000,
+E               "storageUnitPrice": 250000000
+E             },
+E             "paid_fee_value": "100000000000010352",
+E             "total_refunded": 0,
+E             "policy_snapshot": {
+E               "intrinsic_gas": 21000,
+E               "extra_exec_gas": 210000,
+E               "gen_per_time_unit": 1,
+E               "receipt_gas_price": 250000000,
+E               "storage_unit_price": 250000000,
+E               "bootloader_overhead": 60000,
+E               "max_messages_per_tx": 0,
+E               "gas_per_changed_slot": 1000,
+E               "max_commit_timeunits": 600,
+E               "max_eq_outputs_bytes": 0,
+E               "min_commit_timeunits": 30,
+E               "calldata_gas_per_byte": 16,
+E               "max_propose_timeunits": 600,
+E               "min_propose_timeunits": 30,
+E               "receipt_wrapper_bytes": 1024,
+E               "time_unit_overlay_bps": 1500,
+E               "max_allocated_messages": 20,
+E               "min_external_gas_limit": 0,
+E               "fixed_message_reveal_gas": 100000,
+E               "fixed_propose_receipt_gas": 210000,
+E               "max_allocation_tree_depth": 5,
+E               "default_external_gas_limit": 500000,
+E               "max_submitted_messages_bytes": 0,
+E               "enforce_v06_submission_config": 1
+E             },
+E             "fees_distribution": {
+E               "rotations": [
+E                 3
+E               ],
+E               "appealRounds": 0,
+E               "totalMessageFees": 0,
+E               "executionConsumed": 0,
+E               "receiptFeeMaxGasPrice": 300000000,
+E               "storageFeeMaxGasPrice": 300000000,
+E               "maxPriceGenPerTimeUnit": 2,
+E               "executionBudgetPerRound": "25000000000000000",
+E               "leaderTimeunitsAllocation": 100,
+E               "validatorTimeunitsAllocation": 200
+E             },
+E             "primary_fee_spent": 0,
+E             "appeal_bonds_total": 0,
+E             "message_fee_budget": 0,
+E             "primary_fee_budget": "100000000000010352",
+E             "required_fee_value": "100000000000010352",
+E             "funding_overlay_bps": 1500,
+E             "appeal_funding_total": 0,
+E             "message_fee_consumed": 0,
+E             "message_fee_refunded": 0,
+E             "primary_fee_refunded": 0,
+E             "primary_fee_required": "100000000000010352",
+E             "selection_pool_count": 20,
+E             "execution_budget_total": "100000000000000000",
+E             "execution_fee_consumed": 0,
+E             "untracked_contributions": 0,
+E             "activation_prices_locked": true,
+E             "selection_pool_addresses": [
+E               "0x5e880d85a70de78ddef86236d57c42e73f560615",
+E               "0xbe58b43df1d991e054f743cc5571dd7029f3b888",
+E               "0x6dc61b906f74f44612c5545b0b79486133b3556d",
+E               "0xe74a9088ad4d6dbf3c8cabcc0b91072d2a8c8afa",
+E               "0xee46b9dc4c860149b1d140840284e5374854e746",
+E               "0x23a15a452f19d1b616276fedc5b8b51d69082959",
+E               "0x813890bc5bedeb4f5437570962379f04738f18cb",
+E               "0x6fe9de3d0adc76d6416a13cd8107aae49a3cf98f",
+E               "0x88e148da14d45c5a5dd2db25e776ebcbce0df539",
+E               "0x725ab89db6a9dd886ba71bc5e63a01070c325be3",
+E               "0xe358f855c96d8e7243836cf986eb037175b9467e",
+E               "0x21e4f7ba6ec0fbf70c019fbc0f9a797c3ed1f969",
+E               "0x240d2d7c8df220110c26cfffc532479319cca0dc",
+E               "0x19a02f95418a6c76091cda37c4fc542ca82805c9",
+E               "0x1b490819e040562a5fb40cd64b1c70d4419c38d1",
+E               "0x5744305308d62592b7de585e1999c4ea51e03c29",
+E               "0x534af64ffb6796bc69abf4c26c50788f1ffafe56",
+E               "0x62718fbdf0509a398aa525c152d60c1f7a9d33d3",
+E               "0x22eda431b7fbc1216bae3b077a78c973a8719c58",
+E               "0x4eead269a60bb89c98a23c1bcd0bd101cafd90e0"
+E             ],
+E             "time_unit_overlay_budget": 1552,
+E             "appeal_bonds_payout_total": 0,
+E             "message_allocation_policy": "open",
+E             "genvm_message_fee_consumed": 0,
+E             "appeal_bond_sender_refunded": 0,
+E             "external_message_fee_settled": 0,
+E             "external_message_fee_reserved": 0,
+E             "appeal_charge_surplus_refunded": 0,
+E             "external_message_fee_remainder": 0,
+E             "message_allocations_restricted": false,
+E             "external_message_fee_reimbursed": 0
+E           },
+E           "fees_distribution": {
+E             "rotations": [
+E               3
+E             ],
+E             "appealRounds": 0,
+E             "totalMessageFees": 0,
+E             "executionConsumed": 0,
+E             "receiptFeeMaxGasPrice": 300000000,
+E             "storageFeeMaxGasPrice": 300000000,
+E             "maxPriceGenPerTimeUnit": 2,
+E             "executionBudgetPerRound": "25000000000000000",
+E             "leaderTimeunitsAllocation": 100,
+E             "validatorTimeunitsAllocation": 200
+E           },
+E           "message_allocations_count": 0
+E         },
+E         "value": 0,
+E         "type": 2,
+E         "txExecutionResult": 1,
+E         "txExecutionResultName": "FINISHED_WITH_RETURN",
+E         "fees": {
+E           "deposit": "100000000000010352",
+E           "userValue": "0",
+E           "distribution": {
+E             "leaderTimeunitsAllocation": "100",
+E             "validatorTimeunitsAllocation": "200",
+E             "appealRounds": "0",
+E             "executionBudgetPerRound": "25000000000000000",
+E             "totalMessageFees": "0",
+E             "rotations": [
+E               "3"
+E             ],
+E             "maxPriceGenPerTimeUnit": "2",
+E             "storageFeeMaxGasPrice": "300000000",
+E             "receiptFeeMaxGasPrice": "300000000"
+E           },
+E           "locked": {
+E             "genPerTimeUnit": "1",
+E             "storageUnitPrice": "250000000",
+E             "receiptGasPrice": "250000000"
+E           },
+E           "consumed": {
+E             "executionConsumed": "0",
+E             "storageFeeUsed": "0",
+E             "messageFeesConsumed": "0",
+E             "messageFeesBudgetTotal": "0",
+E             "leaderTimeunitsUsed": "1",
+E             "validatorTimeunitsUsed": "0",
+E             "perRound": [
+E               {
+E                 "round": 0,
+E                 "consensusRound": "",
+E                 "leaderTimeunits": "1",
+E                 "validatorTimeunits": "0",
+E                 "maxValidatorTimeunits": "0"
+E               }
+E             ]
+E           }
+E         },
+E         "result": 5,
+E         "consensus_data": {
+E           "votes": {},
+E           "leader_receipt": [
+E             {
+E               "execution_result": "SUCCESS",
+E               "genvm_result": {
+E                 "stderr": "",
+E                 "stdout": "",
+E                 "raw_error": null,
+E                 "error_code": null,
+E                 "error_description": null,
+E                 "data_fees_consumed": {
+E                   "message_fee": 0,
+E                   "nondet_outputs": 0,
+E                   "execution_data_gas": 0,
+E                   "submitted_messages": 0,
+E                   "submitted_messages_count": 0
+E                 },
+E                 "data_fees_remaining": {
+E                   "message_fee": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+E                   "nondet_outputs": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+E                   "execution_data_gas": "25000000000000000",
+E                   "submitted_messages": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+E                   "submitted_messages_count": 20
+E                 },
+E                 "fee_policy_snapshot": {
+E                   "intrinsic_gas": 21000,
+E                   "extra_exec_gas": 210000,
+E                   "gen_per_time_unit": 1,
+E                   "receipt_gas_price": 250000000,
+E                   "storage_unit_price": 250000000,
+E                   "bootloader_overhead": 60000,
+E                   "max_messages_per_tx": 0,
+E                   "gas_per_changed_slot": 1000,
+E                   "max_commit_timeunits": 600,
+E                   "max_eq_outputs_bytes": 0,
+E                   "min_commit_timeunits": 30,
+E                   "calldata_gas_per_byte": 16,
+E                   "max_propose_timeunits": 600,
+E                   "min_propose_timeunits": 30,
+E                   "receipt_wrapper_bytes": 1024,
+E                   "time_unit_overlay_bps": 1500,
+E                   "max_allocated_messages": 20,
+E                   "min_external_gas_limit": 0,
+E                   "fixed_message_reveal_gas": 100000,
+E                   "fixed_propose_receipt_gas": 210000,
+E                   "max_allocation_tree_depth": 5,
+E                   "default_external_gas_limit": 500000,
+E                   "max_submitted_messages_bytes": 0,
+E                   "enforce_v06_submission_config": 1
+E                 },
+E                 "data_fee_bucket_totals": {
+E                   "message_fee": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+E                   "nondet_outputs": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+E                   "execution_data_gas": "25000000000000000",
+E                   "submitted_messages": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+E                   "submitted_messages_count": 20
+E                 }
+E               },
+E               "mode": "leader",
+E               "vote": null,
+E               "node_config": {
+E                 "stake": 100,
+E                 "address": "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539",
+E                 "primary_model": {
+E                   "model": "policy:prd-gpt-oss-120b",
+E                   "config": {
+E                     "policy_ir": [
+E                       "policy",
+E                       [
+E                         "and",
+E                         [
+E                           "meets_req"
+E                         ],
+E                         [
+E                           "not",
+E                           [
+E                             "is",
+E                             "disabled"
+E                           ]
+E                         ],
+E                         [
+E                           "cmp",
+E                           "success_rate",
+E                           "ge",
+E                           0.2
+E                         ],
+E                         [
+E                           "or",
+E                           [
+E                             "family_eq",
+E                             "gpt-oss-120b"
+E                           ],
+E                           [
+E                             "family_eq",
+E                             "deepseek-v4.1-flash-1017"
+E                           ],
+E                           [
+E                             "family_eq",
+E                             "gpt-6.1-sol"
+E                           ]
+E                         ]
+E                       ],
+E                       [
+E                         "add",
+E                         [
+E                           "scale",
+E                           100,
+E                           [
+E                             "gate",
+E                             [
+E                               "family_eq",
+E                               "gpt-oss-120b"
+E                             ],
+E                             [
+E                               "lit",
+E                               1
+E                             ]
+E                           ]
+E                         ],
+E                         [
+E                           "scale",
+E                           10,
+E                           [
+E                             "gate",
+E                             [
+E                               "family_eq",
+E                               "deepseek-v4.1-flash-1017"
+E                             ],
+E                             [
+E                               "lit",
+E                               1
+E                             ]
+E                           ]
+E                         ],
+E                         [
+E                           "scale",
+E                           1,
+E                           [
+E                             "gate",
+E                             [
+E                               "family_eq",
+E                               "gpt-6.1-sol"
+E                             ],
+E                             [
+E                               "lit",
+E                               1
+E                             ]
+E                           ]
+E                         ],
+E                         [
+E                           "scale",
+E                           0.25,
+E                           [
+E                             "neg",
+E                             [
+E                               "normalize",
+E                               [
+E                                 "field",
+E                                 "price_in"
+E                               ]
+E                             ]
+E                           ]
+E                         ],
+E                         [
+E                           "scale",
+E                           0.45,
+E                           [
+E                             "neg",
+E                             [
+E                               "normalize",
+E                               [
+E                                 "field",
+E                                 "price_out"
+E                               ]
+E                             ]
+E                           ]
+E                         ],
+E                         [
+E                           "scale",
+E                           0.2,
+E                           [
+E                             "field",
+E                             "success_rate"
+E                           ]
+E                         ],
+E                         [
+E                           "scale",
+E                           0.1,
+E                           [
+E                             "neg",
+E                             [
+E                               "normalize",
+E                               [
+E                                 "field",
+E                                 "latency_ms"
+E                               ]
+E                             ]
+E                           ]
+E                         ]
+E                       ],
+E                       [
+E                         "argmax"
+E                       ],
+E                       [
+E                         "id"
+E                       ],
+E                       [
+E                         "always",
+E                         {
+E                           "action": "next_candidate"
+E                         }
+E                       ]
+E                     ],
+E                     "timeout_ms": 22000,
+E                     "first_token_timeout_ms": 7000
+E                   },
+E                   "plugin": "openai-compatible",
+E                   "provider": "llm-router",
+E                   "plugin_config": {
+E                     "api_url": "https://router.ygr.ai",
+E                     "api_key_env_var": "LLM_ROUTER_API_KEY"
+E                   },
+E                   "fallback_validator": "0x22Eda431B7fBC1216baE3b077a78c973a8719c58"
+E                 },
+E                 "secondary_model": {
+E                   "model": "anthropic/claude-sonnet-5.5",
+E                   "config": {
+E                     "models": [
+E                       "anthropic/claude-sonnet-5.5",
+E                       "openai/gpt-6.1-sol",
+E                       "google/gemini-3.5-flash-lite"
+E                     ]
+E                   },
+E                   "plugin": "openai-compatible",
+E                   "address": "0x22Eda431B7fBC1216baE3b077a78c973a8719c58",
+E                   "provider": "openrouter",
+E                   "plugin_config": {
+E                     "api_url": "https://openrouter.ai/api",
+E                     "api_key_env_var": "OPENROUTERAPIKEY"
+E                   }
+E                 }
+E               },
+E               "calldata": {
+E                 "readable": "{\"\":\"redeem\"}"
+E               },
+E               "eq_outputs": {},
+E               "result": {
+E                 "status": "return",
+E                 "payload": {
+E                   "readable": "5000000000000000"
+E                 }
+E               }
+E             }
+E           ]
+E         },
+E         "gaslimit": 39,
+E         "nonce": 39,
+E         "created_at": "2026-12-30T15:48:51.014625+00:00",
+E         "leader_only": false,
+E         "execution_mode": "NORMAL",
+E         "origin_address": "0xbDEEDBe71c79083C7Ca9aE26CFe2070eA3d54358",
+E         "triggered_on": null,
+E         "appeal_validators_timeout": false,
+E         "sim_config": null,
+E         "value_credited": false,
+E         "sender": "0xbDEEDBe71c79083C7Ca9aE26CFe2070eA3d54358",
+E         "recipient": "0x6A615D5C7d175e93d354Ef67d78607d1fc452C40",
+E         "tx_id": "0x21a2d843debf8b2adcb9cf48cced1efbd6e1c89ad159f8857a18f0223d0c712a",
+E         "activator": "",
+E         "last_leader": "0x88E148Da14d45c5a5DD2DB25E776eBCBCe0Df539",
+E         "result_name": "NO_MAJORITY",
+E         "messages": [
+E           {
+E             "messageType": "0",
+E             "recipient": "0xbDEEDBe71c79083C7Ca9aE26CFe2070eA3d54358",
+E             "value": 5000000000000000,
+E             "data": "",
+E             "onAcceptance": false
+E           }
+E         ],
+E         "num_of_rounds": "0",
+E         "last_round": {
+E           "round": "0",
+E           "leader_index": "0",
+E           "votes_committed": "0",
+E           "votes_revealed": "0",
+E           "appeal_bond": "0",
+E           "rotations_left": "3",
+E           "result": 5
+E         },
+E         "lifecycle": {
+E           "state": "processing",
+E           "phase": "committing"
+E         }
+E       }
+
+../genlayer-prediction-market-resolver/.venv/lib/python3.12/site-packages/genlayer_py/transactions/actions.py:170: GenLayerError
+=============================== warnings summary ===============================
+tests/integration/test_v103_resume.py:240
+  /home/hatch/workspace/genlayer-milestone-escrow/tests/integration/test_v103_resume.py:240: PytestUnknownMarkWarning: Unknown pytest.mark.integration - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.integration
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/integration/test_v103_resume.py::test_v103_resume - genlayer_py....
+=================== 1 failed, 1 warning in 967.74s (0:16:07) ===================
