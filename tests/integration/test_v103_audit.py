@@ -55,7 +55,7 @@ is violated FAILS the test):
 
 Execution order: escrow I (the (c) vector) is created FIRST with its
 short deadline and submitted immediately, so its deadline passes while
-(a), (b2), (b) and (d) run; then (c) is closed out last.
+(a), (b2), (b) and (d) run, then (b3) and (b4), then (c) is closed out last. Creation order is I, H, F, E, G, J, K so the created ids match base_id + 0..6.
 
 A live test blocked by Studio infra (RPC 502, consensus stall >15 min)
 retries once, then fails the test labelled UNPROVEN with the exact
@@ -232,10 +232,16 @@ def _verify_met(contract, payee_contract, escrow_id, index, label, urls, stateme
 
 
 def _make_escrow(contract, payee, escrow_id, now0, d1, d2, desc0, desc1):
+    before = contract.count(args=[]).call()
+    assert before == escrow_id, (
+        f"escrow creation order bug: expected next id {escrow_id}, "
+        f"on-chain count is {before}"
+    )
     receipt = contract.create_escrow(args=[payee.address]).transact(
         fees=FEES, wait_interval=10000, wait_retries=30
     )
     assert tx_execution_succeeded(receipt)
+    assert contract.count(args=[]).call() == escrow_id + 1
     print(f"create_escrow (id {escrow_id}) tx: {_tx_hash(receipt)}")
     _transact_ok(
         lambda: contract.add_milestone(
@@ -346,61 +352,6 @@ def test_v103_audit_vectors_on_studionet():
     print("(b2) PROVEN: raw-vs-blob similarity counted the same page "
           "once, NOT_MET 0, funds locked")
 
-    # ---- Escrows J and K: (b3) same-snippet-different-tail and (b4)
-    # short near-identical similarity at verify. Both pairs are
-    # fixture files in the public repository, committed before this
-    # run so the raw URLs serve the v1.0.3 fixtures.
-    fixture_desc = (
-        "Publish the similarity test fixtures in the public repository"
-    )
-    fixture_statement = (
-        "Similarity test fixtures published in the public repository "
-        "github.com/koplokoplokoplo/genlayer-milestone-escrow."
-    )
-    j_id = base_id + 5
-    _make_escrow(contract, payee, j_id, now0, now0 + 5400, now0 + 9000,
-                 fixture_desc, desc_tests)
-    print("(b3) Submitting J/0 with two fixtures identical in the "
-          "first 3000 chars, different in the tail...")
-    _transact_ok(
-        lambda: payee_contract.submit_milestone(
-            args=[j_id, 0, f"{FIXTURE_SNIPPET_A},{FIXTURE_SNIPPET_B}",
-                  fixture_statement]
-        ).transact(fees=FEES, wait_interval=10000, wait_retries=30),
-        "submit_milestone J/0 (same snippet, different tail)",
-    )
-    assert _milestone(contract, j_id, 0)["status"] == "SUBMITTED"
-    mj0 = _verify_with_retry(contract, j_id, 0, "J/0")
-    print(f"\n(b3) Milestone J/0 settled: {json.dumps(mj0, indent=2)}")
-    assert mj0["status"] == "NOT_MET", f"(b3) must settle NOT_MET, got {mj0}"
-    assert mj0["confidence_milli"] == 0, f"(b3) confidence must be 0, got {mj0}"
-    assert mj0["successful_sources"] == 1, f"(b3) successful_sources must be 1, got {mj0}"
-    assert _escrow(contract, j_id)["released_total"] == 0
-    print("(b3) PROVEN: same-snippet-different-tail fixtures counted "
-          "once, NOT_MET 0, funds locked")
-
-    k_id = base_id + 6
-    _make_escrow(contract, payee, k_id, now0, now0 + 5400, now0 + 9000,
-                 fixture_desc, desc_tests)
-    print("(b4) Submitting K/0 with two short fixtures that differ by "
-          "one word...")
-    _transact_ok(
-        lambda: payee_contract.submit_milestone(
-            args=[k_id, 0, f"{FIXTURE_SHORT_A},{FIXTURE_SHORT_B}",
-                  fixture_statement]
-        ).transact(fees=FEES, wait_interval=10000, wait_retries=30),
-        "submit_milestone K/0 (short near-identical fixtures)",
-    )
-    assert _milestone(contract, k_id, 0)["status"] == "SUBMITTED"
-    mk0 = _verify_with_retry(contract, k_id, 0, "K/0")
-    print(f"\n(b4) Milestone K/0 settled: {json.dumps(mk0, indent=2)}")
-    assert mk0["status"] == "NOT_MET", f"(b4) must settle NOT_MET, got {mk0}"
-    assert mk0["confidence_milli"] == 0, f"(b4) confidence must be 0, got {mk0}"
-    assert mk0["successful_sources"] == 1, f"(b4) successful_sources must be 1, got {mk0}"
-    assert _escrow(contract, k_id)["released_total"] == 0
-    print("(b4) PROVEN: short near-identical fixtures counted once, "
-          "NOT_MET 0, funds locked")
-
     # ---- Escrow E: (b) false audit claim, then resubmit reset.
     e_id = base_id + 3
     false_desc = (
@@ -488,6 +439,61 @@ def test_v103_audit_vectors_on_studionet():
     assert _milestone(contract, g_id, 1)["status"] == "SUBMITTED"
     print("(d2) PROVEN: second milestone accepts a submit once the "
           "first is MET; G/1 left SUBMITTED for the close-out refund")
+
+    # ---- Escrows J and K: (b3) same-snippet-different-tail and (b4)
+    # short near-identical similarity at verify. Both pairs are
+    # fixture files in the public repository, committed before this
+    # run so the raw URLs serve the v1.0.3 fixtures.
+    fixture_desc = (
+        "Publish the similarity test fixtures in the public repository"
+    )
+    fixture_statement = (
+        "Similarity test fixtures published in the public repository "
+        "github.com/koplokoplokoplo/genlayer-milestone-escrow."
+    )
+    j_id = base_id + 5
+    _make_escrow(contract, payee, j_id, now0, now0 + 5400, now0 + 9000,
+                 fixture_desc, desc_tests)
+    print("(b3) Submitting J/0 with two fixtures identical in the "
+          "first 3000 chars, different in the tail...")
+    _transact_ok(
+        lambda: payee_contract.submit_milestone(
+            args=[j_id, 0, f"{FIXTURE_SNIPPET_A},{FIXTURE_SNIPPET_B}",
+                  fixture_statement]
+        ).transact(fees=FEES, wait_interval=10000, wait_retries=30),
+        "submit_milestone J/0 (same snippet, different tail)",
+    )
+    assert _milestone(contract, j_id, 0)["status"] == "SUBMITTED"
+    mj0 = _verify_with_retry(contract, j_id, 0, "J/0")
+    print(f"\n(b3) Milestone J/0 settled: {json.dumps(mj0, indent=2)}")
+    assert mj0["status"] == "NOT_MET", f"(b3) must settle NOT_MET, got {mj0}"
+    assert mj0["confidence_milli"] == 0, f"(b3) confidence must be 0, got {mj0}"
+    assert mj0["successful_sources"] == 1, f"(b3) successful_sources must be 1, got {mj0}"
+    assert _escrow(contract, j_id)["released_total"] == 0
+    print("(b3) PROVEN: same-snippet-different-tail fixtures counted "
+          "once, NOT_MET 0, funds locked")
+
+    k_id = base_id + 6
+    _make_escrow(contract, payee, k_id, now0, now0 + 5400, now0 + 9000,
+                 fixture_desc, desc_tests)
+    print("(b4) Submitting K/0 with two short fixtures that differ by "
+          "one word...")
+    _transact_ok(
+        lambda: payee_contract.submit_milestone(
+            args=[k_id, 0, f"{FIXTURE_SHORT_A},{FIXTURE_SHORT_B}",
+                  fixture_statement]
+        ).transact(fees=FEES, wait_interval=10000, wait_retries=30),
+        "submit_milestone K/0 (short near-identical fixtures)",
+    )
+    assert _milestone(contract, k_id, 0)["status"] == "SUBMITTED"
+    mk0 = _verify_with_retry(contract, k_id, 0, "K/0")
+    print(f"\n(b4) Milestone K/0 settled: {json.dumps(mk0, indent=2)}")
+    assert mk0["status"] == "NOT_MET", f"(b4) must settle NOT_MET, got {mk0}"
+    assert mk0["confidence_milli"] == 0, f"(b4) confidence must be 0, got {mk0}"
+    assert mk0["successful_sources"] == 1, f"(b4) successful_sources must be 1, got {mk0}"
+    assert _escrow(contract, k_id)["released_total"] == 0
+    print("(b4) PROVEN: short near-identical fixtures counted once, "
+          "NOT_MET 0, funds locked")
 
     # ---- (c) VERIFY-AFTER-DEADLINE: escrow I/0 was submitted before
     # its deadline; the deadline has now passed (or wait until it does).
