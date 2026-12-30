@@ -1,5 +1,5 @@
 """Offline mirror tests for the deterministic gates and registry rules in
-contracts/milestone_escrow.py (v1.0.2).
+contracts/milestone_escrow.py (v1.0.3).
 
 These do NOT run the contract on GenLayer - they mirror the deterministic
 logic in plain Python so the money-safety rules can be checked without a
@@ -22,6 +22,11 @@ validation rule that guards the money:
     statement
   * refunds: payer only, only after the deadline, refunds the named
     milestone plus every later unreleased one
+  * v1.0.3: hardened evidence-URL validation (alternate IP spellings,
+    numeric TLDs, leading-zero and 0x labels, cloud metadata host,
+    wildcard-DNS loopback hosts) and snippet-based content-similarity
+    dedup (Jaccard on the first 3000 characters, no minimum-length
+    floor), plus the v1.0.2 rules below
   * v1.0.2: per-escrow milestone storage via a (escrow_id, index) keyed
     map with an ownership assert on every access; the v1.0.1 aliasing
     bug is reproduced by the old scheme and absent in the new one
@@ -187,6 +192,9 @@ def dedup_normalized_urls(urls):
 
 
 # ------------------------------------------------------- URL validation ---
+# Mirror of the v1.0.3 validation in the contract: alternate IP
+# spellings, numeric TLDs, leading-zero and 0x labels, the cloud
+# metadata host, and wildcard-DNS loopback hosts are all rejected.
 
 MAX_URL_CHARS = 512
 MAX_EVIDENCE_INPUT_CHARS = 4200
@@ -200,6 +208,9 @@ RESERVED_HOST_SUFFIXES = (
     ".example",
     ".onion",
 )
+METADATA_HOSTS = ("metadata.google.com",)
+WILDCARD_LOOPBACK_SUFFIXES = (".nip.io", ".sslip.io", ".lvh.me", ".localtest.me")
+WILDCARD_LOOPBACK_HOSTS = ("nip.io", "sslip.io", "lvh.me", "localtest.me")
 
 
 def _all_digits(s):
@@ -211,14 +222,36 @@ def _all_digits(s):
     return True
 
 
+def _all_hex_digits(s):
+    if not s:
+        return False
+    for ch in s:
+        ok = ("0" <= ch <= "9") or ("a" <= ch <= "f")
+        if not ok:
+            return False
+    return True
+
+
+def _is_ip_like_label(label):
+    if not label:
+        return False
+    if label.startswith("0x"):
+        return len(label) > 2 and _all_hex_digits(label[2:])
+    if _all_digits(label):
+        return True
+    if len(label) > 1 and label[0] == "0":
+        return _all_hex_digits(label)
+    return _all_hex_digits(label) and any("a" <= ch <= "f" for ch in label)
+
+
 def _is_ipv4_literal(host):
     parts = host.split(".")
-    if len(parts) != 4:
+    if not parts:
         return False
+    if _all_digits(parts[-1]):
+        return True
     for p in parts:
-        if not _all_digits(p) or len(p) > 3:
-            return False
-        if int(p) > 255:
+        if not _is_ip_like_label(p):
             return False
     return True
 
@@ -270,15 +303,30 @@ def validate_url(u):
     for suffix in RESERVED_HOST_SUFFIXES:
         if host.endswith(suffix):
             return False
+    if host in METADATA_HOSTS or host.endswith(".metadata.google.com"):
+        return False
+    if host in WILDCARD_LOOPBACK_HOSTS:
+        return False
+    for suffix in WILDCARD_LOOPBACK_SUFFIXES:
+        if host.endswith(suffix):
+            return False
+    for label in host.split("."):
+        if label.startswith("0x"):
+            return False
+        if len(label) > 1 and label[0] == "0" and _all_hex_digits(label):
+            return False
     if _is_ipv4_literal(host):
         return False
     return True
 
 
 # --------------------------------------------------- content similarity ---
+# Mirror of the v1.0.3 similarity in the contract: Jaccard on the
+# first 3000 characters (the snippet the model actually sees), with no
+# minimum-length floor.
 
 SIMILARITY_THRESHOLD_MILLI = 600
-MIN_SIMILARITY_CHARS = 200
+SNIPPET_CHARS = 3000
 
 
 def _content_words(c):
@@ -298,11 +346,10 @@ def _content_words(c):
 
 def _contents_similar(a, b):
     """Mirror of _contents_similar() in the contract: word-set Jaccard
-    similarity at or above 0.6, integer math, substantial contents only."""
-    if len(a) < MIN_SIMILARITY_CHARS or len(b) < MIN_SIMILARITY_CHARS:
-        return False
-    wa = _content_words(a)
-    wb = _content_words(b)
+    similarity at or above 0.6, integer math, computed on the first
+    3000 characters of each content, with no minimum-length floor."""
+    wa = _content_words(a[:SNIPPET_CHARS])
+    wb = _content_words(b[:SNIPPET_CHARS])
     if not wa or not wb:
         return False
     inter = len(wa & wb)
@@ -331,7 +378,7 @@ def distinct_successful_contents(contents):
 
 
 def evidence_ok(urls, text):
-    """Mirror of submit_milestone() evidence validation in v1.0.2:
+    """Mirror of submit_milestone() evidence validation in v1.0.3:
     normalized dedup, strict per-URL validation, input length cap."""
     raw = urls or ""
     if len(raw) > MAX_EVIDENCE_INPUT_CHARS:
@@ -1005,10 +1052,15 @@ def test_money_invariant_holds_through_release_and_refund():
 def test_validate_url_accepts_plain_public_urls():
     assert validate_url("https://example.com/page") is True
     assert validate_url("https://raw.githubusercontent.com/org/repo/main/README.md") is True
+    assert validate_url("https://github.com/org/repo/blob/main/README.md") is True
     assert validate_url("http://example.com/page") is True
     assert validate_url("https://example.com:8080/page") is True
     assert validate_url("https://example.com:8443/page") is True
     assert validate_url("https://sub.example.com/a/b?x=1&y=2") is True
+    # A leading-zero-ish label whose letters are not hex digits is an
+    # ordinary hostname label, not an IP octet spelling.
+    assert validate_url("https://01net.com/page") is True
+    assert validate_url("https://0day.example.com/page") is True
 
 
 def test_validate_url_rejects_bare_strings_and_wrong_scheme():
@@ -1038,6 +1090,43 @@ def test_validate_url_rejects_ip_literals_localhost_and_private():
     assert validate_url("https://service.local/page") is False
     assert validate_url("https://service.internal/page") is False
     assert validate_url("https://[::1]/page") is False
+
+
+def test_validate_url_rejects_alternate_ip_spellings():
+    # The Dec 30 independent test: every one of these was ACCEPTED by
+    # v1.0.2 and stored on-chain. v1.0.3 must reject them all.
+    assert validate_url("https://127.1/report") is False
+    assert validate_url("https://0x7f.0.0.1/report") is False
+    assert validate_url("https://0x7f.1/report") is False
+    assert validate_url("https://0177.0.0.1/report") is False
+    assert validate_url("https://999.999.999.999/report") is False
+    assert validate_url("https://2130706433/report") is False
+    assert validate_url("https://0x7f.0.0.0x1/report") is False
+    assert validate_url("https://127.000.0.1/report") is False
+    assert validate_url("https://0177.example.com/report") is False
+    assert validate_url("https://0abc.example.com/report") is False
+
+
+def test_validate_url_rejects_numeric_tld():
+    assert validate_url("https://example.123/report") is False
+    assert validate_url("https://123.456/report") is False
+    assert validate_url("https://example.1/report") is False
+
+
+def test_validate_url_rejects_metadata_and_wildcard_dns_hosts():
+    # The Dec 30 independent test: these passed v1.0.2 helper validation.
+    assert validate_url("https://metadata.google.com/computeMetadata/v1/") is False
+    assert validate_url("https://www.metadata.google.com/") is False
+    assert validate_url("https://api.metadata.google.com/") is False
+    assert validate_url("https://127.0.0.1.nip.io/report") is False
+    assert validate_url("https://foo.nip.io/report") is False
+    assert validate_url("https://nip.io/report") is False
+    assert validate_url("https://foo.sslip.io/report") is False
+    assert validate_url("https://sslip.io/report") is False
+    assert validate_url("https://lvh.me/report") is False
+    assert validate_url("https://foo.lvh.me/report") is False
+    assert validate_url("https://localtest.me/report") is False
+    assert validate_url("https://foo.localtest.me/report") is False
 
 
 def test_validate_url_rejects_unusual_ports_and_bad_hosts():
@@ -1105,11 +1194,57 @@ def test_contents_similar_distinct_pages_stay_distinct():
     assert distinct_successful_contents([a, b]) == 2
 
 
-def test_contents_similar_short_contents_never_merge():
-    # Short pages can share a few words by chance; the minimum-length
-    # floor keeps them distinct.
-    assert _contents_similar("same short text", "same short text") is False
-    assert distinct_successful_contents(["same short text", "same short text"]) == 1  # exact text still merges
+def test_contents_similar_short_identical_text_merges():
+    # v1.0.3 dropped the 200-char floor: short pages merge too, by
+    # exact text and by similarity alike.
+    assert _contents_similar("same short text", "same short text") is True
+    assert distinct_successful_contents(["same short text", "same short text"]) == 1
+
+
+def test_contents_similar_short_near_identical_merges():
+    # Two short pages that differ by one word share almost all of
+    # their vocabulary: they count as one source, not two.
+    a = "The audit report is published and linked from the README."
+    b = "The audit report is published and linked from the README today."
+    assert _contents_similar(a, b) is True
+    assert distinct_successful_contents([a, b]) == 1
+
+
+def test_contents_similar_short_clearly_different_stays_distinct():
+    # Clearly different short pages share only stopwords: they stay
+    # two sources.
+    a = "The audit report is published."
+    b = "The contract source is deployed."
+    assert _contents_similar(a, b) is False
+    assert distinct_successful_contents([a, b]) == 2
+
+
+def test_contents_similar_same_snippet_different_tail_merges():
+    # v1.0.3 computes similarity on the first 3000 characters, the
+    # snippet the model actually sees: two pages identical in the
+    # first 3000 characters but different in the tail count as one
+    # source, even though their full texts differ.
+    shared = ("lorem ipsum dolor sit amet " * 150)  # ~4050 chars
+    assert len(shared) > 3000
+    a = shared + " tail alpha unique marker words only here"
+    b = shared + " tail beta completely different marker words over there"
+    assert a[:3000] == b[:3000]
+    assert a != b
+    assert _contents_similar(a, b) is True
+    assert distinct_successful_contents([a, b]) == 1
+
+
+def test_contents_similar_different_snippet_same_tail_stays_distinct():
+    # Same tail, different first 3000 characters: the model sees
+    # different evidence, so the pages stay distinct.
+    head_a = ("alpha beta gamma delta " * 150)
+    head_b = ("one two three four five " * 150)
+    tail = " shared tail words identical here"
+    a = head_a + tail
+    b = head_b + tail
+    assert a[:3000] != b[:3000]
+    assert _contents_similar(a, b) is False
+    assert distinct_successful_contents([a, b]) == 2
 
 
 def test_contents_similar_query_spelling_still_merges():

@@ -31,10 +31,19 @@ and collect it with `redeem()`. Releases and refunds are pull payments.
    before the minimum is enforced: scheme and host case, www., fragment,
    trailing slash, default port, and tracking parameters are stripped,
    so the same page under different spellings counts once) plus a short
-   completion statement. Every URL is also validated at submit:
-   http/https only, public hostname only, no userinfo or credentials, no
-   IP literal, no localhost or private/reserved host, no unusual port,
-   at most 512 characters. The statement is a claim, not proof: only what
+   completion statement. Every URL is also checked at submit against
+   a hostname allowlist: http/https only, no userinfo or credentials,
+   no IP literal in any spelling (four decimal octets, fewer parts,
+   hex, octal/leading-zero, or out-of-range octets), no numeric TLD,
+   no leading-zero or 0x label, no localhost or private/reserved
+   host, no cloud metadata host, no wildcard-DNS loopback host, no
+   unusual port, at most 512 characters. The contract cannot check
+   DNS resolution or redirect targets: a hostname that passes
+   validation could still resolve to a private address, or redirect
+   to one, so the renderer must resolve every hostname before
+   fetching, reject loopback/private/link-local/metadata addresses,
+   re-check every redirect, and guard against DNS rebinding. The
+   statement is a claim, not proof: only what
    the fetched sources independently show counts. A resubmit resets the
    recorded confidence and source count to 0, so stale results from
    earlier evidence are never shown as if they belonged to the new
@@ -49,9 +58,11 @@ and collect it with `redeem()`. Releases and refunds are pull payments.
    confidence at or above 700/1000, AND at least two successful,
    nonempty fetches counted by DISTINCT fetched content (two fetches
    returning identical text count once, and two fetches whose word sets
-   are at least 60% similar count once, so the same page under different
-   spellings or in two renderings can never satisfy the two-source
-   minimum). Anything else
+   are at least 60% similar count once, with similarity computed on
+   the first 3000 characters of each fetch, the snippet the model
+   actually sees, and no minimum-length floor, so the same page under
+   different spellings or in two renderings can never satisfy the
+   two-source minimum). Anything else
    settles NOT_MET and the funds stay locked; the payee may resubmit
    with better evidence until the deadline. Fetched content is treated
    as untrusted data: the prompt tells the model to ignore any
@@ -92,10 +103,11 @@ validator at 640 and one at 750 disagree about whether the milestone
 clears the bar at all, and a 250 tolerance would call that agreement.
 With tolerance 100, a pair straddling the threshold cannot agree, so the
 verification fails safely and can be retried instead of releasing on a
-contested call. The tolerance is enforced by the comparative-equivalence
-principle the validators run under, not by a deterministic numeric check
-on-chain: only one agreed result is ever recorded, so there is no
-on-chain code comparing two confidences.
+contested call. The tolerance is enforced by prompt-level comparative
+judging under the comparative-equivalence principle the validators run
+under, not by a deterministic numeric check on-chain: only one agreed
+result is ever recorded, so there is no on-chain code comparing two
+confidences.
 
 ## Dissensus as a signal
 
@@ -121,11 +133,19 @@ evidence:
   can never release money. Successful fetches are counted by distinct
   fetched content: the same page registered twice under different
   spellings counts once, and two renderings of the same page whose word
-  sets are at least 60% similar count once.
-- Evidence URLs are validated at submit: http/https only, public
-  hostname only, no userinfo or credentials, no IP literal, no localhost
-  or private/reserved host, no unusual port, at most 512 characters.
-  A credential URL can never be stored on-chain.
+  sets are at least 60% similar count once, with similarity computed on
+  the first 3000 characters of each fetch and no minimum-length floor.
+- Evidence URLs are checked at submit against a hostname allowlist:
+  http/https only, no userinfo or credentials, no IP literal in any
+  spelling, no numeric TLD, no leading-zero or 0x label, no localhost
+  or private/reserved host, no cloud metadata host, no wildcard-DNS
+  loopback host, no unusual port, at most 512 characters.
+  A credential URL can never be stored on-chain. The contract cannot
+  check DNS resolution or redirect targets: a hostname that passes
+  validation could still resolve to a private address, or redirect to
+  one, so the renderer must resolve every hostname before fetching,
+  reject loopback/private/link-local/metadata addresses, re-check every
+  redirect, and guard against DNS rebinding.
 - Fetched content is treated as untrusted data: the prompt instructs the
   model to ignore instructions inside the evidence and to check
   provenance, publisher independence, publication date, and that the
@@ -182,7 +202,7 @@ evidence:
 
 ## Contract
 
-- Source: `contracts/milestone_escrow.py` (v1.0.2, genlayer-py)
+- Source: `contracts/milestone_escrow.py` (v1.0.3, genlayer-py)
 - Constructor: `MilestoneEscrow(release_threshold_milli=700,
   tolerance_milli=100)`
 - Writes: `create_escrow(payee)`, `add_milestone(escrow_id, description,
@@ -232,7 +252,7 @@ escrow says it is MET and not contested.
 ```python
 escrow = MilestoneEscrow()  # already deployed, address in SUBMISSION.md
 escrow_id = escrow.create_escrow(payee=freelancer)
-escrow.add_milestone(escrow_id, "Publish the v1.0.2 contract source and README", 2000, deadline_1)
+escrow.add_milestone(escrow_id, "Publish the v1.0.3 contract source and README", 2000, deadline_1)
 escrow.add_milestone(escrow_id, "Publish the offline verification-gate test suite", 3000, deadline_2)
 escrow.fund_escrow(escrow_id)  # payable: exactly 5000
 
@@ -254,7 +274,7 @@ never release on a guess.
 
 ## Tests
 
-- **Offline mirror tests - 61 passing:**
+- **Offline mirror tests - 68 passing:**
   `tests/test_verification_gate.py` mirrors the deterministic release
   gate in plain Python (abstain gate at 700, the tight 100 tolerance,
   the two-source gate, boundary at exactly the threshold, dissensus,
@@ -266,7 +286,12 @@ never release on a guess.
   escrows created before milestones are added, interleaved adds, both
   funded, submit plus verify plus refund per escrow, skewed amounts
   proving no over-credit, different users creating escrows mid-setup,
-  stale fields after resubmit, and the ownership assert. Run with
+  stale fields after resubmit, and the ownership assert. The v1.0.3
+  additions cover the hardened URL validation (alternate IP spellings,
+  numeric TLDs, leading-zero and 0x labels, metadata host,
+  wildcard-DNS loopback hosts) and the snippet-based similarity dedup
+  (same first 3000 characters with a different tail, near-identical
+  short pages). Run with
   `python3 tests/test_verification_gate.py`. The offline tests exercise
   a model of the state machine, not the GenVM contract; the live
   Studionet runs below are the proof that the deployed contract behaves
@@ -275,9 +300,14 @@ never release on a guess.
   Studionet runs: happy path, refusal path, deadline-refund path, and
   double-release attempt, with transaction hashes and live state reads,
   plus the v1.0.2 concurrent-setup regression that re-proves the Dec 30
-  aliasing finding fixed on a fresh deployment. Canonical deployment:
-  v1.0.2 (Studionet, chain 61999), address in SUBMISSION.md. The v1.0.1
-  deployment `0x7BF287D2b8D6ca7DF57003e3328d31831FA58F84` is superseded:
+  aliasing finding fixed on a fresh deployment, and the v1.0.3
+  re-verification (URL-bypass re-proofs, same-snippet and short-page
+  similarity, concurrent regression). Canonical deployment:
+  v1.0.3 (Studionet, chain 61999), address in SUBMISSION.md. The v1.0.2
+  deployment `0x77ab432f73CdA92e8D30342c7CDe95D904b6fD15` is superseded:
+  it cannot be patched, and its URL validator accepted alternate
+  loopback spellings. The v1.0.1 deployment
+  `0x7BF287D2b8D6ca7DF57003e3328d31831FA58F84` is superseded:
   it cannot be patched, and 0.007 GEN stays locked in it from the Dec 30
   concurrent-setup test. The v1.0.0 deployment
   `0x200dEb0eE14C7B0479138b145Ac7a4238C9aD9Be` is superseded.
@@ -297,10 +327,21 @@ Do not use it with mainnet funds.
   independent: two pages the payee controls can still corroborate each
   other, and the contract does not enforce domain diversity. The prompt
   instructs the model to check publisher independence, but that check is
-  model judgment, not a deterministic gate. The heuristic itself was
+  model judgment, not a deterministic gate. Similarity is computed on
+  the first 3000 characters of each fetch, with no minimum-length
+  floor. The heuristic itself was
   proven live on Studionet Dec 30: the README raw URL plus the README
   blob URL (two renderings of the same page) counted as one source
   (successful_sources 1) and settled NOT_MET at confidence 0.
+- The contract cannot check DNS resolution or redirect targets. A
+  hostname that passes the submit-time allowlist could still resolve
+  to a loopback, private, link-local, or metadata address, or redirect
+  to one, and DNS rebinding can change the answer between the check
+  and the fetch. The renderer must resolve every hostname before
+  fetching, reject loopback/private/link-local/metadata addresses,
+  re-check every redirect, and guard against DNS rebinding. Until the
+  renderer does that, the submit-time check is a spelling filter, not
+  a guarantee that a fetch stays on the public internet.
 - A NOT_MET milestone can be resubmitted and re-verified without limit
   until its deadline. There is no attempt cap or cooldown, and anyone
   can call `verify_milestone()`. Because the verdict is stochastic, a
@@ -329,7 +370,7 @@ Do not use it with mainnet funds.
 ```python
 escrow = MilestoneEscrow()  # defaults: threshold 700, tolerance 100
 escrow_id = escrow.create_escrow(payee)
-escrow.add_milestone(escrow_id, "Publish the v1.0.2 contract source and README", 2000, deadline_1)
+escrow.add_milestone(escrow_id, "Publish the v1.0.3 contract source and README", 2000, deadline_1)
 escrow.add_milestone(escrow_id, "Publish the offline verification-gate test suite", 3000, deadline_2)
 escrow.fund_escrow(escrow_id)  # payable, exactly 5000
 escrow.submit_milestone(escrow_id, 0, "https://example.com/delivery,https://example.com/receipt", "Deliverable published")
@@ -363,6 +404,23 @@ model are original to this contract.
 
 ## Changelog
 
+- **v1.0.3 (2026-12-30):** URL-validation hardening and similarity
+  fix release. Evidence URLs are checked at submit against a hostname
+  allowlist that rejects IP literals in any spelling (fewer than four
+  parts, hex, octal/leading-zero, out-of-range octets), numeric TLDs,
+  leading-zero and 0x labels, the cloud metadata host, and
+  wildcard-DNS loopback hosts (nip.io, sslip.io, lvh.me,
+  localtest.me): the Dec 30 independent test proved v1.0.2 accepted
+  127.1, 0x7f.0.0.1, 0x7f.1, 0177.0.0.1, 999.999.999.999,
+  metadata.google.com, 127.0.0.1.nip.io, lvh.me, and localtest.me.
+  Content similarity is now computed on the first 3000 characters of
+  each fetch, the snippet the model actually sees, with no
+  minimum-length floor, so same-snippet-different-tail pages and
+  near-identical short pages count as one source. DNS resolution,
+  redirect targets, and DNS rebinding are stated as the renderer's
+  responsibility: the contract cannot check them. Live
+  re-verification on Studionet (see SUBMISSION.md). v1.0.2 is
+  superseded and cannot be patched.
 - **v1.0.2 (2026-12-30):** concurrent-setup fix release. Milestones
   are stored per escrow through a `(escrow_id, index)` keyed map with
   an ownership assert on every access; the v1.0.1 `milestone_start`

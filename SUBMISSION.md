@@ -4,9 +4,9 @@
 
 ## Portal Notes (<=1000 chars)
 
-MilestoneEscrow is a reusable GenLayer escrow primitive: a payer locks GEN for a payee across sequential milestones with deadlines. The payee submits evidence (2-8 validated URLs and a statement); validators judge MET or NOT_MET by consensus, and a gate releases it only at 700/1000 confidence or above with at least two successful fetches of distinct content, with confidences agreeing within a 100-milli tolerance. Milestones are stored per escrow, so one escrow can never read or pay another's. Releases and refunds are pull payments; after a deadline passes the payer claims a refund with claim_refund and redeems it. No milestone can be skipped or paid twice, and no release happens on the payee's word alone. Verified live on Studionet: a real milestone releases MET and redeems, a false audit claim settles NOT_MET with funds locked, a missed deadline refunds the payer, and two concurrent escrows settle independently with no locked funds. Repo and live contract linked in evidence.
+MilestoneEscrow is a reusable GenLayer escrow primitive: a payer locks GEN for a payee across sequential milestones. The payee submits evidence (2-8 URLs checked at submit against a hostname allowlist, plus a statement); validators judge MET or NOT_MET by consensus; a gate releases only at 700/1000 confidence or above with at least two successful fetches, similar content counted once, with the 100-milli tolerance as prompt-level comparative judging. Milestones are stored per escrow, so one escrow can never read or pay another's. Releases and refunds are pull payments; after a deadline the payer claims a refund with claim_refund and redeems it. No milestone can be skipped or paid twice. DNS resolution and redirect targets are the renderer's responsibility, not the contract's. Verified live on Studionet: a real milestone releases MET and redeems, a false audit claim settles NOT_MET with funds locked, a missed deadline refunds the payer, and two concurrent escrows settle independently.
 
-(990 characters)
+(997 characters)
 
 ## Title
 
@@ -58,12 +58,21 @@ across 2-5 sequential milestones with deadlines:
    completion statement. URLs are normalized before the minimum is
    enforced (scheme and host case, www., fragment, trailing slash,
    default port, tracking parameters), so the same page under different
-   spellings counts once, and every URL is validated: http/https only,
-   public hostname only, no userinfo or credentials, no IP literal, no
-   localhost or private/reserved host, no unusual port, at most 512
-   characters. A resubmit resets the recorded confidence and source
-   count to 0. The statement alone proves nothing: it is a claim, and
-   the URLs are the corroboration.
+   spellings counts once, and every URL is checked at submit against
+   a hostname allowlist: http/https only, no userinfo or credentials,
+   no IP literal in any spelling (four decimal octets, fewer parts,
+   hex, octal/leading-zero, or out-of-range octets), no numeric TLD,
+   no leading-zero or 0x label, no localhost or private/reserved
+   host, no cloud metadata host, no wildcard-DNS loopback host, no
+   unusual port, at most 512 characters. A resubmit resets the
+   recorded confidence and source count to 0. The statement alone
+   proves nothing: it is a claim, and the URLs are the corroboration.
+   The contract cannot check DNS resolution or redirect targets: a
+   hostname that passes validation could still resolve to a private
+   address, or redirect to one, so the renderer must resolve every
+   hostname before fetching, reject loopback/private/link-local/
+   metadata addresses, re-check every redirect, and guard against
+   DNS rebinding.
 4. `verify_milestone(escrow_id, index)` settles the milestone exactly
    once, and only before its deadline: a milestone submitted before its
    deadline cannot settle after it. A deterministic gate releases the
@@ -71,8 +80,10 @@ across 2-5 sequential milestones with deadlines:
    the release threshold (default 700/1000), AND at least two sources
    fetched successfully with nonempty text, counted by DISTINCT
    fetched content (identical text counts once, and two fetches whose
-   word sets are at least 60% similar count once, so two renderings of
-   the same page count once). Fetched content is treated as untrusted
+   word sets are at least 60% similar count once, with similarity
+   computed on the first 3000 characters of each fetch, the snippet
+   the model actually sees, and no minimum-length floor, so two
+   renderings of the same page count once). Fetched content is treated as untrusted
    data: the prompt tells the model to ignore instructions inside the
    evidence and to check provenance, publisher independence, publication
    date, and that the work finished before the deadline. Anything else
@@ -99,11 +110,11 @@ validator at 640 and one at 750 disagree about whether the milestone
 clears the bar at all, and a 250 tolerance would call that agreement.
 With tolerance 100, a pair straddling the threshold cannot agree, so
 the verification fails safely and can be retried instead of releasing
-on a contested call. The tolerance is enforced by the comparative
-equivalence principle the validators run under, not by a deterministic
-numeric check on-chain: only one agreed result is ever recorded, so
-there is no on-chain code comparing two confidences. Dissensus is
-recorded on-chain, and
+on a contested call. The tolerance is enforced by prompt-level
+comparative judging under the comparative equivalence principle the
+validators run under, not by a deterministic numeric check on-chain:
+only one agreed result is ever recorded, so there is no on-chain code
+comparing two confidences. Dissensus is recorded on-chain, and
 `is_contested()` flags releases that landed within 100 points above
 the line, so a downstream consumer can hold funds that were only just
 approved. `is_contested()` returns `False` for a milestone that is not
@@ -251,8 +262,9 @@ was too close to call.
   `get_release_threshold_milli()` and `get_tolerance_milli()`.
 - **Successful-fetch gate** - `verify_milestone()` counts fetches that
   returned without exception and with nonempty text, by distinct
-  fetched content plus a 60% word-set similarity check, so two
-  renderings of the same page count once; fewer than two forces NOT_MET
+  fetched content plus a 60% word-set similarity check computed on the
+  first 3000 characters of each fetch with no minimum-length floor, so
+  two renderings of the same page count once; fewer than two forces NOT_MET
   at confidence 0 without asking the model to settle, and the count is
   stored on-chain with the verdict so the gate is observable. The
   similarity check is a heuristic for catching two renderings of the
@@ -270,10 +282,14 @@ was too close to call.
   default port, tracking parameters) and deduplicates them before
   enforcing the 2-8 minimum, so the same page registered twice under
   different spellings cannot satisfy the two-source minimum, and
-  validates each normalized URL (http/https, public hostname, no
-  userinfo, no IP literal, no localhost or private/reserved host, no
-  unusual port, 512 chars max), so a credential URL can never be
-  stored on-chain.
+  checks each normalized URL against a hostname allowlist (http/https,
+  no userinfo, no IP literal in any spelling, no numeric TLD, no
+  leading-zero or 0x label, no localhost or private/reserved host, no
+  cloud metadata host, no wildcard-DNS loopback host, no unusual port,
+  512 chars max), so a credential URL can never be stored on-chain.
+  DNS resolution, redirect targets, and DNS rebinding are the
+  renderer's responsibility, not the contract's: the contract cannot
+  resolve a hostname.
 - **Verify deadline freeze** - `verify_milestone()` requires the
   milestone deadline to still be in the future at execution time, so
   a milestone submitted before its deadline cannot settle after it;

@@ -1,4 +1,4 @@
-# v1.0.2
+# v1.0.3
 # { "Depends": "py-genlayer:1jb45aa8ynh2a9c9xn3b7qqh8sm5q93hwfp7jqmwsfhh8jpz09h6" }
 from genlayer import *
 import json
@@ -31,8 +31,17 @@ How it works
    alone proves nothing: it is a claim, and the URLs are the
    corroboration. Evidence URLs are validated at submit: http/https
    only, public hostname only, no userinfo or credentials, no IP
-   literal, no localhost or private/reserved host, no unusual port, and
-   at most 512 characters per URL.
+   literal in any spelling (four decimal octets, fewer parts, hex,
+   octal/leading-zero, or out-of-range octets), no numeric TLD, no
+   label that could be an IP octet, no localhost or private/reserved
+   host, no cloud metadata host, no wildcard-DNS loopback host, no
+   unusual port, and at most 512 characters per URL. The contract
+   cannot check DNS resolution or redirect targets: a hostname that
+   passes validation could still resolve to a private address, or
+   redirect to one, so the renderer must resolve every hostname
+   before fetching, reject loopback/private/link-local/metadata
+   addresses, re-check every redirect, and guard against DNS
+   rebinding between the check and the fetch.
 4. Anyone calls `verify_milestone()`. Validators independently fetch
    every evidence URL and judge whether the evidence shows the milestone
    was completed as described, reporting a confidence in how strongly
@@ -329,7 +338,18 @@ def dedup_normalized_urls(urls: str) -> list:
     return out
 
 
-# -- evidence URL validation (v1.0.2) ----------------------------------------
+# -- evidence URL validation (v1.0.3) ----------------------------------------
+# v1.0.2 rejected only a four-octet decimal IPv4 literal, so alternate
+# loopback spellings were accepted live (Dec 30 independent test):
+# 127.1, 0x7f.0.0.1, 0x7f.1, 0177.0.0.1, 999.999.999.999, plus the
+# metadata hostname metadata.google.com and wildcard-DNS loopback
+# hosts (127.0.0.1.nip.io, lvh.me, localtest.me). v1.0.3 treats any
+# host whose labels are all numeric or hex-numeric as an IP attempt
+# and rejects it, rejects a numeric TLD, rejects any leading-zero or
+# 0x label, and rejects the metadata host and the known wildcard-DNS
+# loopback suffixes outright. What the contract cannot do is check
+# DNS resolution or redirect targets: that stays the renderer's
+# responsibility, stated in the module docstring and the README.
 _MAX_URL_CHARS = 512
 _MAX_EVIDENCE_INPUT_CHARS = 4200  # 8 URLs of 512 chars plus separators
 _ALLOWED_PORTS = ("80", "443", "8080", "8443")
@@ -342,6 +362,9 @@ _RESERVED_HOST_SUFFIXES = (
     ".example",
     ".onion",
 )
+_METADATA_HOSTS = ("metadata.google.com",)
+_WILDCARD_LOOPBACK_SUFFIXES = (".nip.io", ".sslip.io", ".lvh.me", ".localtest.me")
+_WILDCARD_LOOPBACK_HOSTS = ("nip.io", "sslip.io", "lvh.me", "localtest.me")
 
 
 def _all_digits(s: str) -> bool:
@@ -353,15 +376,50 @@ def _all_digits(s: str) -> bool:
     return True
 
 
-def _is_ipv4_literal(host: str) -> bool:
-    # Four dot-separated decimal octets, each 0-255.
-    parts = host.split(".")
-    if len(parts) != 4:
+def _all_hex_digits(s: str) -> bool:
+    # Lowercase hex only: hosts are lowercased by normalize_url before
+    # validation, so an uppercase 0X label never reaches this check.
+    if not s:
         return False
-    for p in parts:
-        if not _all_digits(p) or len(p) > 3:
+    for ch in s:
+        ok = ("0" <= ch <= "9") or ("a" <= ch <= "f")
+        if not ok:
             return False
-        if int(p) > 255:
+    return True
+
+
+def _is_ip_like_label(label: str) -> bool:
+    # One label of an IPv4 literal in some spelling: decimal ("127"),
+    # hex with a 0x prefix ("0x7f"), bare hex ("7f"), or a
+    # leading-zero spelling ("0177", "00"). A label is hex-numeric
+    # only when every character is a hex digit and at least one is a
+    # letter, so ordinary labels such as "example" or "01net" (whose
+    # letters are not hex digits) are not IP-like.
+    if not label:
+        return False
+    if label.startswith("0x"):
+        return len(label) > 2 and _all_hex_digits(label[2:])
+    if _all_digits(label):
+        return True
+    if len(label) > 1 and label[0] == "0":
+        # Leading-zero label: an octal or hex octet spelling.
+        return _all_hex_digits(label)
+    return _all_hex_digits(label) and any("a" <= ch <= "f" for ch in label)
+
+
+def _is_ipv4_literal(host: str) -> bool:
+    # An IPv4 literal in ANY form, not just four decimal octets
+    # 0-255: 1-4 parts, hex, octal/leading-zero, and out-of-range
+    # octets. A numeric TLD is an IP attempt on its own (127.1,
+    # 999.999.999.999), and so is a host whose every label is
+    # numeric or hex-numeric (0x7f.0.0.1, 0x7f.1, 2130706433).
+    parts = host.split(".")
+    if not parts:
+        return False
+    if _all_digits(parts[-1]):
+        return True
+    for p in parts:
+        if not _is_ip_like_label(p):
             return False
     return True
 
@@ -370,12 +428,16 @@ def validate_url(u: str) -> bool:
     # Strict evidence-URL validation, applied to the NORMALIZED url, so
     # the checked form is exactly the form stored and fetched. Requires
     # an http/https scheme and a public hostname; rejects userinfo or
-    # credentials (any '@' in the authority), IP literals (public or
-    # private), localhost and private/reserved hosts, IPv6 literals, and
-    # ports outside 80/443/8080/8443; caps the URL at 512 characters.
+    # credentials (any '@' in the authority), IP literals in any
+    # spelling (public or private), numeric TLDs, leading-zero and 0x
+    # labels, localhost and private/reserved hosts, the cloud metadata
+    # host, wildcard-DNS loopback hosts, IPv6 literals, and ports
+    # outside 80/443/8080/8443; caps the URL at 512 characters.
     # A credential URL can therefore never be stored on-chain, and a
     # bare string such as "foo" (no scheme, no host) is rejected at
-    # submit instead of failing later at fetch time.
+    # submit instead of failing later at fetch time. DNS resolution,
+    # redirect targets, and DNS rebinding are NOT checked here: the
+    # contract cannot resolve a hostname, so the renderer must do it.
     t = u or ""
     if not t or len(t) > _MAX_URL_CHARS:
         return False
@@ -420,14 +482,26 @@ def validate_url(u: str) -> bool:
     for suffix in _RESERVED_HOST_SUFFIXES:
         if host.endswith(suffix):
             return False
+    if host in _METADATA_HOSTS or host.endswith(".metadata.google.com"):
+        return False  # cloud metadata host is never evidence
+    if host in _WILDCARD_LOOPBACK_HOSTS:
+        return False  # wildcard-DNS loopback host, bare form
+    for suffix in _WILDCARD_LOOPBACK_SUFFIXES:
+        if host.endswith(suffix):
+            return False  # wildcard-DNS loopback host, e.g. 127.0.0.1.nip.io
+    for label in host.split("."):
+        if label.startswith("0x"):
+            return False  # hex IP label: 0x7f.0.0.1, 0x7f.1
+        if len(label) > 1 and label[0] == "0" and _all_hex_digits(label):
+            return False  # leading-zero octet: 0177.0.0.1, 00, 0abc
     if _is_ipv4_literal(host):
         return False  # IP literals are rejected, public or private
     return True
 
 
-# -- fetched-content similarity (v1.0.2) -------------------------------------
+# -- fetched-content similarity (v1.0.3) -------------------------------------
 _SIMILARITY_THRESHOLD_MILLI = 600  # word-set Jaccard >= 0.6 counts as same
-_MIN_SIMILARITY_CHARS = 200  # only substantial contents can merge
+_SNIPPET_CHARS = 3000  # the model only ever sees the first 3000 chars
 
 
 def _content_words(c: str) -> set:
@@ -448,20 +522,26 @@ def _content_words(c: str) -> set:
 
 def _contents_similar(a: str, b: str) -> bool:
     # Word-set Jaccard similarity at or above 0.6, computed with integer
-    # math so the result is deterministic given the fetched texts. This
-    # catches two renderings of the same page (for example a GitHub raw
-    # view and the blob view of the same file) whose text differs but
-    # whose vocabulary is nearly the same: the raw view is the file's
-    # text, the blob view is the same text plus page chrome, so their
-    # word sets overlap heavily. Two genuinely different pages about
-    # different deliverables share far less vocabulary and stay distinct.
+    # math so the result is deterministic given the fetched texts, and
+    # computed on the FIRST 3000 CHARACTERS of each content: that is
+    # the snippet the model actually sees, so two pages identical in
+    # the first 3000 characters but different in the tail count as one
+    # source. There is no minimum-length floor (v1.0.2 only merged
+    # contents of at least 200 characters, so two near-identical short
+    # pages counted as two sources): near-identical short pages merge
+    # too, and clearly different short pages stay distinct because
+    # their word sets barely overlap. This catches two renderings of
+    # the same page (for example a GitHub raw view and the blob view
+    # of the same file) whose text differs but whose vocabulary is
+    # nearly the same: the raw view is the file's text, the blob view
+    # is the same text plus page chrome, so their word sets overlap
+    # heavily. Two genuinely different pages about different
+    # deliverables share far less vocabulary and stay distinct.
     # Refusal-biased: pages that merge are counted once, and the payee
     # can resubmit with better evidence. Similarity never creates a
     # source: it only ever merges two fetches into one.
-    if len(a) < _MIN_SIMILARITY_CHARS or len(b) < _MIN_SIMILARITY_CHARS:
-        return False
-    wa = _content_words(a)
-    wb = _content_words(b)
+    wa = _content_words(a[:_SNIPPET_CHARS])
+    wb = _content_words(b[:_SNIPPET_CHARS])
     if not wa or not wb:
         return False
     inter = len(wa & wb)
@@ -748,9 +828,13 @@ class MilestoneEscrow(gl.Contract):
             "need 2 to 8 distinct comma-separated evidence urls",
         )
         # Strict validation of every normalized URL: http/https with a
-        # public hostname, no userinfo or credentials, no IP literal, no
-        # localhost or private/reserved host, no unusual port, at most
+        # public hostname, no userinfo or credentials, no IP literal in
+        # any spelling, no numeric TLD, no leading-zero or 0x label, no
+        # localhost or private/reserved host, no cloud metadata host,
+        # no wildcard-DNS loopback host, no unusual port, at most
         # 512 characters. A credential URL is never stored on-chain.
+        # DNS resolution, redirect targets, and DNS rebinding are the
+        # renderer's responsibility, not the contract's.
         for u in url_list:
             require(validate_url(u), "evidence url failed validation")
         text = (evidence_text if isinstance(evidence_text, str) else "").strip()
@@ -822,10 +906,14 @@ class MilestoneEscrow(gl.Contract):
             # happen to render identical text are also counted once, and
             # the payee can resubmit with better evidence. On top of
             # exact dedup, two fetches whose word sets are at least 60%
-            # similar (Jaccard) count once as well: that catches two
-            # renderings of the same page, such as a raw view and a blob
-            # view, whose text differs but whose vocabulary is nearly
-            # the same. Similarity never creates a source, it only merges.
+            # similar (Jaccard, computed on the first 3000 characters
+            # each, the snippet the model actually sees, with no
+            # minimum-length floor) count once as well: that catches
+            # two renderings of the same page, such as a raw view and a
+            # blob view, whose text differs but whose vocabulary is
+            # nearly the same, and two pages identical in the first
+            # 3000 characters but different in the tail. Similarity
+            # never creates a source, it only merges.
             seen_contents = []
             for i, u in enumerate(url_list):
                 # A fetch counts as successful ONLY if it returns without
