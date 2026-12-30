@@ -1,0 +1,50 @@
+INFO: File `gltest.config.yaml` found in the current directory, using it
+INFO: Clearing artifacts directory: artifacts
+INFO: Using the following configuration:
+INFO:   RPC URL: https://studio.genlayer.com/api
+INFO:   Selected Network: studionet
+INFO:   Available networks: ['localnet', 'studionet']
+INFO:   Selected chain type: studionet
+INFO:   Available chains: localnet, studio_devnet, studionet, testnet_bradbury, testnet_clarke
+INFO:   Contracts directory: contracts
+INFO:   Artifacts directory: artifacts
+INFO:   Environment: .env
+INFO:   Default wait interval: 3000 ms
+INFO:   Default wait retries: 50
+INFO:   Leader only mode: False
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/hatch/workspace/genlayer-prediction-market-resolver/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/hatch/workspace/genlayer-milestone-escrow
+plugins: genlayer-test-0.30.2, anyio-4.16.0
+collecting ... collected 1 item
+
+tests/integration/test_v102_concurrent.py::test_v102_concurrent_setup_regression 
+Payer (deployer): 0xc6Fd6f7697B31D5e09f230E24998dDbB9949E078
+Payee: 0x9BA703eDC3c964f90362f2a2f94c5536B293c9C9
+Payer2: 0x7eD3E0793aeE13B6d3d3091C4a60415f1E724E4e
+Payee2: 0xd70BFc5BEaA04199e4b1A5A4D45078A3fD16f573
+Deployed MilestoneEscrow v1.0.2 at 0xfE72f9DFA71007ED5C3cD1c78F2D50A812053fE3 on Studionet
+Deploy tx: 0xcc12ad293466105a2040f545ba4d761261a0f32a6e3f6a99e2b4184a3e6e5701
+Explorer: https://explorer-studio.genlayer.com/address/0xfE72f9DFA71007ED5C3cD1c78F2D50A812053fE3
+(P2) PROVEN: threshold 700, tolerance 100 readable on-chain
+create_escrow A (id 0) tx: 0x5ab992c503d71d04b2f155b39ce6c399ad5ef0e1f7fa2b2b89d5455cb1c2517c
+create_escrow B (id 1) tx: 0x761862c719dbec581f4a615514c9fc823fb0ac09118d2fd9722a90406e05c110
+  expected-failure receipt: succeeded=False, hash=0xda1d63426d2318fccc10f00a43aceff54a258b2aabcf72ae8efead04a5202dea
+(P2) PROVEN: zero-address payee reverts
+create_escrow E by payer2 (id 2) tx: 0xf8afab2abebd12cae0d16a837871ac09115a6828acbabd5ba67e789f7ab8dd97
+  add_milestone A/0 (0.001 GEN) tx: 0x501e1e63914c22d425cbf55bf251810f041315fed17a236417c6a7575023fe72
+  add_milestone B/0 (0.002 GEN) tx: 0xf46021a61ee96ef7a4de8c29cb19b110f22ef36f9d38b3a3156b371b2887d727
+  add_milestone A/1 (0.003 GEN) tx: 0xf39651835858bad35939e387ea5b4347d8537b939b90947d3f39f8b4b9a8ac47
+  add_milestone B/1 (0.004 GEN) tx: 0x79f6a2407e6c197183c242bd38b97b0acb5764749487f14990eef020801ee047
+  add_milestone E/0 (0.001 GEN, payer2) tx: 0x6f7088d941adbc292198e6455e587ad8df2ab098cfb9a65d1cc1dc67d382068f
+  add_milestone E/1 (0.001 GEN, payer2) tx: 0xddcb45aa559db4765465e88579519342e5d2760054e7e7f9b5822306fec1b85b
+create_escrow C (id 3) tx: 0x046cb7d85e9299b9e2362c09a619bb9d9e8f53779675353582accd80e85a95a3
+create_escrow D (id 4) tx: 0xda504fc13e331598d3bd69d598c2740eb8106757b28082c3662b1b34c619886c
+  add_milestone C/0 (0.001 GEN) tx: 0x574a7420618ec4961fcdb77833b23585d71f96504882faedaefd5a145176097e
+  add_milestone D/0 (0.100 GEN) tx: 0xec449a78f9b212dd65aabe26a965a60a22aefaaa34e43a2eb50f22b2576eb51b
+  add_milestone C/1 (0.001 GEN) tx: 0xafd19f822d483a5ac593c38c595c730b9be28f556e63fb93492d0514341b5ca0
+  add_milestone D/1 (0.001 GEN) tx: 0x2dcb45d4af0e6ba70eddec182f9ba371e6b99ff0db8dab669d520a3847d7c21b
+(P0) PROVEN: no aliasing - each escrow sees only its own milestones with its own amounts
+(P2) PROVEN: pending_total 0 when unfunded; is_contested False for PENDING instead of reverting
+  fund_escrow A (0.004 GEN) tx: 0x92bfb21bd1ad59ff83b346996caf59bbd58e0c4b5e59a9e84fdaa2c55571fdc9
