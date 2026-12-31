@@ -31,13 +31,16 @@ and collect it with `redeem()`. Releases and refunds are pull payments.
    before the minimum is enforced: scheme and host case, www., fragment,
    trailing slash, default port, and tracking parameters are stripped,
    so the same page under different spellings counts once) plus a short
-   completion statement. Every URL is also checked at submit against
-   a hostname allowlist: http/https only, no userinfo or credentials,
+   completion statement. Every URL is also checked at submit by
+   hostname syntax and denylist rules: http/https only, no userinfo or credentials,
    no IP literal in any spelling (four decimal octets, fewer parts,
    hex, octal/leading-zero, or out-of-range octets), no numeric TLD,
    no leading-zero or 0x label, no localhost or private/reserved
-   host, no cloud metadata host, no wildcard-DNS loopback host, no
-   unusual port, at most 512 characters. The contract cannot check
+   host, no cloud metadata host, no listed wildcard-DNS loopback host, no
+   unusual port, at most 512 characters. The denylist is finite, so an
+   unlisted wildcard-DNS suffix (for example xip.io) is not rejected:
+   the Dec 31 independent test proved 127.0.0.1.xip.io is accepted at
+   submit and stored, though it was never fetched. The contract cannot check
    DNS resolution or redirect targets: a hostname that passes
    validation could still resolve to a private address, or redirect
    to one, so the renderer must resolve every hostname before
@@ -135,10 +138,10 @@ evidence:
   spellings counts once, and two renderings of the same page whose word
   sets are at least 60% similar count once, with similarity computed on
   the first 3000 characters of each fetch and no minimum-length floor.
-- Evidence URLs are checked at submit against a hostname allowlist:
+- Evidence URLs are checked at submit by hostname syntax and denylist rules:
   http/https only, no userinfo or credentials, no IP literal in any
   spelling, no numeric TLD, no leading-zero or 0x label, no localhost
-  or private/reserved host, no cloud metadata host, no wildcard-DNS
+  or private/reserved host, no cloud metadata host, no listed wildcard-DNS
   loopback host, no unusual port, at most 512 characters.
   A credential URL can never be stored on-chain. The contract cannot
   check DNS resolution or redirect targets: a hostname that passes
@@ -334,7 +337,7 @@ Do not use it with mainnet funds.
   blob URL (two renderings of the same page) counted as one source
   (successful_sources 1) and settled NOT_MET at confidence 0.
 - The contract cannot check DNS resolution or redirect targets. A
-  hostname that passes the submit-time allowlist could still resolve
+  hostname that passes the submit-time hostname rules could still resolve
   to a loopback, private, link-local, or metadata address, or redirect
   to one, and DNS rebinding can change the answer between the check
   and the fetch. The renderer must resolve every hostname before
@@ -405,15 +408,20 @@ model are original to this contract.
 ## Changelog
 
 - **v1.0.3 (2026-12-30):** URL-validation hardening and similarity
-  fix release. Evidence URLs are checked at submit against a hostname
-  allowlist that rejects IP literals in any spelling (fewer than four
+  fix release. Evidence URLs are checked at submit by hostname
+  syntax and denylist rules that reject IP literals in any spelling (fewer than four
   parts, hex, octal/leading-zero, out-of-range octets), numeric TLDs,
   leading-zero and 0x labels, the cloud metadata host, and
-  wildcard-DNS loopback hosts (nip.io, sslip.io, lvh.me,
+  listed wildcard-DNS loopback hosts (nip.io, sslip.io, lvh.me,
   localtest.me): the Dec 30 independent test proved v1.0.2 accepted
   127.1, 0x7f.0.0.1, 0x7f.1, 0177.0.0.1, 999.999.999.999,
   metadata.google.com, 127.0.0.1.nip.io, lvh.me, and localtest.me.
-  Content similarity is now computed on the first 3000 characters of
+  The denylist is finite: the Dec 31 independent test proved
+  127.0.0.1.xip.io is accepted at submit and stored (never fetched),
+  so the check is syntax and denylist filtering, not a true allowlist.
+  A query-only URL such as https://example.com?x=1 is rejected by
+  the normalizer (no path before the query), a refusal-biased known
+  limitation; use https://example.com/?x=1 instead. Content similarity is now computed on the first 3000 characters of
   each fetch, the snippet the model actually sees, with no
   minimum-length floor, so same-snippet-different-tail pages and
   near-identical short pages count as one source. DNS resolution,

@@ -4,9 +4,9 @@
 
 ## Portal Notes (<=1000 chars)
 
-MilestoneEscrow is a reusable GenLayer escrow primitive: a payer locks GEN for a payee across sequential milestones. The payee submits evidence (2-8 URLs checked at submit against a hostname allowlist, plus a statement); validators judge MET or NOT_MET by consensus; a gate releases only at 700/1000 confidence or above with at least two successful fetches, similar content counted once, with the 100-milli tolerance as prompt-level comparative judging. Milestones are stored per escrow, so one escrow can never read or pay another's. Releases and refunds are pull payments; after a deadline the payer claims a refund with claim_refund and redeems it. No milestone can be skipped or paid twice. DNS resolution and redirect targets are the renderer's responsibility, not the contract's. Verified live on Studionet: a real milestone releases MET and redeems, a false audit claim settles NOT_MET with funds locked, a missed deadline refunds the payer, and two concurrent escrows settle independently.
+MilestoneEscrow is a reusable GenLayer escrow primitive: a payer locks GEN for a payee across sequential milestones. The payee submits evidence (2-8 URLs checked at submit by hostname syntax and denylist rules, plus a statement); validators judge MET or NOT_MET by consensus; a gate releases only at 700/1000 confidence or above with at least two successful fetches, similar content counted once, with 100-milli tolerance as prompt-level comparative judging. Milestones are stored per escrow, so one escrow can never read or pay another's. Releases and refunds are pull payments; after a deadline the payer claims a refund with claim_refund and redeems it. No milestone can be skipped or paid twice. DNS resolution and redirects are the renderer's responsibility, not the contract's. Verified live on Studionet: a real milestone releases MET and redeems, a false audit claim settles NOT_MET with funds locked, a missed deadline refunds the payer, and two concurrent escrows settle independently.
 
-(997 characters)
+(995 characters)
 
 ## Title
 
@@ -58,13 +58,19 @@ across 2-5 sequential milestones with deadlines:
    completion statement. URLs are normalized before the minimum is
    enforced (scheme and host case, www., fragment, trailing slash,
    default port, tracking parameters), so the same page under different
-   spellings counts once, and every URL is checked at submit against
-   a hostname allowlist: http/https only, no userinfo or credentials,
+   spellings counts once, and every URL is checked at submit by
+   hostname syntax and denylist rules: http/https only, no userinfo or credentials,
    no IP literal in any spelling (four decimal octets, fewer parts,
    hex, octal/leading-zero, or out-of-range octets), no numeric TLD,
    no leading-zero or 0x label, no localhost or private/reserved
-   host, no cloud metadata host, no wildcard-DNS loopback host, no
-   unusual port, at most 512 characters. A resubmit resets the
+   host, no cloud metadata host, no listed wildcard-DNS loopback host, no
+   unusual port, at most 512 characters. The denylist is finite, so an
+   unlisted wildcard-DNS suffix (for example xip.io) is not rejected:
+   the Dec 31 independent test proved 127.0.0.1.xip.io is accepted at
+   submit and stored, though it was never fetched. A query-only URL
+   such as https://example.com?x=1 is rejected by the normalizer
+   (no path before the query), a refusal-biased known limitation;
+   use https://example.com/?x=1 instead. A resubmit resets the
    recorded confidence and source count to 0. The statement alone
    proves nothing: it is a claim, and the URLs are the corroboration.
    The contract cannot check DNS resolution or redirect targets: a
@@ -282,11 +288,13 @@ was too close to call.
   default port, tracking parameters) and deduplicates them before
   enforcing the 2-8 minimum, so the same page registered twice under
   different spellings cannot satisfy the two-source minimum, and
-  checks each normalized URL against a hostname allowlist (http/https,
+  checks each normalized URL by hostname syntax and denylist rules (http/https,
   no userinfo, no IP literal in any spelling, no numeric TLD, no
   leading-zero or 0x label, no localhost or private/reserved host, no
-  cloud metadata host, no wildcard-DNS loopback host, no unusual port,
+  cloud metadata host, no listed wildcard-DNS loopback host, no unusual port,
   512 chars max), so a credential URL can never be stored on-chain.
+  The denylist is finite, not a true allowlist: an unlisted
+  wildcard-DNS suffix such as xip.io is not rejected.
   DNS resolution, redirect targets, and DNS rebinding are the
   renderer's responsibility, not the contract's: the contract cannot
   resolve a hostname.
